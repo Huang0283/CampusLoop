@@ -1,0 +1,576 @@
+﻿% CampusLoop Formal Course User Manual (8-12 Pages A4, XeLaTeX / Overleaf)
+% Verified software baseline: main@ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6
+% Auto-embeds real PNG screenshots placed under figures/screenshots/<filename>.png;
+% displays clearly labeled role/route/annotation placeholders until screenshots are dropped in.
+\documentclass[10pt,a4paper]{article}
+\usepackage{manual-style}
+
+\begin{document}
+
+% =========================================================================
+% PAGE 1: TITLE BANNER, THREE-ACCOUNT DIRECTORY & FULL FEATURE COVERAGE MAP
+% =========================================================================
+\thispagestyle{empty}
+\begin{tcolorbox}[colback=clNavy,colframe=clNavy,arc=4pt,left=10pt,right=10pt,top=8pt,bottom=8pt,before skip=0pt,after skip=5pt]
+  {\sffamily\footnotesize\bfseries\color{clHeaderBg}JC2001 INTRODUCTION TO SOFTWARE ENGINEERING \quad$\cdot$\quad PROOF-OF-CONCEPT USER MANUAL}\par
+  \vspace{2pt}
+  {\sffamily\Large\bfseries\color{white}CampusLoop Second-Hand Campus Trading Platform}\par
+  \vspace{2pt}
+  {\sffamily\footnotesize\color{clHeaderBg}Installation, Configuration, Startup, and Complete End-to-End Operation Guide across Guest, Seller, Buyer, and Administrator Roles}
+\end{tcolorbox}
+
+\begin{cltip}{Document Scope, Software Baseline, and Screenshot Placeholders}
+  \scriptsize
+  \textbf{Verified Software Baseline:} \texttt{main@ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6} (27 SQLAlchemy~2.0 ORM tables + singleton \texttt{matching\_revision}, 13 Alembic migrations, 87 REST/WebSocket routes). \quad
+  \textbf{How to Use:} Follow \S1 to install and launch CampusLoop, then follow \S2--\S11 by role badge. Every slot auto-loads \texttt{figures/screenshots/<file>.png} on rebuild; extended multi-machine deployment logs and admin SOPs remain in U2's separate supplements.
+\end{cltip}
+
+\subsection*{Role Directory and Environment Separation (Three Demo Accounts + Guest)}
+{\footnotesize Normal read-only walkthroughs and English-UI screenshots use the daily stack (\route{http://127.0.0.1:5174}, API \route{:8001}) seeded with \textbf{Xiao Lin} (Seller) and \textbf{Xiao Zhou} (Buyer, sharing 15 synthetic trades, 25 listings, 81 photos, chat, reports, and appeals) plus the local admin. Destructive writes (new bans, disputes, resets) run in the isolated T2 audit stack (\route{:5184} / \route{:18024}).}
+
+\begin{table}[htbp]
+  \centering\scriptsize
+  \setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.06}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[0.8pt]
+    \cltblhdr \textbf{\color{clNavy}Role Badge} & \textbf{\color{clNavy}Demo Email (Daily \texttt{:5174})} & \textbf{\color{clNavy}Init Password} & \textbf{\color{clNavy}Primary Capabilities \& Seeded Scope} \\
+    \midrule
+    \roleGuest & \textit{No sign-in required} & \textit{N/A} & Browse \route{/market}, search/filter, view \route{/product/:id} and \route{/wanted}; blocked from chat, offers, and \route{/admin}. \\
+    \roleSeller & \texttt{demo.seller@example.invalid} & \texttt{CampusDemo@2026} & Publish/edit/hide/delete listings, negotiate offers, confirm meetups/trades, view warning \& revoked-ban appeals. \\
+    \roleBuyer & \texttt{demo.buyer@example.invalid} & \texttt{CampusDemo@2026} & Search, save items, post wanted ads \& view matches, chat/offer, confirm meetups/trades, review, report, test price advice. \\
+    \roleAdmin & Fresh DB: \texttt{admin.demo@example.com} & Fresh DB: \texttt{Demo@12345} & Full \route{/admin} console (existing DB uses private handoff): dashboard, reports, appeals, listings, disputes, users, risk, audit. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{clwarn}{Dual-Account Browser Rule and Synthetic Data Disclosure}
+  \scriptsize
+  \textbf{(1)~Separate Browser Windows:} Sessions rely on an \texttt{HttpOnly} cookie; never sign into Seller and Buyer in two normal tabs of the same browser---use a Normal window + an Incognito window (or two browsers). \quad
+  \textbf{(2)~Synthetic Scope:} The 15 seeded trades appear identically in Seller and Buyer histories (15 shared trades, \emph{not} 30) and are synthetic fixtures---never real user studies or L3 pricing ground truth. No online payment or auto-refund exists.
+\end{clwarn}
+
+\subsection*{Complete Feature-to-Section Coverage Map}
+\begin{table}[htbp]
+  \centering\scriptsize
+  \setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.02}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.65cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.15cm}@{}}
+    \toprule[0.8pt]
+    \cltblhdr \textbf{\color{clNavy}Sec.} & \textbf{\color{clNavy}Workflow Domain} & \textbf{\color{clNavy}Roles Covered} & \textbf{\color{clNavy}Routes \& Core Capabilities Verified} & \textbf{\color{clNavy}Screenshot IDs} \\
+    \midrule
+    \S1 & Install, Config \& Startup & Operator / \roleGuest & Docker Compose, \texttt{init\_local.py}, \texttt{start-local.ps1}, \route{/ready}, \route{/healthz}, volume-safe stop & \texttt{UM-01A} \\
+    \S2 & Auth, Language \& Profile & \roleGuest\ \roleBoth & \route{/register}, \route{/login}, \route{/profile}, EN/ZH toggle, avatar upload, session lockout & \texttt{UM-02A}, \texttt{UM-02B} \\
+    \S3 & Market, Search \& Detail & \roleGuest\ \roleBuyer & \route{/market}, \route{/product/:id}, \route{/favorites}, Keyword/Hybrid/Semantic + fallback & \texttt{UM-03A}, \texttt{UM-04A} \\
+    \S4 & Listings \& Price Advice & \roleSeller\ \roleBuyer & \route{/publish}, \route{/my-products}, \route{/product/:id/edit}, \route{/publish/price-advice} & \texttt{UM-05A}, \texttt{UM-11A} \\
+    \S5 & Wanted \& Matching & \roleBuyer\ \roleSeller & \route{/wanted}, \route{/wanted/publish}, \route{/wanted/:id}, \route{/wanted/:id/matches} & \texttt{UM-06A}, \texttt{UM-06B} \\
+    \S6 & Chat \& Offer Negotiation & \roleBuyer\ \roleSeller & \route{/chat}, \route{/chat/:id}, peer grouping, multi-product context, WS, private images, offers & \texttt{UM-07A}, \texttt{UM-07B} \\
+    \S7 & Orders, Meetup \& Review & \roleBuyer\ \roleSeller & \route{/transactions}, \route{/:id}, \route{/:id/meetup}, \route{/:id/review}, version locks, dual complete & \texttt{UM-08A}, \texttt{UM-09A} \\
+    \S8 & Notices, Reports \& Appeal & \roleBuyer\ \roleSeller & \route{/notifications}, \route{/report}, \route{/account/decisions}, 4-type reports, 423 appeal & \texttt{UM-10A}, \texttt{UM-10B} \\
+    \S9 & Admin: Ops \& Moderation & \roleAdmin & \route{/admin}, \route{/admin/reports}, \route{/admin/products}, \route{/admin/orders}, Excel/CSV & \texttt{AD-01A}, \texttt{AD-02A} \\
+    \S10 & Admin: Users, Appeals, Log & \roleAdmin & \route{/admin/users}, risk clues, \route{/admin/appeals}, \route{/admin/audit}, \route{/admin/profile} & \texttt{AD-03A}, \texttt{AD-05A} \\
+    \S11 & Mobile, Recovery \& Limits & All Roles & 390$\times$844 mobile layout, 10 error recovery recipes, known PoC boundaries & \texttt{UM-12A}, \texttt{UM-12B} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\clearpage
+
+% =========================================================================
+% PAGE 2: SECTION 1 — INSTALLATION, CONFIGURATION, STARTUP & VERIFICATION
+% =========================================================================
+\section{Installation, Configuration, Startup, and Health Checks}
+\label{sec:install}
+
+\textbf{Role:} System Operator / Evaluator \roleGuest \quad\textbar\quad \textbf{Goal:} Prepare dependencies, initialize secrets, launch all services, verify health endpoints, and open the English UI without losing persistent data.
+
+\subsection{System Prerequisites and Ports}
+\begin{itemize}
+  \item \textbf{Supported OS \& Tools:} Windows~10/11 (PowerShell~5.1+, primary script target) or Linux/macOS (Docker Compose + Node + Python). Required versions: \textbf{Docker Engine~24+ / Docker Desktop} with Compose~v2, \textbf{Python~3.12}, and \textbf{Node.js~20+ (npm)}.
+  \item \textbf{Network \& Optional AI Models:} Initial Docker image pull/build (PostgreSQL~16 + \texttt{pgvector:0.8.6-pg16}, \texttt{redis:7.4-alpine}, MinIO built from \texttt{Dockerfile.minio}) and \texttt{npm ci} require internet access. Optional local bilingual catalog translation (\texttt{tencent/HY-MT1.5-1.8B}, $\approx$4.1~GB download, $\approx$8~GB RAM in FP32) and optional Chinese semantic search (\texttt{bge-small-zh-v1.5}) run locally offline once prepared; if omitted, CampusLoop degrades deterministically to original text and frozen M7 keyword search.
+  \item \textbf{Default Daily Ports:} Frontend UI \route{127.0.0.1:5174}, FastAPI Core \route{:8001}, Matching Worker \route{:8002}, PostgreSQL \route{:15432}, Redis \route{:16379}, MinIO S3/Console \route{:19000/:19001}, optional Semantic Scorer \route{:18789}, optional Translator \route{:18790}.
+\end{itemize}
+
+\subsection{Step-by-Step Setup and Launch}
+\begin{enumerate}
+  \item \textbf{Extract the PoC package (or clone the repository)} into a clean directory and confirm the folder contains \texttt{docker-compose.yml}, \texttt{compose.local.yml}, \texttt{backend/}, \texttt{frontend/}, \texttt{services/}, and \texttt{scripts/}.
+  \item \textbf{Install frontend packages and prepare local secrets:} run the following commands from the repository root. \texttt{init\_local.py} copies \texttt{.env.example} to \texttt{.env} and generates random \texttt{AUTH\_SIGNING\_KEY} and 32-byte \texttt{BASELINE\_RPC\_TOKEN} values automatically (never commit \texttt{.env}).
+\begin{clcmd}
+npm ci --prefix frontend\\
+python backend/scripts/init\_local.py
+\end{clcmd}
+  \item \textbf{(Optional) Prepare local catalog translator once} (downloads \texttt{HY-MT1.5-1.8B} into \texttt{\%LOCALAPPDATA\%\textbackslash\allowbreak CampusLoop\textbackslash\allowbreak translation}; skip if testing with original catalog titles):
+\begin{clcmd}
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-translation.ps1 -Prepare
+\end{clcmd}
+  \item \textbf{Start Docker Desktop, then launch the daily stack:} \texttt{start-local.ps1} builds any updated API/MinIO images by source fingerprint, applies all 13 Alembic migrations, runs idempotent base + demo seeding (\texttt{seed.py --if-empty} and \texttt{seed\_demo.py --into-local}), verifies fixed volume \texttt{campusloop-local-db}, and starts the Vite UI on \route{:5174}.
+\begin{clcmd}
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-local.ps1 -NoBrowser
+\end{clcmd}
+  \textit{Cross-platform Docker Compose fallback (Linux/macOS):} copy \texttt{.env.example} to \texttt{.env}, populate secrets via \texttt{python backend/scripts/init\_local.py}, run \texttt{docker compose up -d --build}, then launch the UI with \texttt{VITE\_API\_BASE\_URL=\allowbreak http://127.0.0.1:8001} \texttt{npm --prefix frontend run dev -- --host 127.0.0.1 --port 5174}.
+  \item \textbf{Verify readiness and open the website:} confirm HTTP~\texttt{200} from the API, worker, and (if enabled) translator before signing in, then open \route{http://127.0.0.1:5174/market} and switch the top-right selector to \uibtn{English}.
+\begin{clcmd}
+Invoke-RestMethod http://127.0.0.1:8001/ready \quad\# Expect database: ok, redis: ok\\
+Invoke-RestMethod http://127.0.0.1:8002/healthz \quad\# Expect worker heartbeat \& queue status\\
+Invoke-RestMethod http://127.0.0.1:18790/health \quad\# Optional translator service check
+\end{clcmd}
+  \item \textbf{Check status or stop cleanly without losing data:} never run \texttt{docker compose down -v}, which destroys accounts and uploaded images. Always use:
+\begin{clcmd}
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-local.ps1 -Action Status\\
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-local.ps1 -Action Stop
+\end{clcmd}
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \umslot{um01_landing_market_ready.png}{UM-01A}{\roleGuest}{1440x900}{/market}{Full desktop Marketplace after clean startup in English UI. Annotate: (1)~Top navigation bar (\textbf{Market}, \textbf{Wanted}, \textbf{Sign in}, \textbf{Register}); (2)~Top-right \textbf{English} language selector and theme switch; (3)~Live listing statistics and public product cards with loaded MinIO thumbnails.}
+  \caption{\textbf{Verified daily startup and public Marketplace entry (\texttt{UM-01A}).} Guests browse active listings immediately without signing in; switching to \textbf{English} persists across reloads and browser tabs.}
+\end{figure}
+
+\clearpage
+
+% =========================================================================
+% PAGE 3: SECTION 2 — GUEST ACCESS, AUTH, LANGUAGE TOGGLE & STUDENT PROFILE
+% =========================================================================
+\section{Registration, Sign-In, Language Switching, and Student Profile}
+\label{sec:auth}
+
+\textbf{Roles:} \roleGuest\ \roleSeller\ \roleBuyer \quad\textbar\quad \textbf{Routes:} \route{/}, \route{/register}, \route{/login}, \route{/profile}
+
+\subsection{Bilingual Display and Theme Controls}
+Click the top-right language dropdown (\uibtn{Chinese / English}) on the landing page (\route{/}), authentication views, student top bar, or administrator console to toggle UI language immediately. Language preference persists across page reloads and synchronizes across open tabs. \textbf{Data-integrity rule:} brand names, model numbers, prices, nicknames, emails, private chat messages, reports, and appeals are never altered in PostgreSQL; only public catalog titles/descriptions are translated on display via the local \texttt{HY-MT1.5-1.8B} server (\route{:18790}).
+
+\subsection{Account Registration, Sign-In, and Session Security}
+\begin{enumerate}
+  \item \textbf{Register a new student account (\route{/register}):} click \uibtn{Register} in the top-right bar. Enter an allowed demonstration campus email ending in \texttt{@example.com} or \texttt{@example.invalid} (e.g., \texttt{student1@example.com}), a nickname (1--40 non-whitespace characters), and a case-sensitive password (8--128 characters), then click \uibtn{Create account}. \textit{Note:} This PoC does not send external verification emails and intentionally has no ``Forgot password'' button.
+  \item \textbf{Sign in (\route{/login}):} enter registered credentials (such as Seller Xiao Lin \texttt{demo.seller@example.invalid} or Buyer Xiao Zhou \texttt{demo.buyer@example.invalid} with \texttt{CampusDemo@2026}) and click \uibtn{Sign in}. Students redirect to \route{/market} (or their interrupted route); administrators redirect automatically to \route{/admin}.
+  \item \textbf{Session security \& Sign out:} the short-lived HS256 access token ($\le$900~s) stays solely in browser memory while a rotating \texttt{HttpOnly} refresh cookie restores login on reload. Click your avatar menu $\to$ \uibtn{Sign out} to revoke the active cookie session and return safely to \route{/market}.
+  \item \textbf{Handling authentication errors:} wrong credentials display \textit{Invalid email or password}; duplicate emails prompt you to sign in; excessive attempts trigger temporary rate limiting (\texttt{429}); suspended accounts open the blocking \uibtn{Account suspended} modal (\texttt{423}) providing a 15-minute scoped appeal button (see Section~\ref{sec:governance-student}).
+\end{enumerate}
+
+\subsection{Editing Student Profile and Uploading an Avatar (\route{/profile})}
+\textbf{Role:} \roleBuyer\ or \roleSeller \quad\textbar\quad Open the top-right account menu $\to$ \uibtn{My profile}.
+\begin{itemize}
+  \item \textbf{Left summary card:} displays current avatar, nickname, email, role tag, School / College / Major, completed \textbf{Trade count} (e.g., 15 trades for seeded demo accounts), and aggregate star rating.
+  \item \textbf{Right edit form:} upload a JPEG or PNG avatar ($\le$5~MiB; server strips EXIF metadata, resizes to 512$\times$512, and stores it in the private bucket), edit \textbf{Nickname}, \textbf{Bio} ($\le$500 chars), \textbf{School}, \textbf{College}, and \textbf{Major} ($\le$80 chars each), then click \uibtn{Save profile}. Refresh the page to confirm persistence across both the profile card and top navigation avatar.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{um02a_login_register_en.png}{UM-02A}{\roleGuest}{1440x900}{/login}{English \textbf{Sign in} (or split Sign in / Register) form showing email suffix hint (\texttt{@example.com}/\texttt{@example.invalid}), password field masked with dots, \textbf{Sign in} button, and \textbf{Browse first} link. Callouts: (1)~Email input; (2)~Submit button; (3)~Register link.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{um02b_auth_error_profile.png}{UM-02B}{\roleBuyer}{1440x900}{/profile}{Composite or split view showing (left) a real validation/wrong-password alert on \route{/login} and (right) Buyer Xiao Zhou's \route{/profile} displaying saved avatar, 15 completed trades, rating, and \textbf{Save profile} form.}
+  \end{minipage}
+  \caption{\textbf{Authentication entry, error feedback, and student profile management (\texttt{UM-02A}, \texttt{UM-02B}).} Passwords and cookies remain strictly redacted; profile updates persist across full page reload.}
+\end{figure}
+
+\clearpage
+
+% =========================================================================
+% PAGE 4: SECTION 3 — MARKETPLACE BROWSING, SEARCH, FILTERING & DETAIL
+% =========================================================================
+\section{Marketplace Browsing, Search Modes, Filtering, and Product Details}
+\label{sec:market}
+
+\textbf{Roles:} \roleGuest\ \roleBuyer\ \roleSeller \quad\textbar\quad \textbf{Routes:} \route{/market}, \route{/product/:id}, \route{/favorites}
+
+\subsection{Searching, Filtering, and Sorting the Marketplace (\route{/market})}
+Guests and signed-in students browse all visible \texttt{ON\_SALE} listings (soft-deleted, seller-hidden, moderation-blocked, reserved, sold, and disabled-owner items are excluded automatically).
+\begin{enumerate}
+  \item \textbf{Search box \& Search modes:} enter a keyword or natural-language phrase (up to 200 characters) in the left filter panel (or top global bar on non-market pages) and press Enter. Choose one of three modes in the segmented toggle:
+  \begin{itemize}
+    \item \uibtn{Keyword}: deterministic frozen M7 lexical ranking over title (weight~4), model (weight~2), category (weight~2), and description (weight~1). Always available.
+    \item \uibtn{Hybrid}: blends optional local Chinese BGE embedding similarity (\texttt{live-bge-small-zh-v1}) with lexical hits via Reciprocal Rank Fusion ($k=60$).
+    \item \uibtn{Semantic}: orders eligible listings by semantic similarity above dynamic threshold $\tau = \max(0.40, \max_j v_j - 0.06)$ within query-scope guards.
+  \end{itemize}
+  \textit{Graceful degradation:} if the local semantic server (\route{:18789}) is stopped or returns HTTP~\texttt{503}, CampusLoop retries automatically in \uibtn{Keyword} mode and displays a yellow warning banner explaining that keyword fallback results are shown.
+  \item \textbf{Category \& Condition filters:} click any of the 10 category buttons (\textit{Books, Stationery, Digital, Daily essentials, Furniture, Bedding, Transport, Sports, Clothing, Other}---each displaying live counts) and 4 condition pills (\textit{Brand new, Like new, Good, Fair}). When zero items match active filters, click \uibtn{Clear category \& condition filters} or clear the search input.
+  \item \textbf{Sorting \& Pagination:} switch between \uibtn{Recommended} (default browse, placing common categories ahead of \textit{Other}) or \uibtn{Most relevant} (during search), \uibtn{Newest first}, \uibtn{Price: low to high}, and \uibtn{Price: high to low}. Results paginate 12 items per page and preserve filters in the URL so \uibtn{Back} navigation restores exact state.
+\end{enumerate}
+
+\subsection{Inspecting a Listing, Saving Favorites, and Contacting the Seller (\route{/product/:id})}
+Click any product card to open its full detail view:
+\begin{itemize}
+  \item \textbf{Gallery \& Specs:} cycle through up to 5 listing photos with arrow buttons or thumbnail selectors; inspect price, optional original retail price, category, condition, status tag, publish date, campus pickup location, and seller card (nickname, completed trades, average rating).
+  \item \textbf{Student actions} (\roleBuyer): click \uibtn{Save item} / \uibtn{Unsave item} to bookmark listings in \route{/favorites} (\uibtn{Saved items} in the account menu); click \uibtn{Contact seller} to open or reuse the listing's chat thread (\route{/chat/:id}; disabled if the item is not \texttt{ON\_SALE} or belongs to you); use secondary links \uibtn{Report item} or \uibtn{Report seller} to submit a violation report.
+  \item \textbf{Owner \& Guest boundaries:} the seller sees \uibtn{Edit listing} instead of report buttons; clicking \uibtn{Save item} or \uibtn{Contact seller} as a \roleGuest\ redirects to \route{/login} and returns to the product after sign-in.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{um03a_market_search_filters.png}{UM-03A}{\roleGuest\ / \roleBuyer}{1440x900}{/market?query=...}{Active search query in English UI showing Search mode selector (\textbf{Keyword}/\textbf{Hybrid}/\textbf{Semantic}), selected Category/Condition filter, search-mode note banner, sort bar, and matching item cards.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{um04a_product_detail_actions.png}{UM-04A}{\roleBuyer}{1440x900}{/product/:id}{Product detail view as Buyer Xiao Zhou showing photo gallery, specs grid, seller rating card, pickup location, and annotated action buttons: (1)~\textbf{Save item}; (2)~\textbf{Contact seller}; (3)~\textbf{Report item}/\textbf{Report seller}.}
+  \end{minipage}
+  \caption{\textbf{Marketplace search/filtering and product detail action controls (\texttt{UM-03A}, \texttt{UM-04A}).} Filter state is reflected in the URL query string and restored automatically when navigating back from a product detail page.}
+\end{figure}
+
+\clearpage
+
+% =========================================================================
+% PAGE 5: SECTION 4 — SELLER LISTING MANAGEMENT & ADVISORY PRICE GUIDANCE
+% =========================================================================
+\section{Publishing, Managing Listings, and Checking Price Advice}
+\label{sec:seller-listings}
+
+\textbf{Roles:} \roleSeller\ \roleBuyer \quad\textbar\quad \textbf{Routes:} \route{/publish}, \route{/my-products}, \route{/product/:id/edit}, \route{/publish/price-advice}
+
+\subsection{Publishing a New Listing (\route{/publish})}
+\textbf{Role:} \roleSeller\ (or any active student)
+\begin{enumerate}
+  \item Click \uibtn{List an item} from \route{/market} or \route{/my-products}.
+  \item \textbf{Item details:} enter a clear \textbf{Title} ($\le$100 chars), upload \textbf{1--5 product images} (JPEG/PNG, $\le$5~MiB each; EXIF metadata is stripped server-side and images are written to \texttt{campusloop-public}), and select \textbf{Category} and \textbf{Condition}.
+  \item \textbf{Pricing \& Location:} enter \textbf{Selling price (CNY)}, optional \textbf{Original price} (must be $\ge$ selling price if filled; leave blank if unknown), \textbf{Campus pickup location} ($\le$128 chars), and \textbf{Description} ($\le$3000 chars covering wear, accessories, and defects).
+  \item Click \uibtn{Save item}. Each submission binds an \texttt{Idempotency-Key} so accidental double-clicks never create duplicate listings. On success, you land on \route{/product/:id} and the new item is indexed immediately for search and asynchronous wanted-post matching.
+\end{enumerate}
+
+\subsection{Editing, Hiding, Relisting, and Deleting Your Listings (\route{/my-products})}
+\textbf{Role:} \roleSeller \quad\textbar\quad Open account menu $\to$ \uibtn{My listings}. Use the search bar to locate your items and manage their lifecycle:
+\begin{itemize}
+  \item \uibtn{Edit listing} (\route{/product/:id/edit}): update photos, price, description, or location.
+  \item \uibtn{Hide listing} / \uibtn{List for sale}: toggle between \texttt{ON\_SALE} and \texttt{HIDDEN} (disabled while \texttt{RESERVED} or \texttt{SOLD}).
+  \item \uibtn{Delete}: soft-deletes an inactive or unreserved listing. \textbf{Moderation guard:} if an administrator has placed a moderation hold (\texttt{moderation\_blocked}), the owner cannot relist or delete the item (server returns \texttt{409} with a clear explanation).
+\end{itemize}
+
+\subsection{Advisory Price Guidance and 90-Day Asking Reference (\route{/publish/price-advice})}
+Click \uibtn{View price advice} at the bottom of \route{/publish} to inspect two clearly separated reference estimates before setting a price:
+\begin{enumerate}
+  \item Select \textbf{Category} and \textbf{Condition}, and fill at least one of \textbf{Item keyword} ($\ge$2 chars) or \textbf{Original price (CNY)}, then click \uibtn{Calculate range}.
+  \item \textbf{Demo reproduction recipe:} sign in as \roleBuyer\ (\texttt{demo.buyer@example.invalid}), select Category \textbf{Sports}, Condition \textbf{Good}, and Keyword \textbf{badminton racket} (or the original Chinese title keyword for badminton rackets in seeded Chinese listings). \textit{Why Buyer?} The 90-day query excludes the caller's own listings, so Seller Xiao Lin's 6 seeded rackets appear when Buyer Xiao Zhou queries.
+  \item \textbf{Interpreting both panels honestly:}
+  \begin{itemize}
+    \item \textbf{90-Day Asking-Price Reference:} computes discrete empirical quartiles ($Q_1, Q_3$) when $n \ge 3$ active same-category/condition listings match (up to 100 rows, showing up to 5 clickable sample links). Explicitly labeled as \emph{seller asking prices}, not completed transaction truth.
+    \item \textbf{Frozen M8 Rule Interval:} multiplies original price by condition and age-decay priors. Every response carries \texttt{LOW\_CONFIDENCE}, \texttt{sampleSize = 0}, and \texttt{degraded = true} (\texttt{NO\_ELIGIBLE\_L3\_LABELS}) because learned transaction-price models remain explicitly gated at \textbf{NO-GO}. Expand \uibtn{View calculation details} to verify factors and version.
+  \end{itemize}
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{um05a_publish_and_my_listings.png}{UM-05A}{\roleSeller}{1440x900}{/publish + /my-products}{Seller Xiao Lin's filled \route{/publish} form with uploaded product photo thumbnail and \textbf{Save item} button, paired with \route{/my-products} showing \textbf{Edit}, \textbf{Hide listing}, and \textbf{Delete} controls.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{um11a_price_advice_reference.png}{UM-11A}{\roleBuyer}{1440x900}{/publish/price-advice}{Buyer Xiao Zhou's Price Advice result showing BOTH (1)~90-day asking-price reference range + expandable sample listings and (2)~M8 rule interval with explicit low-confidence / \texttt{sampleSize = 0} disclaimer.}
+  \end{minipage}
+  \caption{\textbf{Seller listing workflow and dual-source advisory price reference (\texttt{UM-05A}, \texttt{UM-11A}).} Price guidance never auto-fills prices and explicitly separates active asking quartiles from uncalibrated rule intervals.}
+\end{figure}
+
+\clearpage
+
+% =========================================================================
+% PAGE 6: SECTION 5 — WANTED POSTS & ASYNCHRONOUS MATCHING
+% =========================================================================
+\section{Wanted Posts and Asynchronous Rule-Based Matching}
+\label{sec:wanted}
+
+\textbf{Roles:} \roleBuyer\ \roleSeller\ \roleGuest \quad\textbar\quad \textbf{Routes:} \route{/wanted}, \route{/wanted/publish}, \route{/wanted/:id}, \route{/wanted/:id/edit}, \route{/wanted/:wantedId/matches}
+
+\subsection{Browsing and Publishing Wanted Ads (\route{/wanted}, \route{/wanted/publish})}
+Students looking for a specific item that is not yet available in the marketplace can publish a structured demand request:
+\begin{enumerate}
+  \item Open \uibtn{Wanted} from the top navigation bar. Guests and students can search wanted posts by keyword and inspect each card's status badge (\texttt{Open}, \texttt{Matched}, \texttt{Closed}, \texttt{Expired}), scaled budget bar, minimum condition tag, campus location, and owner.
+  \item \roleBuyer: click \uibtn{Post a wanted ad} (\route{/wanted/publish}). Enter \textbf{What you want to buy} ($\le$100 chars), \textbf{Minimum / Maximum budget (CNY)}, \textbf{Minimum condition} (\textit{Any} or one of the 4 condition grades), \textbf{Location} (\texttt{ANY} or specific campus zone), a future \textbf{Expiration date/time}, and \textbf{Description} ($\le$3000 chars).
+  \item Click \uibtn{Save wanted ad}. On the detail page (\route{/wanted/:id}), the owner sees \uibtn{Matching items}, \uibtn{Edit wanted ad} (\route{/wanted/:id/edit}), and \uibtn{Close wanted ad} (transitions \texttt{OPEN $\to$ CLOSED} and halts future match alerts).
+\end{enumerate}
+
+\subsection{Responding to a Wanted Ad as a Seller (\route{/wanted/:id})}
+\textbf{Role:} \roleSeller \quad\textbar\quad Open another student's \texttt{OPEN} wanted post and click \uibtn{Contact author} to create or open a \texttt{WANTED}-scoped chat session (\route{/chat/:id}) where you can discuss your item. Note that formal price offers require a \texttt{PRODUCT} chat session, so once you list the matching item, share its listing link or initiate negotiation from the product page. Non-owners also have a \uibtn{Report author} button.
+
+\subsection{Reviewing Asynchronous Match Results (\route{/wanted/:wantedId/matches})}
+\textbf{Role:} \roleBuyer\ (wanted-post owner only)
+\begin{itemize}
+  \item \textbf{How matching triggers:} whenever a wanted post is saved or a new/edited listing enters \texttt{ON\_SALE}, PostgreSQL outbox hooks enqueue a deduplicated job claimed by the standalone Matching Worker (\texttt{SKIP LOCKED}). When eligible listings pass all hard constraints (budget, minimum condition rank, location), the worker writes \texttt{matching\_results} and sends one \texttt{MATCH\_FOUND} notification per unique \texttt{(wanted\_id, product\_id)} pair.
+  \item \textbf{Reading the Matches page:} click \uibtn{View matches} from \route{/wanted} or click a match notification from \route{/notifications} (\uibtn{Matches} tab). Each candidate card displays:
+  \begin{itemize}
+    \item \textbf{Match reasons} and \textbf{Relevance percentage} (explicitly noted as lexical/rule relevance, \emph{not} transaction probability);
+    \item \textbf{Checked hard constraints} (budget, condition, location), deterministic \textbf{Result version}, and \textbf{Expiration timestamp} (expired snapshots show an \textit{Expired} warning prompting \uibtn{Refresh matches});
+    \item If the frozen M7 RPC container is unavailable, a yellow banner indicates local rule fallback (\texttt{degraded = true}). If no current listings meet all hard constraints, an honest empty state is shown---never fabricated matches.
+  \end{itemize}
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{um06a_wanted_square_and_detail.png}{UM-06A}{\roleBuyer\ / \roleSeller}{1440x900}{/wanted + /wanted/:id}{Wanted Square cards with budget bars and \textbf{Post a wanted ad} button, plus \route{/wanted/:id} showing demand criteria and owner actions (\textbf{Matching items}, \textbf{Edit}, \textbf{Close wanted ad}).}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{um06b_wanted_matches_result.png}{UM-06B}{\roleBuyer}{1440x900}{/wanted/:id/matches}{Buyer Xiao Zhou's \textbf{Matching items} page showing matched listing cards, match reasons, relevance percentage disclaimer, hard-constraint badges, \textbf{Result version}, and \textbf{View match notifications} link.}
+  \end{minipage}
+  \caption{\textbf{Wanted-post publishing and asynchronous rule-based matching (\texttt{UM-06A}, \texttt{UM-06B}).} Matching runs asynchronously via PostgreSQL outbox jobs and never blocks synchronous listing creation.}
+\end{figure}
+
+\clearpage
+
+% =========================================================================
+% PAGE 7: SECTION 6 — REAL-TIME CHAT & OFFER NEGOTIATION
+% =========================================================================
+\section{Real-Time Chat, Multi-Product Context, and Offer Negotiation}
+\label{sec:chat-offers}
+
+\textbf{Roles:} \roleBuyer\ \roleSeller \quad\textbar\quad \textbf{Routes:} \route{/chat}, \route{/chat/:id}
+
+\subsection{Peer-Grouped Inbox and Multi-Product Context Switching}
+Open \uibtn{Chat} from the top navigation bar (or click \uibtn{Contact seller} on any listing).
+\begin{itemize}
+  \item \textbf{Left contact list:} searches contacts, listing titles, and message previews. All sessions shared with the same student (\texttt{peer.id}) are grouped under one contact card with a combined unread badge, preventing sidebar clutter when two students discuss multiple items.
+  \item \textbf{Listing context switcher:} whenever you have discussed more than one item with the same peer, a \uibtn{Currently discussing} dropdown appears above the active product summary card showing \textit{N items, chat history merged}. Selecting a listing switches the active \texttt{session\_id} and scrolls to that listing's messages while keeping each message and offer permanently labeled with its exact listing title.
+\end{itemize}
+
+\subsection{Sending Text, Emojis, Private Photos, and Reporting Messages}
+\begin{enumerate}
+  \item \textbf{Live WebSocket status:} the header badge confirms \textit{Live connection active} (\route{/ws} authenticates via an initial \texttt{AUTH} frame and delivers committed PostgreSQL messages every 0.5~s). If the socket reconnects transiently, a yellow alert confirms you can still send messages over HTTP without losing data.
+  \item \textbf{Text \& Emoji:} type up to 4,000 characters (or insert quick emojis via the smile icon) and click \uibtn{Send}. Every message carries a unique \texttt{clientMsgId}: if a network drop occurs, the pending bubble turns red with a \uibtn{Retry send} button that replays safely without creating duplicate rows.
+  \item \textbf{Private image attachments:} click the paperclip icon, upload JPEG/PNG photo(s) ($\le$5~MiB; saved to \texttt{campusloop-\allowbreak private} and streamed only to session participants), then click \uibtn{Send uploaded images}. Click \uibtn{Load earlier messages} at the top to paginate older history.
+  \item \textbf{Reporting abuse in chat:} hover or click the \texttt{...} menu on any \emph{incoming} message to submit a \texttt{CHAT\_MESSAGE} report (self-reporting own messages is blocked), or use the header \texttt{...} menu to \uibtn{Report user}.
+\end{enumerate}
+
+\subsection{Offer Negotiation and Exclusive Reservation}
+In any \texttt{PRODUCT}-scoped chat (while the listing is \texttt{ON\_SALE} and both users are \texttt{ACTIVE}):
+\begin{enumerate}
+  \item \roleBuyer\ (or \roleSeller): click the dollar icon (\uibtn{Make an offer}), enter a positive amount (CNY), and click \uibtn{Send offer}. The offer expires automatically after 48 hours if unaccepted.
+  \item \textbf{Counterparty actions} (\roleSeller\ or \roleBuyer, never the proposer): each pending offer card exposes three actions:
+  \begin{itemize}
+    \item \uibtn{Accept offer}: acquires deterministic PostgreSQL row locks (\texttt{product $\to$ offer}), transitions the listing to \texttt{RESERVED}, creates an exclusive \texttt{PENDING\_CONFIRM} order, and navigates directly to \route{/transactions/:orderId}. Concurrent competing acceptances fail cleanly with \texttt{409}.
+    \item \uibtn{Reject offer}: declines the offer and notifies the proposer.
+    \item \uibtn{Counter}: reveals an inline counter-amount input and \uibtn{Submit counter-offer} button, linking a fresh pending offer.
+  \end{itemize}
+  \item \textbf{Proposer action:} click \uibtn{Withdraw offer} to cancel your own pending offer (allowed even if the item was reserved elsewhere or the peer was subsequently disabled).
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{um07a_chat_buyer_offer.png}{UM-07A}{\roleBuyer}{1440x900}{/chat/:id}{Buyer Xiao Zhou's chat window showing: (1)~Peer-grouped sidebar; (2)~Multi-product context switcher dropdown + active product card; (3)~Messages \& private image; (4)~\textbf{Make an offer} composer or pending offer card.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{um07b_chat_seller_accept.png}{UM-07B}{\roleSeller}{1440x900}{/chat/:id}{Seller Xiao Lin's matching view of the same conversation showing the incoming offer card with \textbf{Accept offer}, \textbf{Reject offer}, and \textbf{Counter} buttons (or \textbf{View order} link once accepted).}
+  \end{minipage}
+  \caption{\textbf{Peer-grouped multi-product chat and buyer--seller offer negotiation (\texttt{UM-07A}, \texttt{UM-07B}).} Use two separate browser profiles or an Incognito window to view both roles simultaneously.}
+\end{figure}
+
+\clearpage
+
+% =========================================================================
+% PAGE 8: SECTION 7 — ORDERS, VERSIONED MEETUPS, DUAL COMPLETION & REVIEWS
+% =========================================================================
+\section{Order Tracking, Versioned Meetups, Completion, and Reviews}
+\label{sec:orders}
+
+\textbf{Roles:} \roleBuyer\ \roleSeller \quad\textbar\quad \textbf{Routes:} \route{/transactions}, \route{/transactions/:id}, \route{/transactions/:id/meetup}, \route{/transactions/:id/review}
+
+\subsection{Tracking Orders by Role and Status (\route{/transactions})}
+Open \uibtn{Trades} (\route{/transactions}) to view all orders. Switch role tabs between \uibtn{All trades}, \uibtn{Purchases} (\roleBuyer), and \uibtn{Sales} (\roleSeller), filter by status (\texttt{Pending meetup}, \texttt{Booked}, \texttt{Meetup confirmed}, \texttt{Completed}, \texttt{Cancelled}, \texttt{Disputed}), or click \uibtn{View order} to open the detail workspace (\route{/transactions/:id}). Every order detail page displays a 4-stage progress bar, product snapshot, buyer/seller cards, immutable \textbf{Order timeline} (\texttt{OrderEvent} audit history), and a \uibtn{Report} button (\texttt{ORDER}).
+
+\subsection{Proposing and Confirming a Versioned Meetup (\route{/transactions/:id/meetup})}
+CampusLoop trades settle offline in person on campus. Optimistic meetup versioning guarantees both students agree on the exact same time and place:
+\begin{enumerate}
+  \item Either \roleBuyer\ or \roleSeller\ opens \route{/transactions/:id} and clicks \uibtn{Arrange meetup} (or \uibtn{Change meetup}).
+  \item Enter a public \textbf{Campus pickup location} ($\le$100 chars), a future Beijing-time \textbf{Date}, \textbf{Start time} and \textbf{End time} (\texttt{start < end}), and an optional \textbf{Note} ($\le$500 chars), then click \uibtn{Save meetup}. Each edit increments the meetup \texttt{version} ($v \to v+1$), resets both parties' confirmation versions to~0, and returns the order to \texttt{PENDING\_CONFIRM}.
+  \item Back on \route{/transactions/:id}, \textbf{both} Buyer and Seller click \uibtn{Confirm current version} against the identical version number. If one party changed the meetup while the other viewed an older version, the backend rejects the stale click with \texttt{409 MEETUP\_VERSION\_CONFLICT} and prompts a reload. Once both confirm the same version (before the start time elapses), the order advances to \texttt{MEETUP\_ARRANGED}.
+\end{enumerate}
+
+\subsection{Dual-Party Completion, Cancellation, and 4-Dimension Reviews}
+\begin{itemize}
+  \item \textbf{Dual completion (\texttt{MEETUP\_ARRANGED $\to$ COMPLETED}):} after inspecting the item and completing offline payment in person, both \roleBuyer\ and \roleSeller\ click \uibtn{I have completed the trade} and confirm the dialog. A single confirmation displays \textit{1 of 2 confirmed} and immediately \textbf{locks meetup edits and cancellation} (\texttt{409 ORDER\_STATE\_CONFLICT}) so neither side can alter terms mid-handover. Once both confirm, the order becomes \texttt{COMPLETED}, the listing becomes \texttt{SOLD}, and both receive \texttt{REVIEW\_REQUEST} notifications.
+  \item \textbf{Cancellation (pre-completion only):} before either party confirms completion, either active participant can enter a \textbf{Cancellation reason} ($\le$200 chars) and click \uibtn{Cancel order}. The listing reopens to \texttt{ON\_SALE} \emph{only} if it is not deleted, hidden, or moderation-blocked and the seller is \texttt{ACTIVE}. If an order enters \texttt{DISPUTED} (e.g., an account is suspended after meetup confirmation or both sides are disabled), students see a warning banner awaiting administrator review.
+  \item \textbf{Post-trade reviews (\route{/transactions/:id/review}):} once \texttt{COMPLETED}, click \uibtn{Review trade} (works even if the counterparty was later disabled). Rate 1--5 stars across \textbf{Overall}, \textbf{Description accuracy}, \textbf{Communication}, and \textbf{Punctuality}, add an optional comment ($\le$1000 chars), and click \uibtn{Submit review}. Each party may submit exactly one review per order; submitted reviews appear permanently on the order page and update user profiles.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{um08a_order_meetup_version.png}{UM-08A}{\roleBuyer\ / \roleSeller}{1440x900}{/transactions/:id}{Order detail showing 4-step progress bar, \textbf{Meetup · Version N}, Buyer/Seller confirmation tags, \textbf{Confirm current version} / \textbf{I have completed the trade} controls, and \textbf{Order timeline}.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{um09a_order_completed_review.png}{UM-09A}{\roleBuyer}{1440x900}{/transactions/:id/review}{Completed order (\texttt{COMPLETED}) showing \textbf{Review trade} 4-dimension star form (or submitted mutual Buyer/Seller reviews persisted after page reload, plus read-only duplicate guard notice).}
+  \end{minipage}
+  \caption{\textbf{Versioned meetup confirmation, dual completion, and post-trade review (\texttt{UM-08A}, \texttt{UM-09A}).} Seeded Order~\#15 in the daily demo set intentionally retains an open review form for live walkthroughs.}
+\end{figure}
+
+\clearpage
+
+% =========================================================================
+% PAGE 9: SECTION 8 — NOTIFICATIONS, REPORTING, DECISIONS & APPEALS
+% =========================================================================
+\section{Notifications, Violation Reporting, Account Decisions, and Appeals}
+\label{sec:governance-student}
+
+\textbf{Roles:} \roleBuyer\ \roleSeller \quad\textbar\quad \textbf{Routes:} \route{/notifications}, \route{/report}, \route{/account/decisions}, \route{/account/\allowbreak decisions/:id}
+
+\subsection{Managing Notifications (\route{/notifications})}
+Click the bell icon in the top-right header (showing live unread badge counts) to open \uibtn{Notifications}:
+\begin{itemize}
+  \item Filter across five category tabs (\uibtn{All}, \uibtn{Messages}, \uibtn{Offers}, \uibtn{Matches}, \uibtn{System}), grouped chronologically by date (\textit{Today}, \textit{Yesterday}, calendar date). The selected tab persists in the URL across reloads.
+  \item Click any notification row to mark it read and jump straight to its target route (chat thread, order, wanted matches, report list, or account decision detail), or use \uibtn{Mark as read} / \uibtn{Mark all as read}.
+  \item Footer shortcuts link directly to \uibtn{My reports} (\route{/report}) and \uibtn{Account decisions and appeals} (\route{/account/decisions}).
+\end{itemize}
+
+\subsection{Submitting and Tracking Violation Reports (\route{/report})}
+Students can report four target types directly from their contextual pages: \textbf{Product} (\route{/product/:id} $\to$ \uibtn{Report item}), \textbf{User} (\route{/product/:id}, \route{/wanted/:id}, or \route{/chat/:id} header $\to$ \uibtn{Report seller/user}), \textbf{Order} (\route{/transactions/:id} $\to$ \uibtn{Report}), and \textbf{Chat message} (\route{/chat/:id} incoming message \texttt{...} menu $\to$ \uibtn{Report}).
+\begin{enumerate}
+  \item In the \uibtn{Submit report} modal, select an applicable \textbf{Reason} (\textit{Fake product, Description mismatch, Spam, Abnormal price, Harassment, Transaction violation}), enter a factual \textbf{Description} ($\le$1000 chars), and optionally attach private evidence photos (\texttt{campusloop-private}).
+  \item Click \uibtn{Submit report}. Active duplicate reports for the same target and reason are blocked cleanly (Migration~\texttt{0013}); once an earlier report is handled, a fresh report may be opened if new violations occur.
+  \item Open \uibtn{Report} (\route{/report}) to track all submitted reports across \texttt{Pending}, \texttt{Processing}, \texttt{Resolved}, and \texttt{Rejected} states and read the administrator's \textbf{Resolution note} once handled.
+\end{enumerate}
+
+\subsection{Viewing Account Decisions and Submitting an Appeal (\route{/account/decisions})}
+CampusLoop strictly separates \emph{report triage} from \emph{account enforcement}: resolving a report never auto-bans a student. If an administrator issues a formal \textbf{Warning} or \textbf{Account suspension}, an immutable \texttt{AccountDecision} is recorded and delivered via notification:
+\begin{itemize}
+  \item \textbf{Active student viewing a warning or revoked sanction:} open account menu $\to$ \uibtn{Account decisions} (\route{/account/decisions}) $\to$ \uibtn{View details and appeal} to inspect the action type, behavior timestamp, structured facts, policy basis, reason, optional linked listing snapshot, and admin-supplied private evidence images.
+  \item \textbf{Suspended student (\texttt{423 ACCOUNT\_DISABLED}):} suspension immediately revokes all active sessions. Attempting to sign in opens the blocking \uibtn{Account suspended} dialog displaying the suspension time and reason with two buttons: \uibtn{Back to sign in} and \uibtn{Appeal}. Clicking \uibtn{Appeal} uses a 15-minute scoped appeal token to open \route{/account/decisions} without granting any trading access.
+  \item \textbf{Submitting a one-time appeal:} on an unrevoked decision without an existing appeal, enter your \textbf{Appeal explanation} ($\le$2000 chars), optionally upload private appeal evidence images, and click \uibtn{Submit appeal}. Each decision allows exactly one appeal (Migration~\texttt{0012}); refresh the page later to inspect the independent reviewer's \texttt{Upheld} or \texttt{Revoked} outcome and review note.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{um10a_notifications_and_reports.png}{UM-10A}{\roleBuyer}{1440x900}{/notifications + /report}{Buyer Xiao Zhou's \textbf{Notifications} category tabs and \textbf{My reports} page showing a handled report with visible \textbf{Resolution note}, target link, and status badge.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{um10b_account_decision_appeal.png}{UM-10B}{\roleSeller\ / \roleBuyer}{1440x900}{/account/decisions/:id}{Account decision detail showing structured Facts/Basis/Reason, synthetic evidence image, and Appeal form or completed independent review result (\textit{Upheld}/\textit{Revoked}).}
+  \end{minipage}
+  \caption{\textbf{Student notifications, report tracking, and self-service appeal workflow (\texttt{UM-10A}, \texttt{UM-10B}).} Report resolution notes never expose internal audit fields; suspended students receive a strictly scoped 15-minute appeal token.}
+\end{figure}
+
+\clearpage
+
+% =========================================================================
+% PAGE 10: SECTION 9 — ADMIN CONSOLE PART 1 (DASHBOARD, REPORTS, LISTINGS, ORDERS)
+% =========================================================================
+\section{Administrator Console: Dashboard, Reports, Listings, and Orders}
+\label{sec:admin-ops}
+
+\textbf{Role:} \roleAdmin \quad\textbar\quad \textbf{Routes:} \route{/admin}, \route{/admin/reports}, \route{/admin/products}, \route{/admin/orders}, \route{/admin/notifications}
+
+\subsection{Signing In, Navigation, and Role Guards}
+Sign in at \route{/login} with an administrator account (fresh local DB default \texttt{admin.demo@example.com} / \texttt{Demo@12345}; existing daily/audit environments use private handoff credentials). Administrators redirect automatically to \route{/admin}. \textbf{Role boundaries:} students visiting \route{/admin} receive HTTP~\texttt{403} (\textit{Access denied}); administrators cannot participate in regular student buying/selling or open student chat/order routes. Press \texttt{Ctrl+K} anywhere inside \route{/admin} to open the quick \textbf{Command Palette} (jump to any console module or search orders by ID/title), use the top-right bell for \route{/admin/notifications} (appeal alerts), or switch language/theme in the top bar.
+
+\subsection{Operations Dashboard and Excel Export (\route{/admin})}
+\begin{itemize}
+  \item Toggle between \uibtn{Last 7 days} and \uibtn{Last 30 days} (Beijing time) to inspect live KPI cards (\textbf{Pending tasks}, \textbf{Today's orders}, \textbf{Platform users}), product/order growth trends, on-sale category donut, order-status distribution, report-reason bars, hourly posting heatmap, platform health rings, recent orders, frequently reported users, and recent audit decisions.
+  \item \textbf{Inline Pending Tasks triage:} click \uibtn{Resolved} or \uibtn{Reject} on an open report row to open the quick resolution modal with preset reason chips and mandatory note, or click \uibtn{View order} on a disputed order row to jump straight to \route{/admin/orders?query=\#id}.
+  \item Click \uibtn{Export Excel} to download a formatted \texttt{.xlsx} workbook containing platform summary metrics and daily time-series data in the active UI language (preserving raw product titles and nicknames).
+\end{itemize}
+
+\subsection{Report Triage, Listing Governance, and Dispute Oversight}
+\begin{enumerate}
+  \item \textbf{Report Triage (\route{/admin/reports}):} search in real time by report/target ID, \texttt{\#exactId}, user nickname, product title, or description, and filter by status. Click \uibtn{Report details \#id} to inspect details, click \uibtn{Load private evidence (access logged)} to view private reporter images (writes an access audit entry), choose \uibtn{Resolved} or \uibtn{Reject}, fill the mandatory \textbf{Resolution note}, and click \uibtn{Confirm report decision}. Handled reports can be corrected via \uibtn{Override report decision} (protected by optimistic status/timestamp checks). \textit{Reminder:} handling a report never auto-bans a user or auto-removes a listing.
+  \item \textbf{Listing Governance (\route{/admin/products}):} search listings and filter by status (\texttt{ON\_SALE}, \texttt{HIDDEN}, \texttt{RESERVED}, \texttt{SOLD}). Open \uibtn{Inspect and moderate \#id} to review photos and description. For \texttt{ON\_SALE} or seller-\texttt{HIDDEN} items, enter a mandatory reason and click \uibtn{Remove listing} (sets \texttt{moderation\_blocked = true}; prevents seller evasion via hiding and blocks owner deletion/relisting) or \uibtn{Restore removed listing}. Active \texttt{RESERVED} and \texttt{SOLD} items are protected from moderation edits.
+  \item \textbf{Order Oversight \& Dispute Cancellation (\route{/admin/orders}):} search by partial ID, \texttt{\#exactId}, product, or participant; filter by status; export up to 2,000 filtered orders via \uibtn{Export Excel} (\texttt{.xlsx}) or \texttt{...} $\to$ \uibtn{Export CSV}. Open \uibtn{View order \#id} to inspect complete meetup details and \textbf{Order timeline}. For \texttt{DISPUTED} orders, after offline verification enter a conclusion ($\le$200 chars) and click \uibtn{Cancel after verification} (version-checked; does not issue an online refund).
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{ad01a_admin_dashboard_export.png}{AD-01A}{\roleAdmin}{1440x900}{/admin}{English Admin Dashboard showing sidebar navigation, 7/30-day switcher, \textbf{Export Excel} button, Pending KPI card, growth trend chart, and Pending Tasks queue.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{ad02a_admin_reports_products.png}{AD-02A}{\roleAdmin}{1440x900}{/admin/reports + /admin/products}{Admin Report detail dialog with \textbf{Load private evidence} + \textbf{Confirm report decision} form, paired with \textbf{Listings} moderation hold badge (\texttt{Removed by admin}).}
+  \end{minipage}
+  \caption{\textbf{Administrator dashboard, report triage, and listing governance (\texttt{AD-01A}, \texttt{AD-02A}).} Every moderation read and write records an immutable entry in the audit log; administrator credentials are never shown.}
+\end{figure}
+
+\clearpage
+
+% =========================================================================
+% PAGE 11: SECTION 10 — ADMIN CONSOLE PART 2 (USERS, RISK, APPEALS, AUDIT, PROFILE)
+% =========================================================================
+\section{Administrator Console: Users, Risk Clues, Appeals, Audit Log, and Profile}
+\label{sec:admin-governance}
+
+\textbf{Role:} \roleAdmin \quad\textbar\quad \textbf{Routes:} \route{/admin/users}, \route{/admin/appeals}, \route{/admin/audit}, \route{/admin/profile}
+
+\subsection{User Governance and Advisory Risk Clues (\route{/admin/users})}
+Search users by ID, nickname, or email, filter by \texttt{Active} / \texttt{Suspended}, and click \uibtn{Details and actions \#id}:
+\begin{enumerate}
+  \item \textbf{Issuing a Warning or Suspension (student accounts only):} choose \uibtn{Issue an account warning} or \uibtn{Suspend account and revoke sessions}, fill \textbf{Time of incident}, \textbf{Facts} ($\le$2000 chars), \textbf{Policy basis} ($\le$500 chars), optional linked user-owned \textbf{Product ID}, optional user-visible private evidence photos (never include reporter identities), and \textbf{Reason} ($\le$500 chars), then submit.
+  \begin{itemize}
+    \item \textbf{Automatic safety side effects on suspension:} revokes all active refresh session families immediately, notifies the user, and runs \texttt{protect\_disabled\_orders} (keeps early \texttt{PENDING\_CONFIRM} orders cancellable by an active peer, while escalating \texttt{MEETUP\_ARRANGED}, partially confirmed, or dual-disabled orders to \texttt{DISPUTED}).
+    \item \textbf{Restoring a suspended account:} enter a restoration reason ($\le$200 chars) and click \uibtn{Restore account}. Old revoked sessions are \emph{never} revived; the user must sign in fresh.
+    \item \textbf{Admin protection:} administrator rows display an explicit notice and cannot be suspended by themselves or peer admins.
+  \end{itemize}
+  \item \textbf{Viewing Advisory Risk Clues:} click \uibtn{Load risk indicators (access logged)} to invoke \texttt{m8-risk-clue-rule-v1}. The table displays triggered thresholds (1-hour listing burst $\ge$12, 24-hour distinct counterparties $\ge$8, 7-day non-rejected reports $\ge$3), explicitly lists uncollected payment/device fields in \textbf{Missing data} (never coerced to zero), and states \texttt{enforcementExecuted = false}---risk clues never trigger automatic bans. Click \uibtn{View decision history} to audit past sanctions on that account.
+\end{enumerate}
+
+\subsection{Independent Appeal Review (\route{/admin/appeals})}
+Filter appeals by \texttt{Pending}, \texttt{Upheld}, or \texttt{Revoked} and click \uibtn{View appeal \#id} to inspect the original \textbf{AccountDecision}, user's explanation, and both private evidence galleries side by side. Select \uibtn{Original decision upheld} or \uibtn{Revoke original decision} (revoking a suspension restores the account to \texttt{ACTIVE} without reviving old tokens), enter a mandatory \textbf{Review reason} ($\le$1000 chars), and click \uibtn{Confirm review and notify user}.
+\textbf{Independence guard:} production and multi-admin deployments reject self-review (\texttt{decision.actor\_id != reviewer.id}); only a single-admin local demo with \texttt{ALLOW\_SINGLE\_ADMIN\_REVIEW=true} permits an audited exception (\texttt{admin\_single\_reviewer\_exception}).
+
+\subsection{Immutable Audit Log (\route{/admin/audit}) and Admin Profile (\route{/admin/profile})}
+\begin{itemize}
+  \item \textbf{Audit Log (\route{/admin/audit}):} switch scope between \uibtn{Decisions only} and \uibtn{Include view logs}, and filter by time range (\uibtn{Last 7 days} default, \uibtn{Last 30 days}, or \uibtn{All time}; 20 rows/page, Beijing time). Logs are permanent and strictly read-only---filtering by 7 days limits page payload, not database retention.
+  \item \textbf{Admin Profile (\route{/admin/profile}):} edit avatar, nickname, school, college, major, and bio in the permanent in-page editor (use \uibtn{Reset changes} to discard unsaved edits without API calls), view personal 7-day and lifetime decision stats, and browse your latest 100 moderation actions.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{ad03a_admin_users_risk_appeals.png}{AD-03A}{\roleAdmin}{1440x900}{/admin/users + /admin/appeals}{Admin User detail showing Warning/Suspend form + \textbf{Load risk indicators} table (explicit Missing data \& non-enforcement note), paired with \textbf{Appeal review} side-by-side panel.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{ad05a_admin_orders_audit.png}{AD-05A}{\roleAdmin}{1440x900}{/admin/orders + /admin/audit}{Admin \textbf{Orders} dispute verification modal (with timeline \& \textbf{Export Excel}) paired with read-only \textbf{Audit log} (\textit{Decisions only} / \textit{Last 7 days} filters).}
+  \end{minipage}
+  \caption{\textbf{User governance, risk clues, independent appeal review, disputes, and audit trail (\texttt{AD-03A}, \texttt{AD-05A}).} Perform live suspension/appeal tests in the isolated T2 environment (\route{:5184}) to preserve daily demo state.}
+\end{figure}
+
+\clearpage
+
+% =========================================================================
+% PAGE 12: SECTION 11 — MOBILE USAGE, FAILURE RECOVERY & KNOWN LIMITATIONS
+% =========================================================================
+\section{Mobile Responsive Usage, Failure Recovery, and Known Limitations}
+\label{sec:mobile-recovery}
+
+\textbf{Roles:} \roleGuest\ \roleSeller\ \roleBuyer\ \roleAdmin \quad\textbar\quad \textbf{Target Viewport:} 390$\times$844 mobile layout (note: captures taken in browser device emulation must be labeled \textit{Browser viewport simulation} in the screenshot index rather than physical-device tests).
+
+\subsection{Using CampusLoop on Mobile Screens (390\texorpdfstring{$\times$}{x}844)}
+\begin{itemize}
+  \item \textbf{Student bottom navigation:} on narrow screens, primary routes collapse into a sticky bottom bar (\uibtn{Market}, \uibtn{Wanted}, \uibtn{Chat}, \uibtn{Trades}, \uibtn{Report}) while the compact top header retains the brand link, notification bell, theme/language selectors, and account menu without horizontal overflow.
+  \item \textbf{Chat, Orders \& Admin drawer:} \route{/chat/:id} toggles cleanly between the contact list and active conversation with a \uibtn{Back to chats} button; \route{/admin} collapses its sidebar into a slide-over drawer triggered by the top-left hamburger button, and \route{/admin/profile} stacks the identity and editor cards above statistics for effortless touch editing.
+\end{itemize}
+
+\subsection{Failure Recovery Quick-Reference}
+\begin{table}[htbp]
+  \centering\scriptsize
+  \setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.1}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[0.9pt]
+    \cltblhdr \textbf{\color{clNavy}Symptom / HTTP Code} & \textbf{\color{clNavy}Root Cause} & \textbf{\color{clNavy}Recommended User / Operator Recovery} \\
+    \midrule
+    Sign-in or registration rejected (\texttt{401}/\texttt{422}) & Wrong password, disallowed email domain, or password $<$8 chars. & Verify \texttt{@example.com}/\texttt{@example.invalid} domain and 8--128 char password; confirm you are on \route{:5174} (not \route{:5184}/\route{:5185}). \\
+    \texttt{403 Access denied} & Student visited \route{/admin}, or Admin attempted student trading. & Sign into the matching role account in a separate browser or Incognito window; never share normal tabs across roles. \\
+    \texttt{423 Account suspended} & Administrator suspended the account and revoked sessions. & Click \uibtn{Appeal} to use the 15-minute scoped token on \route{/account/decisions}; if expired, sign in again to obtain a fresh appeal token. \\
+    Upload rejected (\texttt{413}/\texttt{415}) & File $>$5~MiB, $>$25M pixels, non-JPEG/PNG, or corrupted CRC. & Re-export as a valid JPEG/PNG under 5~MiB and re-upload in the Image Queue. \\
+    \texttt{409 MEETUP\_VERSION\_CONFLICT} & Counterparty edited the meetup while you held an older version. & Refresh \route{/transactions/:id}, review the updated location/time and version number, then click \uibtn{Confirm current version}. \\
+    \texttt{409 ORDER\_STATE\_CONFLICT} & Attempted meetup edit after completion confirmation or terminal state. & Meetup edits lock once either side confirms completion; complete the trade or contact an administrator if disputed. \\
+    Chat message failed / Offline & Transient network loss or WebSocket reconnect. & Wait for connectivity and click \uibtn{Retry send} on the failed bubble (\texttt{clientMsgId} prevents duplicate delivery). \\
+    Search/Price degraded banner & Local BGE (\route{:18789}) or M7/M8 RPC offline, or no L3 labels. & Continue safely with automatic Keyword search or manual pricing; run \texttt{start-catalog-search.ps1} if semantic scoring is desired. \\
+    Port occupied (\texttt{5174}/\texttt{8001}) & Another process already listens on the fixed local port. & Run \texttt{start-local.ps1 -Action Stop} or stop the conflicting process; do \emph{not} switch ports randomly or run \texttt{docker compose down -v}. \\
+    Missing \texttt{.env} secrets & First run skipped secret generation. & Run \texttt{python backend/scripts/init\_local.py} from the repository root, then re-run \texttt{start-local.ps1 -NoBrowser}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Known PoC Scope Boundaries and Supplementary Guides}
+\begin{clgate}{Explicit PoC Limitations and Model Gate}
+  \footnotesize
+  \textbf{(1)~Offline Settlement Only:} CampusLoop does not integrate online payment gateways, escrow, or automated refunds; payment occurs in person during campus meetups. \quad
+  \textbf{(2)~No External Campus SSO / Email Reset:} Registration uses demo domains without real email delivery or self-service password reset. \quad
+  \textbf{(3)~Advisory-Only AI (\texttt{NO-GO} Gate):} Deterministic M7/M8 rules and optional local BGE/HY-MT services never auto-ban users or mutate orders; learned predictive accuracy remains explicitly \texttt{NOT\_EVALUATED / NO-GO} until licensed L3 transaction labels and independent relevance annotations are collected. \quad
+  \textbf{(4)~Supplements:} Extended administrator SOPs, clean-VM deployment logs, and full troubleshooting transcripts are maintained separately by U2 under \texttt{docs/submission/manuals/}.
+\end{clgate}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{um12a_mobile_student_flow.png}{UM-12A}{\roleBuyer}{390x844}{/market + /chat/:id}{Mobile (390$\times$844, labeled \textit{Browser viewport simulation}) showing bottom sticky navigation bar, single-column Market cards, or responsive Chat/Order layout with zero horizontal overflow.}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \umslotcompact{um12b_error_recovery_state.png}{UM-12B}{\roleBuyer\ / \roleSeller}{1440x900}{/transactions/:id or /publish}{Controlled error and recovery pair: e.g., \texttt{409} meetup conflict / \texttt{415} invalid upload / \texttt{503} semantic fallback banner followed by successful user retry.}
+  \end{minipage}
+  \caption{\textbf{Mobile responsive experience and controlled failure recovery (\texttt{UM-12A}, \texttt{UM-12B}).} All mobile captures clearly declare whether verified on a physical handset or browser viewport emulation.}
+\end{figure}
+
+\end{document}

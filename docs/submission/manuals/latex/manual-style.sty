@@ -1,0 +1,179 @@
+% CampusLoop User Manual Shared Style (XeLaTeX / Overleaf compatible, zero non-core deps)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{manual-style}[2026/11/28 CampusLoop Publication-Grade Manual Style]
+
+\RequirePackage{fontspec}
+\setmainfont{Times New Roman}
+\IfFontExistsTF{Segoe UI}{\setsansfont{Segoe UI}}{\setsansfont{Arial}}
+\IfFontExistsTF{Consolas}{\setmonofont[Scale=0.86]{Consolas}}{\setmonofont[Scale=0.86]{Courier New}}
+
+\RequirePackage[a4paper,top=1.7cm,bottom=1.7cm,left=1.8cm,right=1.8cm,headheight=15pt,headsep=8pt,footskip=16pt]{geometry}
+\linespread{1.12}\selectfont
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\emergencystretch=2.5em
+
+\RequirePackage{amsmath,amssymb,array,booktabs,tabularx,enumitem,graphicx,caption}
+\IfFileExists{colortbl.sty}{\RequirePackage[table]{xcolor}}{\RequirePackage{xcolor}}
+\RequirePackage{tcolorbox}
+\RequirePackage[hidelinks]{hyperref}
+
+% ---- Top-Journal Academic & Role Palette ----
+\definecolor{clNavy}{HTML}{1B4965}
+\definecolor{clAccent}{HTML}{2B6CB0}
+\definecolor{clSlate}{HTML}{475569}
+\definecolor{clInk}{HTML}{1E293B}
+\definecolor{clRule}{HTML}{CBD5E1}
+\definecolor{clSoftBg}{HTML}{F4F8FC}
+\definecolor{clHeaderBg}{HTML}{EAF2FA}
+\definecolor{clCodeBg}{HTML}{F8FAFC}
+
+% Role pill colors
+\definecolor{roleGuestBg}{HTML}{E2E8F0}
+\definecolor{roleGuestFg}{HTML}{334155}
+\definecolor{roleSellerBg}{HTML}{CCFBF1}
+\definecolor{roleSellerFg}{HTML}{0F766E}
+\definecolor{roleBuyerBg}{HTML}{DBEAFE}
+\definecolor{roleBuyerFg}{HTML}{1D4ED8}
+\definecolor{roleAdminBg}{HTML}{EDE9FE}
+\definecolor{roleAdminFg}{HTML}{6D28D9}
+
+% Warning / Gate colors
+\definecolor{clAmberBg}{HTML}{FFFBEB}
+\definecolor{clAmberBd}{HTML}{D97706}
+\definecolor{clRose}{HTML}{9E2A2B}
+\definecolor{clRoseBg}{HTML}{FEF2F2}
+\definecolor{clRoseBd}{HTML}{DC2626}
+
+\color{clInk}
+
+% ---- Optional Table Header Shading ----
+\IfFileExists{colortbl.sty}{\newcommand{\cltblhdr}{\rowcolor{clHeaderBg}}}{\newcommand{\cltblhdr}{}}
+
+% ---- Clean Running Headers & Footers (no fancyhdr dep) ----
+\makeatletter
+\def\ps@clmanual{%
+  \def\@oddhead{\vbox{\hbox to \textwidth{%
+    {\footnotesize\sffamily\color{clSlate}CampusLoop PoC User Manual \quad$\cdot$\quad \texttt{main@ecc22d2}}\hfill
+    {\footnotesize\sffamily\color{clSlate}\leftmark}%
+  }\vspace{3pt}{\color{clRule}\hrule height 0.45pt}}}%
+  \def\@evenhead{\@oddhead}%
+  \def\@oddfoot{\vbox{{\color{clRule}\hrule height 0.35pt}\vspace{4pt}\hbox to \textwidth{%
+    {\footnotesize\sffamily\color{clSlate}JC2001 Proof-of-Concept Software Deliverable (8--12 Page Manual)}\hfill
+    {\footnotesize\sffamily\bfseries\color{clNavy}Page \thepage}%
+  }}}%
+  \def\@evenfoot{\@oddfoot}%
+}
+\renewcommand{\sectionmark}[1]{\markboth{Section \thesection.\ #1}{}}
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {-10pt plus -2pt minus -2pt}%
+  {4pt plus 1pt}%
+  {\sffamily\large\bfseries\color{clNavy}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {-6pt plus -1pt minus -1pt}%
+  {2pt plus 1pt}%
+  {\sffamily\normalsize\bfseries\color{clAccent}}}
+\makeatother
+\pagestyle{clmanual}
+
+% ---- Compact Lists & Captions ----
+\setlist[itemize]{leftmargin=1.4em,itemsep=1.5pt,topsep=2pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=1.5pt,topsep=2pt,parsep=0pt}
+\captionsetup{
+  font=footnotesize,
+  labelfont={bf,sf,color=clNavy},
+  textfont={color=clSlate},
+  labelsep=period,
+  justification=justified,
+  singlelinecheck=false,
+  skip=4pt
+}
+
+% ---- Inline Role Badges & UI Button Styling ----
+\newcommand{\rolepill}[3]{%
+  {\setlength{\fboxsep}{1.6pt}\fcolorbox{#2}{#1}{\sffamily\scriptsize\bfseries\color{#2}\,#3\,}}%
+}
+\newcommand{\roleGuest}{\rolepill{roleGuestBg}{roleGuestFg}{GUEST}}
+\newcommand{\roleSeller}{\rolepill{roleSellerBg}{roleSellerFg}{SELLER $\cdot$ Xiao Lin}}
+\newcommand{\roleBuyer}{\rolepill{roleBuyerBg}{roleBuyerFg}{BUYER $\cdot$ Xiao Zhou}}
+\newcommand{\roleAdmin}{\rolepill{roleAdminBg}{roleAdminFg}{ADMIN}}
+\newcommand{\roleBoth}{\rolepill{roleBuyerBg}{roleBuyerFg}{BUYER / SELLER}}
+\newcommand{\uibtn}[1]{\textbf{\sffamily\small #1}}
+\newcommand{\route}[1]{\texorpdfstring{\texttt{\small #1}}{#1}}
+
+% ---- Callout & Command Boxes ----
+\newtcolorbox{cltip}[1]{
+  colback=clSoftBg,colframe=clNavy,colbacktitle=clNavy,coltitle=white,
+  fonttitle=\sffamily\bfseries\footnotesize,title={#1},
+  boxrule=0.5pt,leftrule=2.5pt,arc=2.5pt,
+  left=7pt,right=7pt,top=4pt,bottom=4pt,
+  before skip=5pt,after skip=5pt
+}
+\newtcolorbox{clwarn}[1]{
+  colback=clAmberBg,colframe=clAmberBd,colbacktitle=clAmberBd,coltitle=white,
+  fonttitle=\sffamily\bfseries\footnotesize,title={#1},
+  boxrule=0.5pt,leftrule=2.5pt,arc=2.5pt,
+  left=7pt,right=7pt,top=4pt,bottom=4pt,
+  before skip=5pt,after skip=5pt
+}
+\newtcolorbox{clgate}[1]{
+  colback=clRoseBg,colframe=clRose,colbacktitle=clRose,coltitle=white,
+  fonttitle=\sffamily\bfseries\footnotesize,title={#1},
+  boxrule=0.5pt,leftrule=2.5pt,arc=2.5pt,
+  left=7pt,right=7pt,top=4pt,bottom=4pt,
+  before skip=5pt,after skip=5pt
+}
+\newtcolorbox{clcmd}{
+  colback=clCodeBg,colframe=clRule,boxrule=0.5pt,leftrule=2pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  before skip=3pt,after skip=4pt,
+  fontupper=\ttfamily\scriptsize\color{clInk}
+}
+
+% ---- Auto-Swapping Screenshot Slot Macros ----
+% Usage: \umslot{filename.png}{ShotID}{RoleMacro}{Viewport}{Route}{Expected content & annotations}
+\newcommand{\umslot}[6]{%
+  \IfFileExists{figures/screenshots/#1}{%
+    \begin{tcolorbox}[colback=white,colframe=clRule,boxrule=0.6pt,arc=2pt,left=2pt,right=2pt,top=2pt,bottom=2pt,before skip=3pt,after skip=3pt]
+      \centering\includegraphics[width=\linewidth,height=5.0cm,keepaspectratio]{figures/screenshots/#1}
+    \end{tcolorbox}%
+  }{%
+    \begin{tcolorbox}[
+      colback=clCodeBg,colframe=clAccent,
+      boxrule=0.8pt,leftrule=3pt,arc=3pt,
+      left=8pt,right=8pt,top=6pt,bottom=6pt,
+      before skip=4pt,after skip=4pt
+    ]
+      \sffamily\footnotesize
+      \textbf{\color{clNavy}[SCREENSHOT SLOT #2]} \hfill #3 \hspace{4pt} \texttt{\scriptsize #4} \hspace{4pt} \texttt{\scriptsize #5}\par
+      \vspace{2pt}
+      {\scriptsize\color{clSlate}\textbf{File path:} \texttt{figures/screenshots/\detokenize{#1}} \quad\textbar\quad \textbf{UI Language:} English (\texttt{EN}) \quad\textbar\quad \textbf{Redaction:} Mask passwords/tokens}\par
+      \vspace{2pt}
+      {\scriptsize\color{clInk}\textbf{Required view \& callouts:} #6}
+    \end{tcolorbox}%
+  }%
+}
+
+% Side-by-side compact screenshot slot (for 2-up figures inside minipage)
+\newcommand{\umslotcompact}[6]{%
+  \IfFileExists{figures/screenshots/#1}{%
+    \begin{tcolorbox}[colback=white,colframe=clRule,boxrule=0.6pt,arc=2pt,left=2pt,right=2pt,top=2pt,bottom=2pt,before skip=1pt,after skip=1pt]
+      \centering\includegraphics[width=\linewidth,height=4.3cm,keepaspectratio]{figures/screenshots/#1}
+    \end{tcolorbox}%
+  }{%
+    \begin{tcolorbox}[
+      colback=clCodeBg,colframe=clAccent,
+      boxrule=0.7pt,leftrule=2.5pt,arc=2.5pt,
+      left=6pt,right=6pt,top=4.5pt,bottom=4.5pt,
+      before skip=1pt,after skip=1pt,
+      height=2.85cm
+    ]
+      \raggedright\sffamily\scriptsize
+      \textbf{\color{clNavy}[#2]} #3\par
+      \vspace{1.5pt}
+      {\color{clSlate}\texttt{\detokenize{#1}} $\cdot$ \texttt{#4} $\cdot$ \texttt{#5}}\par
+      \vspace{2pt}
+      {\color{clInk}#6}
+    \end{tcolorbox}%
+  }%
+}
