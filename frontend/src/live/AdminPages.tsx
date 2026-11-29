@@ -1,5 +1,5 @@
 import { localize, OriginalText } from '../i18n/Localize'
-import { t, useLanguage } from '../i18n/language'
+import { activeLanguage, t, useLanguage } from '../i18n/language'
 import { CatalogText } from '../i18n/CatalogText'
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
@@ -90,7 +90,7 @@ function RiskDetail({ user }: { user: UserProfile }) {
       { key: 'status', label: '线索状态', children: systemText(remote.value.status) },
       { key: 'version', label: '判断依据', children: systemText(remote.value.algorithmVersion, '风险线索规则') },
       { key: 'time', label: '数据截至', children: displayDate(remote.value.sourceWindowAsOf) },
-      { key: 'missing', label: '缺少数据', children: remote.value.missingInputs?.map((field) => t(systemText(field, '其他指标'))).join('；') || '无' },
+      { key: 'missing', label: '缺少数据', children: remote.value.missingInputs?.map((field) => t(systemText(field, '其他指标'))).join(activeLanguage() === 'en' ? '; ' : '；') || '无' },
       { key: 'degraded', label: '服务状态', children: remote.value.degraded ? systemText(remote.value.degradationReason || remote.value.fallback, '当前使用备用规则') : '正常' },
       { key: 'action', label: '建议', children: systemText(remote.value.recommendedAction, '人工检查当前事实') },
       { key: 'clues', label: '内部线索', children: remote.value.clues?.length ? remote.value.clues.map((clue, index) => localize(<p key={index}>{riskClueText(clue)}</p>)) : '暂无风险线索' },

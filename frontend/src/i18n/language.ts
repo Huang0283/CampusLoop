@@ -24,7 +24,7 @@ export function activeLanguage(): Language {
 export const dateLocale = () => activeLanguage() === 'en' ? 'en-GB' : 'zh-CN'
 
 const dictionary: Record<string, string> = messages
-const reverse = new Map(Object.entries(dictionary).map(([zh, en]) => [en, zh]))
+const reverse = new Map(Object.entries(dictionary).map(([zh, en]) => [en.trim(), zh]))
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const patterns = Object.entries(dictionary).filter(([key]) => /\{\d+\}/.test(key)).map(([zh, en]) => {
   const compile = (value: string) => new RegExp('^' + value.split(/(\{\d+\})/g).map((part) => /^\{\d+\}$/.test(part) ? '([\\s\\S]*?)' : escape(part)).join('') + '$')

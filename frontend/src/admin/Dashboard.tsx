@@ -1,6 +1,6 @@
 import { UserAvatar as Avatar } from '../live/UserAvatar'
 import { localize, LocalizedText, OriginalText } from '../i18n/Localize'
-import { dateLocale, t, useLanguage } from '../i18n/language'
+import { activeLanguage, dateLocale, t, useLanguage } from '../i18n/language'
 import { CatalogText } from '../i18n/CatalogText'
 import { useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
@@ -38,7 +38,8 @@ function Empty({ children }: { children: ReactNode }) {
 
 function TargetText({ item }: { item: AdminTodoItem }) {
   useLanguage()
-  return <>{t(targetTypeLabels[item.targetType] ?? '对象')} {item.targetTitle ? <>「{item.targetType === 'PRODUCT' ? <CatalogText text={item.targetTitle} /> : <OriginalText>{item.targetTitle}</OriginalText>}」</> : `#${item.targetId}`}</>
+  const en = activeLanguage() === 'en'
+  return <>{t(targetTypeLabels[item.targetType] ?? '对象')} {item.targetTitle ? <>{en ? '“' : '「'}{item.targetType === 'PRODUCT' ? <CatalogText text={item.targetTitle} /> : <OriginalText>{item.targetTitle}</OriginalText>}{en ? '”' : '」'}</> : `#${item.targetId}`}</>
 }
 
 export function DashboardPage() {
@@ -73,8 +74,8 @@ function Board({ data, days, setDays, refreshing, reload, error }: { data: Admin
   return localize(<div className={`adm-dash ${refreshing ? 'is-refreshing' : ''}`}>
     <div className="adm-head">
       <div>
-        <h1>{greeting}，{<OriginalText>{user?.nickname ?? '管理员'}</OriginalText>}</h1>
-        <p>{data.pending.total ? <>{t('待处理事项')}：<b className="adm-red">{data.pending.total}</b>{highRisk > 0 && <> · {t('高风险')}：<b className="adm-red">{highRisk}</b></>}</> : '暂无待处理事项'} · {t(`更新于 ${clock(data.asOf)}`)} ({t('北京时间')})</p>
+        <h1>{greeting}{activeLanguage() === 'en' ? ', ' : '，'}{<OriginalText>{user?.nickname ?? t('管理员')}</OriginalText>}</h1>
+        <p>{data.pending.total ? <>{t('待处理事项')}{activeLanguage() === 'en' ? ': ' : '：'}<b className="adm-red">{data.pending.total}</b>{highRisk > 0 && <> · {t('高风险')}{activeLanguage() === 'en' ? ': ' : '：'}<b className="adm-red">{highRisk}</b></>}</> : '暂无待处理事项'} · {t(`更新于 ${clock(data.asOf)}`)} ({t('北京时间')})</p>
       </div>
       <div className="adm-head-tools">
         <div className="adm-seg" role="radiogroup" aria-label="统计周期">
@@ -273,7 +274,11 @@ function TodoCard({ data, now, reload }: { data: AdminDashboard; now: number; re
       okButtonProps={{ disabled: !note.trim(), loading: busy, danger: decision?.resolution === 'REJECTED' }} onOk={() => void submit()} destroyOnHidden>
       {decision && <>
         <p className="adm-modal-sub">举报 #{decision.item.id} · <TargetText item={decision.item} /> · {reportReasonLabels[decision.item.reason as keyof typeof reportReasonLabels] ?? '其他原因'}</p>
-        <div className="adm-chips-row">{QUICK_NOTES[decision.resolution].map((text) => localize(<button type="button" key={text} className={note.startsWith(text) ? 'is-on' : ''} onClick={() => setNote(`${text}。`)}>{text}</button>))}</div>
+        <div className="adm-chips-row">{QUICK_NOTES[decision.resolution].map((text) => {
+          const label = t(text)
+          const en = activeLanguage() === 'en'
+          return <button type="button" key={text} className={note.startsWith(label) ? 'is-on' : ''} onClick={() => setNote(en ? `${label}.` : `${label}。`)}>{label}</button>
+        })}</div>
         <Input.TextArea value={note} onChange={(event) => setNote(event.target.value)} maxLength={1000} rows={4} placeholder="处理说明（必填）：会发给举报人，并写入操作日志" aria-label="处理说明" />
         {failure && <p className="adm-modal-error" role="alert">{failure}</p>}
         <p className="adm-modal-note">只改变举报状态，不会自动下架商品或禁用账号；需要处罚请在商品治理或用户管理中单独操作。</p>

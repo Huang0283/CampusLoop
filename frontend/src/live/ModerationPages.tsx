@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Form } from '../i18n/Form'
 import { OriginalText, localize } from '../i18n/Localize'
+import { CatalogText } from '../i18n/CatalogText'
 import { useLanguage } from '../i18n/language'
 import * as api from '../sdk'
 import type { AccountDecisionRecord, AccountAppealRecord } from '../sdk'
@@ -23,7 +24,7 @@ export function DecisionSummary({ decision }: { decision: AccountDecisionRecord 
     { key: 'facts', label: '相关行为与事实', children: <OriginalText>{decision.facts}</OriginalText> },
     { key: 'basis', label: '处理依据', children: <OriginalText>{decision.basis}</OriginalText> },
     { key: 'reason', label: '处理原因', children: <OriginalText>{decision.reason}</OriginalText> },
-    ...(decision.reference ? [{ key: 'product', label: '关联商品快照', children: <OriginalText>{`#${decision.reference.productId} ${decision.reference.title}`}</OriginalText> }] : []),
+    ...(decision.reference ? [{ key: 'product', label: '关联商品快照', children: <><OriginalText>{`#${decision.reference.productId}`}</OriginalText>{' '}<CatalogText text={decision.reference.title} /></> }] : []),
     ...(decision.revokedAt ? [{ key: 'revoked', label: '撤销时间', children: displayDate(decision.revokedAt) }, { key: 'revocation', label: '撤销说明', children: <OriginalText>{decision.revocationReason || ''}</OriginalText> }] : []),
   ]} />)
 }

@@ -28,6 +28,7 @@ async function flush() {
   all.forEach(([key]) => waiting.delete(key))
   for (const target of ['zh', 'en'] as const) {
     const entries = all.filter(([, item]) => item.target === target)
+    if (!entries.length) continue
     // The service isolates failures per item, so one description cannot hide titles.
     const batch = entries.slice(0, 8)
     try {

@@ -35,6 +35,10 @@ async function setup(page: Page, language: 'zh' | 'en' = 'en', guest = false) {
     let data: unknown
     if (pathname === '/display-translation/translate' || new URL(request.url()).port === '18790') {
       const { texts, target } = request.postDataJSON() as { texts: string[]; target: string }
+      if (!Array.isArray(texts) || !texts.length) {
+        unexpected.push(`422 empty translation batch (${target})`)
+        return route.fulfill({ status: 422, json: { error: 'Empty translation batch' } })
+      }
       return route.fulfill({ json: { translations: texts.map((text) => target === 'en' ? translations[text] ?? 'Translated fixture text' : text) } })
     }
     if (pathname === '/auth/browser-session') {
@@ -316,7 +320,10 @@ for (const width of [1440, 390]) {
       if (url === '/admin') {
         await page.screenshot({ path: `../.codex-tmp/i18n-preview/admin-en-${width}.png`, fullPage: true })
         await page.getByRole('button', { name: 'Resolved', exact: true }).first().click()
-        await expect(page.getByRole('dialog')).toBeVisible()
+        const quickDialog = page.getByRole('dialog')
+        await expect(quickDialog).toBeVisible()
+        await quickDialog.locator('.adm-chips-row button').first().click()
+        await expect(quickDialog.getByRole('textbox')).toHaveValue('Verified and resolved.')
         await inspect(url + '#quick-review')
       }
     }
