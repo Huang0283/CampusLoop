@@ -19,10 +19,10 @@
   {\sffamily\footnotesize\color{clHeaderBg}Installation, Configuration, Startup, and Complete End-to-End Operation Guide across Guest, Seller, Buyer, and Administrator Roles}
 \end{tcolorbox}
 
-\begin{cltip}{Document Scope, Software Baseline, and Screenshot Placeholders}
+\begin{cltip}{Document Scope, Software Baseline, and Live Verified Screenshots}
   \scriptsize
   \textbf{Verified Software Baseline:} \texttt{main@ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6} (27 SQLAlchemy~2.0 ORM tables + singleton \texttt{matching\_revision}, 13 Alembic migrations, 87 REST/WebSocket routes). \quad
-  \textbf{How to Use:} Follow \S1 to install and launch CampusLoop, then follow \S2--\S11 by role badge. Every slot auto-loads \texttt{figures/screenshots/<file>.png} on rebuild; extended multi-machine deployment logs and admin SOPs remain in U2's separate supplements.
+  \textbf{How to Use:} Follow \S1 to install and launch CampusLoop, then follow \S2--\S11 by role badge. All 21 embedded English-UI figures were captured from live local instances (\texttt{:5174} read-only; \texttt{:5184}/\texttt{:5196} isolated audits) with zero credentials exposed; extended deployment logs and admin SOPs remain in U2's separate supplements.
 \end{cltip}
 
 \subsection*{Role Directory and Environment Separation (Three Demo Accounts + Guest)}
@@ -119,11 +119,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-local.ps1 -Act
 \end{clcmd}
 \end{enumerate}
 
-\begin{figure}[htbp]
+\vspace{2pt}
+\noindent\begin{minipage}{\linewidth}
   \centering
   \umslot{um01_landing_market_ready.png}{UM-01A}{\roleGuest}{1440x900}{/market}{Full desktop Marketplace after clean startup in English UI. Annotate: (1)~Top navigation bar (\textbf{Market}, \textbf{Wanted}, \textbf{Sign in}, \textbf{Register}); (2)~Top-right \textbf{English} language selector and theme switch; (3)~Live listing statistics and public product cards with loaded MinIO thumbnails.}
-  \caption{\textbf{Verified daily startup and public Marketplace entry (\texttt{UM-01A}).} Guests browse active listings immediately without signing in; switching to \textbf{English} persists across reloads and browser tabs.}
-\end{figure}
+  \captionof{figure}{\textbf{Verified daily startup and public Marketplace entry (\texttt{UM-01A}).} Guests browse active listings immediately without signing in; switching to \textbf{English} persists across reloads and browser tabs.}
+\end{minipage}
 
 \clearpage
 
@@ -155,10 +156,10 @@ Click the top-right language dropdown (\uibtn{Chinese / English}) on the landing
 
 \begin{figure}[htbp]
   \centering
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{um02a_login_register_en.png}{UM-02A}{\roleGuest}{1440x900}{/login}{English \textbf{Sign in} (or split Sign in / Register) form showing email suffix hint (\texttt{@example.com}/\texttt{@example.invalid}), password field masked with dots, \textbf{Sign in} button, and \textbf{Browse first} link. Callouts: (1)~Email input; (2)~Submit button; (3)~Register link.}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{um02b_auth_error_profile.png}{UM-02B}{\roleBuyer}{1440x900}{/profile}{Composite or split view showing (left) a real validation/wrong-password alert on \route{/login} and (right) Buyer Xiao Zhou's \route{/profile} displaying saved avatar, 15 completed trades, rating, and \textbf{Save profile} form.}
   \end{minipage}
   \caption{\textbf{Authentication entry, error feedback, and student profile management (\texttt{UM-02A}, \texttt{UM-02B}).} Passwords and cookies remain strictly redacted; profile updates persist across full page reload.}
@@ -198,10 +199,10 @@ Click any product card to open its full detail view:
 
 \begin{figure}[htbp]
   \centering
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{um03a_market_search_filters.png}{UM-03A}{\roleGuest\ / \roleBuyer}{1440x900}{/market?query=...}{Active search query in English UI showing Search mode selector (\textbf{Keyword}/\textbf{Hybrid}/\textbf{Semantic}), selected Category/Condition filter, search-mode note banner, sort bar, and matching item cards.}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{um04a_product_detail_actions.png}{UM-04A}{\roleBuyer}{1440x900}{/product/:id}{Product detail view as Buyer Xiao Zhou showing photo gallery, specs grid, seller rating card, pickup location, and annotated action buttons: (1)~\textbf{Save item}; (2)~\textbf{Contact seller}; (3)~\textbf{Report item}/\textbf{Report seller}.}
   \end{minipage}
   \caption{\textbf{Marketplace search/filtering and product detail action controls (\texttt{UM-03A}, \texttt{UM-04A}).} Filter state is reflected in the URL query string and restored automatically when navigating back from a product detail page.}
@@ -248,10 +249,10 @@ Click \uibtn{View price advice} at the bottom of \route{/publish} to inspect two
 
 \begin{figure}[htbp]
   \centering
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{um05a_publish_and_my_listings.png}{UM-05A}{\roleSeller}{1440x900}{/publish + /my-products}{Seller Xiao Lin's filled \route{/publish} form with uploaded product photo thumbnail and \textbf{Save item} button, paired with \route{/my-products} showing \textbf{Edit}, \textbf{Hide listing}, and \textbf{Delete} controls.}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{um11a_price_advice_reference.png}{UM-11A}{\roleBuyer}{1440x900}{/publish/price-advice}{Buyer Xiao Zhou's Price Advice result showing BOTH (1)~90-day asking-price reference range + expandable sample listings and (2)~M8 rule interval with explicit low-confidence / \texttt{sampleSize = 0} disclaimer.}
   \end{minipage}
   \caption{\textbf{Seller listing workflow and dual-source advisory price reference (\texttt{UM-05A}, \texttt{UM-11A}).} Price guidance never auto-fills prices and explicitly separates active asking quartiles from uncalibrated rule intervals.}
@@ -292,10 +293,10 @@ Students looking for a specific item that is not yet available in the marketplac
 
 \begin{figure}[htbp]
   \centering
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{um06a_wanted_square_and_detail.png}{UM-06A}{\roleBuyer\ / \roleSeller}{1440x900}{/wanted + /wanted/:id}{Wanted Square cards with budget bars and \textbf{Post a wanted ad} button, plus \route{/wanted/:id} showing demand criteria and owner actions (\textbf{Matching items}, \textbf{Edit}, \textbf{Close wanted ad}).}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{um06b_wanted_matches_result.png}{UM-06B}{\roleBuyer}{1440x900}{/wanted/:id/matches}{Buyer Xiao Zhou's \textbf{Matching items} page showing matched listing cards, match reasons, relevance percentage disclaimer, hard-constraint badges, \textbf{Result version}, and \textbf{View match notifications} link.}
   \end{minipage}
   \caption{\textbf{Wanted-post publishing and asynchronous rule-based matching (\texttt{UM-06A}, \texttt{UM-06B}).} Matching runs asynchronously via PostgreSQL outbox jobs and never blocks synchronous listing creation.}
@@ -341,10 +342,10 @@ In any \texttt{PRODUCT}-scoped chat (while the listing is \texttt{ON\_SALE} and 
 
 \begin{figure}[htbp]
   \centering
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{um07a_chat_buyer_offer.png}{UM-07A}{\roleBuyer}{1440x900}{/chat/:id}{Buyer Xiao Zhou's chat window showing: (1)~Peer-grouped sidebar; (2)~Multi-product context switcher dropdown + active product card; (3)~Messages \& private image; (4)~\textbf{Make an offer} composer or pending offer card.}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{um07b_chat_seller_accept.png}{UM-07B}{\roleSeller}{1440x900}{/chat/:id}{Seller Xiao Lin's matching view of the same conversation showing the incoming offer card with \textbf{Accept offer}, \textbf{Reject offer}, and \textbf{Counter} buttons (or \textbf{View order} link once accepted).}
   \end{minipage}
   \caption{\textbf{Peer-grouped multi-product chat and buyer--seller offer negotiation (\texttt{UM-07A}, \texttt{UM-07B}).} Use two separate browser profiles or an Incognito window to view both roles simultaneously.}
@@ -380,10 +381,10 @@ CampusLoop trades settle offline in person on campus. Optimistic meetup versioni
 
 \begin{figure}[htbp]
   \centering
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{um08a_order_meetup_version.png}{UM-08A}{\roleBuyer\ / \roleSeller}{1440x900}{/transactions/:id}{Order detail showing 4-step progress bar, \textbf{Meetup · Version N}, Buyer/Seller confirmation tags, \textbf{Confirm current version} / \textbf{I have completed the trade} controls, and \textbf{Order timeline}.}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{um09a_order_completed_review.png}{UM-09A}{\roleBuyer}{1440x900}{/transactions/:id/review}{Completed order (\texttt{COMPLETED}) showing \textbf{Review trade} 4-dimension star form (or submitted mutual Buyer/Seller reviews persisted after page reload, plus read-only duplicate guard notice).}
   \end{minipage}
   \caption{\textbf{Versioned meetup confirmation, dual completion, and post-trade review (\texttt{UM-08A}, \texttt{UM-09A}).} Seeded Order~\#15 in the daily demo set intentionally retains an open review form for live walkthroughs.}
@@ -425,10 +426,10 @@ CampusLoop strictly separates \emph{report triage} from \emph{account enforcemen
 
 \begin{figure}[htbp]
   \centering
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{um10a_notifications_and_reports.png}{UM-10A}{\roleBuyer}{1440x900}{/notifications + /report}{Buyer Xiao Zhou's \textbf{Notifications} category tabs and \textbf{My reports} page showing a handled report with visible \textbf{Resolution note}, target link, and status badge.}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{um10b_account_decision_appeal.png}{UM-10B}{\roleSeller\ / \roleBuyer}{1440x900}{/account/decisions/:id}{Account decision detail showing structured Facts/Basis/Reason, synthetic evidence image, and Appeal form or completed independent review result (\textit{Upheld}/\textit{Revoked}).}
   \end{minipage}
   \caption{\textbf{Student notifications, report tracking, and self-service appeal workflow (\texttt{UM-10A}, \texttt{UM-10B}).} Report resolution notes never expose internal audit fields; suspended students receive a strictly scoped 15-minute appeal token.}
@@ -463,10 +464,10 @@ Sign in at \route{/login} with an administrator account (fresh local DB default 
 
 \begin{figure}[htbp]
   \centering
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{ad01a_admin_dashboard_export.png}{AD-01A}{\roleAdmin}{1440x900}{/admin}{English Admin Dashboard showing sidebar navigation, 7/30-day switcher, \textbf{Export Excel} button, Pending KPI card, growth trend chart, and Pending Tasks queue.}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{ad02a_admin_reports_products.png}{AD-02A}{\roleAdmin}{1440x900}{/admin/reports + /admin/products}{Admin Report detail dialog with \textbf{Load private evidence} + \textbf{Confirm report decision} form, paired with \textbf{Listings} moderation hold badge (\texttt{Removed by admin}).}
   \end{minipage}
   \caption{\textbf{Administrator dashboard, report triage, and listing governance (\texttt{AD-01A}, \texttt{AD-02A}).} Every moderation read and write records an immutable entry in the audit log; administrator credentials are never shown.}
@@ -506,10 +507,10 @@ Filter appeals by \texttt{Pending}, \texttt{Upheld}, or \texttt{Revoked} and cli
 
 \begin{figure}[htbp]
   \centering
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{ad03a_admin_users_risk_appeals.png}{AD-03A}{\roleAdmin}{1440x900}{/admin/users + /admin/appeals}{Admin User detail showing Warning/Suspend form + \textbf{Load risk indicators} table (explicit Missing data \& non-enforcement note), paired with \textbf{Appeal review} side-by-side panel.}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{ad05a_admin_orders_audit.png}{AD-05A}{\roleAdmin}{1440x900}{/admin/orders + /admin/audit}{Admin \textbf{Orders} dispute verification modal (with timeline \& \textbf{Export Excel}) paired with read-only \textbf{Audit log} (\textit{Decisions only} / \textit{Last 7 days} filters).}
   \end{minipage}
   \caption{\textbf{User governance, risk clues, independent appeal review, disputes, and audit trail (\texttt{AD-03A}, \texttt{AD-05A}).} Perform live suspension/appeal tests in the isolated T2 environment (\route{:5184}) to preserve daily demo state.}
@@ -564,10 +565,10 @@ Filter appeals by \texttt{Pending}, \texttt{Upheld}, or \texttt{Revoked} and cli
 
 \begin{figure}[htbp]
   \centering
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{um12a_mobile_student_flow.png}{UM-12A}{\roleBuyer}{390x844}{/market + /chat/:id}{Mobile (390$\times$844, labeled \textit{Browser viewport simulation}) showing bottom sticky navigation bar, single-column Market cards, or responsive Chat/Order layout with zero horizontal overflow.}
   \end{minipage}\hfill
-  \begin{minipage}[t]{0.49\linewidth}
+  \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{um12b_error_recovery_state.png}{UM-12B}{\roleBuyer\ / \roleSeller}{1440x900}{/transactions/:id or /publish}{Controlled error and recovery pair: e.g., \texttt{409} meetup conflict / \texttt{415} invalid upload / \texttt{503} semantic fallback banner followed by successful user retry.}
   \end{minipage}
   \caption{\textbf{Mobile responsive experience and controlled failure recovery (\texttt{UM-12A}, \texttt{UM-12B}).} All mobile captures clearly declare whether verified on a physical handset or browser viewport emulation.}
