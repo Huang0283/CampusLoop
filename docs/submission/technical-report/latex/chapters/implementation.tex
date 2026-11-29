@@ -22,8 +22,15 @@ Key client-side reliability and security mechanisms implemented in \texttt{front
   \item \textbf{In-memory identity restoration}: on initial page load, \texttt{restoreIdentity()} invokes \texttt{restoreBrowserSession} using the browser's \texttt{HttpOnly} refresh cookie together with the \texttt{X-CampusLoop-Browser} header, hydrating a short-lived access token strictly in JavaScript memory.
   \item \textbf{Scoped error and lock-out handling}: response interceptors in \texttt{sdk/index.ts} trigger local session cleanup on \texttt{401} or \texttt{423} only for authenticated or session-management requests (\texttt{sessionRequest || authenticationRequest}), preventing unauthenticated public fetches or third-party checks from spuriously clearing an active session.
   \item \textbf{Per-request cancellation and safe retry keys}: the \texttt{useRemote} hook attaches a fresh \texttt{AbortController} to every query so rapidly changing filters or route navigations cannot overwrite newer state with stale responses. Mutating forms use \texttt{useAttemptKey()} to bind a stable \texttt{Idempotency-Key} across retries of the same submission and explicitly call \texttt{reset()} once the operation succeeds so subsequent distinct edits obtain fresh keys.
-  \item \textbf{Loop-free navigation}: \texttt{BackLink.tsx} sanitizes return paths by stripping URL fragments, rejecting external origins, preventing cycles, and capping navigation chain depth at eight entries.
+  \item \textbf{Loop-free navigation and dual-theme persistence}: \texttt{BackLink.tsx} sanitizes return paths by stripping URL fragments, rejecting external origins, preventing cycles, and capping navigation chain depth at eight entries. Client presentation preferences (\texttt{campusloop-theme-mode} for Light/Dark/System themes and \texttt{campusloop-language} for Chinese/English UI) persist across reloads and synchronize across browser tabs via \texttt{themeStore.ts} and \texttt{language.ts}. Figure~\ref{fig:impl-themes} demonstrates live Light and Dark theme parity across both the student marketplace and the administrator operations console.
 \end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/screenshots/tr07b_theme_light_dark_pair.png}
+  \caption{\textbf{Verified Light and Dark theme parity across student and administrator interfaces (\texttt{TR-01A/B}, \texttt{TR-07B}; daily \texttt{:5174}, \texttt{main@ecc22d2}).} (a--b)~Student Marketplace (\texttt{/market}) in English Light and Dark modes showing 403 active listings, live \texttt{HY-MT1.5-1.8B} catalog titles, and preserved seller nicknames; (c--d)~Administrator Console (\texttt{/admin}, 30-day window) in Light and Dark modes displaying ECharts growth curves, category distribution, order completion ratio, report-reason bars, and Excel export controls.}
+  \label{fig:impl-themes}
+\end{figure}
 
 \section{Backend API Layer, Validation, and Error Contracts}
 \label{sec:impl-backend}
@@ -66,6 +73,29 @@ Several subtle operational refinements verified in \texttt{main@ecc22d2} close e
   \item \textbf{Wanted-post expiry filtering}: \texttt{list\_wanted(status="EXPIRED")} includes both explicitly marked \texttt{EXPIRED} rows and \texttt{OPEN} rows whose \texttt{expires\_at} deadline has elapsed, ensuring filter views remain consistent with real clock time.
 \end{itemize}
 
+Figures~\ref{fig:impl-chat-order} and~\ref{fig:impl-reviews} present live runtime verification of source chains~3--5 on the daily demonstration dataset (\texttt{:5174}, synthetic accounts Xiao Zhou and Xiao Lin), confirming per-listing chat sessions grouped cleanly under one peer timeline, versioned meetup confirmation with immutable \texttt{OrderEvent} history, and persisted dual-party 4-dimension reviews after completion.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.56\linewidth}
+    \vspace{0pt}
+    \includegraphics[width=\linewidth]{figures/screenshots/um07a_chat_buyer_offer.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.42\linewidth}
+    \vspace{0pt}
+    \includegraphics[width=\linewidth]{figures/screenshots/um08a_order_meetup_version.png}
+  \end{minipage}
+  \caption{\textbf{Live chat aggregation and versioned meetup order coordination (\texttt{TR-03A}, \texttt{TR-03B}; daily \texttt{:5174}, synthetic demo data).} Left: buyer view of \texttt{/chat/4060} grouping 25 per-listing sessions under one peer contact with an explicit \texttt{Discussing} switcher, live WebSocket badge, and accepted offer card. Right: Order~\texttt{\#6051} (\texttt{MEETUP\_ARRANGED}) showing the 4-stage progress bar, \texttt{Meetup $\cdot$ version 1}, dual confirmation badges, completion button, and append-only \texttt{Order history}.}
+  \label{fig:impl-chat-order}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/screenshots/um09a_order_completed_review.png}
+  \caption{\textbf{Completed-order 4-dimension review form and persisted mutual reviews (\texttt{TR-03C}; daily \texttt{:5174}).} (a)~Seeded completed Order~\texttt{\#6047} retaining an open 4-dimension rating form (\textit{Overall, Accuracy, Communication, Punctuality}); (b)~Completed Order~\texttt{\#6046} showing immutable \texttt{Order history} and persisted mutual Buyer/Seller reviews backed by Migration~\texttt{0003}'s unique \texttt{(order\_id, reviewer\_id)} constraint.}
+  \label{fig:impl-reviews}
+\end{figure}
+
 \section{Concurrency Control, Lock Ordering, and Idempotency}
 \label{sec:impl-concurrency}
 
@@ -80,6 +110,15 @@ High-contention write paths in CampusLoop---such as two competing offers being a
   \item \textbf{Request idempotency records}: critical mutating routes accept an \texttt{Idempotency-Key} header persisted in \texttt{idempotency\_records} alongside a canonical SHA-256 hash of the request payload and the serialized HTTP response. Replaying the exact request returns the cached result without duplicating rows; reusing the same key with a different payload fails with \texttt{409 IDEMPOTENCY\_CONFLICT}.
 \end{enumerate}
 
+Figure~\ref{fig:impl-rejections} captures three controlled negative-boundary rejections verified live across the daily (\texttt{:5174}) and isolated audit (\texttt{:5184}/\texttt{:5196}) environments: role-guard rejection when a student accesses \texttt{/admin} (\texttt{403}), optimistic lock conflict when a seller confirms a stale meetup version after the buyer saved Version~2 (\texttt{409 MEETUP\_VERSION\_CONFLICT}), and server-side media validation rejecting a malformed image payload before storage (\texttt{415 UNSUPPORTED\_IMAGE}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/screenshots/tr06a_security_403_409_415.png}
+  \caption{\textbf{Controlled security, concurrency, and media rejection boundaries (\texttt{TR-06A}; \texttt{main@ecc22d2}).} (a)~Active student denied \texttt{/admin} access (\texttt{403}, daily \texttt{:5174}); (b)~Seller clicking \textit{Confirm current version} on stale Meetup Version~1 after Buyer updated to Version~2 triggers \texttt{409} conflict alert with trace \texttt{Reference ID} (isolated T2 \texttt{:5184}); (c)~Malformed image upload rejected by Pillow verification before persistence (\texttt{415}, isolated audit \texttt{:5196}).}
+  \label{fig:impl-rejections}
+\end{figure}
+
 \section{PostgreSQL Outbox Matching Worker and Observability}
 \label{sec:impl-worker}
 
@@ -90,6 +129,15 @@ When a student publishes or edits a product, updates a wanted post, or changes a
   \item \textbf{Runtime observability}: the standalone worker attaches a \texttt{RunObserver} (\texttt{bp4-worker-\allowbreak runtime-v1}) backed by a bounded 2,000-event in-memory queue that records per-job execution telemetry in \texttt{ai\_task\_runs}, emits throttled heartbeats every 10 seconds to \texttt{worker\_heartbeats}, handles \texttt{SIGTERM}/\texttt{SIGINT} gracefully by draining in-flight commits, and serves live loop status on its internal \texttt{/healthz} HTTP endpoint.
 \end{itemize}
 
+Figure~\ref{fig:impl-worker-match} confirms end-to-end outbox matching in the isolated T2 environment (\texttt{:5184}): publishing a listing and creating a matching wanted ad triggers the standalone worker to compute hard-constraint-checked match reasons, a non-probability relevance percentage, and a deterministic \texttt{Results version} SHA-256 digest.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{figures/screenshots/um06b_wanted_matches_result.png}
+  \caption{\textbf{Asynchronous PostgreSQL outbox matching result (\texttt{TR-04A}; isolated T2 \texttt{:5184}).} The standalone \texttt{SKIP LOCKED} worker computes hard-constraint-verified matches (\textit{Within budget}, \textit{Meets condition requirements}), attaches an explicit non-probability disclaimer (\textit{Relevance: 56\% (not chance of a deal)}), and stamps a deterministic \texttt{Results version} hash and validity window.}
+  \label{fig:impl-worker-match}
+\end{figure}
+
 \section{Media Security Pipeline and Dual-Bucket Isolation}
 \label{sec:impl-media}
 
@@ -98,8 +146,38 @@ User-uploaded images are a common vector for polyglot payloads, decompression bo
   \item \textbf{Payload and pixel bounds}: raw uploads exceeding 5~MiB are rejected with \texttt{413 IMAGE\_TOO\_LARGE}. Pillow decodes the buffer in memory, allowing only \texttt{JPEG} and \texttt{PNG} formats whose total pixel count does not exceed $25\times 10^{6}$ pixels, and runs \texttt{image.verify()}.
   \item \textbf{Malicious/corrupted archive rejection}: malformed headers, truncated streams, decompression bombs, and corrupted PNG CRC chunks (\texttt{Unidentified\allowbreak ImageError}, \texttt{OSError}, \texttt{Decompression\allowbreak BombError}, \texttt{SyntaxError}, \texttt{ValueError}, \texttt{EOFError}, and \texttt{zlib.error}) are caught deterministically and mapped to \texttt{415 UNSUPPORTED\_IMAGE}.
   \item \textbf{EXIF stripping and JPEG re-encoding}: valid images are transposed according to EXIF orientation (\texttt{ImageOps.exif\_transpose}), converted to \texttt{RGB}, resized to $512\times 512$ via Lanczos resampling if \texttt{purpose == "avatar"}, and re-encoded into clean \texttt{JPEG} bytes (quality~90), stripping all original EXIF metadata and embedded chunks.
-  \item \textbf{Dual-bucket separation and ownership verification}: product photos (\texttt{purpose == "product"}) are stored in \texttt{campusloop-public} under a UUID key; chat attachments, report evidence, decision evidence, and appeal evidence are stored in \texttt{campusloop-private} and assigned non-resolvable internal reference URIs (\texttt{https://private.campusloop.invalid/...}) so browsers can retrieve them only through authenticated FastAPI streaming routes. Every upload writes an \texttt{UploadedObject} row recording \texttt{(owner\_id, object\_key, purpose)}; attaching an image to a listing, message, report, decision, or appeal verifies ownership and purpose via \texttt{owned\_keys()}, rejecting cross-user or cross-purpose object substitution with \texttt{403 FORBIDDEN}. On database commit failure, the uploaded object is deleted in a compensating cleanup path. For appeal evidence specifically, \texttt{uploadAppealImage} verifies that the student currently holds an unrevoked, unappealed \texttt{AccountDecision}.
+  \item \textbf{Dual-bucket separation and ownership verification}: product photos (\texttt{purpose == "product"}) are stored in \texttt{campusloop-public} under a UUID key; chat attachments, report evidence, decision evidence, and appeal evidence are stored in \texttt{campusloop-private} and assigned non-resolvable internal reference URIs (\texttt{https://private.\allowbreak campusloop.\allowbreak invalid/...}) so browsers can retrieve them only through authenticated FastAPI streaming routes. Every upload writes an \texttt{UploadedObject} row recording \texttt{(owner\_id, object\_key, purpose)}; attaching an image to a listing, message, report, decision, or appeal verifies ownership and purpose via \texttt{owned\_keys()}, rejecting cross-user or cross-purpose object substitution with \texttt{403 FORBIDDEN}. On database commit failure, the uploaded object is deleted in a compensating cleanup path. For appeal evidence specifically, \texttt{uploadAppealImage} verifies that the student currently holds an unrevoked, unappealed \texttt{AccountDecision}.
 \end{enumerate}
+
+To verify end-to-end public media rendering alongside the three separated governance loops defined in Section~\ref{sec:design-governance}, Figures~\ref{fig:impl-public-gallery}--\ref{fig:impl-disable-appeal} document sanitized public gallery delivery (\texttt{\#2083}) and same-object linkages across administrator and student views: closed-loop report triage on Report~\texttt{\#11026}, listing moderation hold on Item~\texttt{\#2089}, and the complete risk-clue $\to$ suspension (\texttt{423}) $\to$ scoped 15-minute appeal $\to$ independent administrator review chain.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth]{figures/screenshots/um04a_product_detail_actions.png}
+  \caption{\textbf{Public MinIO gallery rendering and buyer action boundaries (\texttt{TR-02B}; daily \texttt{:5174}, Item~\texttt{\#2083}).} Multi-image product gallery served from \texttt{campusloop-public} after Pillow EXIF stripping and JPEG re-encoding, paired with seller trust summary, favorite toggle, chat entry, and violation reporting controls.}
+  \label{fig:impl-public-gallery}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/screenshots/tr05a_report_triage_loop.png}
+  \caption{\textbf{Same-ID report triage closed loop without automatic account sanctions (\texttt{TR-05A}; daily \texttt{:5174}).} (a)~Administrator console displaying resolved Report~\texttt{\#11026} (against Item~\texttt{\#2089}) with access-logged private evidence loader and override guard; (b)~Reporter's \texttt{/report} view displaying the identical Report~\texttt{\#11026} status (\texttt{Resolved}) and administrator \textit{Decision reason} without exposing internal audit fields.}
+  \label{fig:impl-media-report}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/screenshots/tr05c_product_moderation_hold.png}
+  \caption{\textbf{Same-ID listing moderation hold across admin and seller interfaces (\texttt{TR-05C}; daily \texttt{:5174}).} (a)~Administrator \texttt{/admin/products} showing Item~\texttt{\#2089} tagged \texttt{Hidden} + \texttt{Removed by admin} alongside explicit non-auto-penalty notice; (b)~Seller Xiao Lin's \texttt{/my-products} view where Item~\texttt{\#2089} remains hidden from public buyers and protected server-side against unauthorized relisting or deletion (\texttt{409}).}
+  \label{fig:impl-product-hold}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/screenshots/tr05b_disable_423_appeal_loop.png}
+  \caption{\textbf{End-to-end account suspension, \texttt{423} lockout, scoped appeal, and independent review (\texttt{TR-05B}; T2 \texttt{:5184} \& daily \texttt{:5174}).} (a)~Admin \texttt{R} loading access-logged advisory risk clues (explicitly flagging uncollected payment/device fields in \textit{Missing inputs} and stating non-enforcement); (b)~Suspended student attempting login receives blocking \texttt{423 Account disabled} modal exposing a 15-minute scoped \textit{Appeal} entry; (c)~Independent administrator appeal review modal enforcing dual-admin separation (\texttt{decision.actor\_id != reviewer.id}).}
+  \label{fig:impl-disable-appeal}
+\end{figure}
 
 \section{Runtime Profiles and Local Display Translation}
 \label{sec:impl-ops}
@@ -113,3 +191,19 @@ For bilingual classroom and cross-campus browsing, CampusLoop optionally pairs t
   \item \textbf{Per-item failure isolation}: batch catalog translations execute with \texttt{isolate\_\allowbreak failures=\allowbreak True} so a single problematic string falls back to its original text without aborting the entire listing page.
   \item \textbf{Strict public-text boundary}: only public product titles, descriptions, and search queries are routed to the translator; original database fields remain unchanged, and private chats, moderation facts, reports, and appeals are never transmitted to the translation service.
 \end{itemize}
+
+Figures~\ref{fig:impl-bilingual-mobile} and~\ref{fig:impl-runtime-health} document live bilingual display parity, mobile responsive layout, and local runtime service readiness.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/screenshots/tr07a_responsive_bilingual_pair.png}
+  \caption{\textbf{Live bilingual display translation and mobile responsive verification (\texttt{TR-07A}; daily \texttt{:5174}).} (a--b)~Identical listing (\texttt{\#2059}) toggled between English UI (translated via local \texttt{HY-MT1.5-1.8B}) and Chinese UI, proving original PostgreSQL text, prices, and seller nickname (\textit{original value}) remain untouched; (c)~Mobile \texttt{390$\times$844} layout (\textit{Browser viewport simulation}) displaying the sticky 5-tab bottom navigation bar with zero horizontal overflow.}
+  \label{fig:impl-bilingual-mobile}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{figures/screenshots/tr08a_runtime_health_ready.png}
+  \caption{\textbf{Sanitized local daily stack health verification (\texttt{TR-08A}).} Live checks confirming HTTP~\texttt{200} readiness across FastAPI Core (\texttt{:8001/ready}, database and Redis \texttt{ok}), Matching Worker (\texttt{:8002/healthz}, \texttt{mainLoopAlive: True}), local catalog translator (\texttt{HY-MT1.5-1.8B}), local semantic scorer (\texttt{live-bge-small-zh-v1}), and all six healthy \texttt{campusloop-local-*} Docker containers (local check; clean-machine verification remains separately tracked by T3).}
+  \label{fig:impl-runtime-health}
+\end{figure}

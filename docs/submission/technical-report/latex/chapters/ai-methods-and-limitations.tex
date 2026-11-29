@@ -75,6 +75,22 @@ When \texttt{CATALOG\_\allowbreak SEMANTIC\_URL} is configured, \texttt{backend/
   where $r_{\text{vec}}(p)$ and $r_{\text{kw}}(p)$ are zero-based ranks from semantic similarity and refined lexical ranking respectively, and $L$ is the lexical match set.
 \end{enumerate}
 
+Figure~\ref{fig:ai-search-degrade} contrasts normal \texttt{Hybrid} execution (with \texttt{live-bge-small-zh-v1} enabled on \texttt{:5174}) against fail-closed degradation when the optional semantic service is absent on the isolated audit stack (\texttt{:5196}), verifying that CampusLoop surfaces an explicit warning banner and seamlessly delivers deterministic M7 keyword results without interrupting marketplace browsing.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \vspace{0pt}
+    \includegraphics[width=\linewidth]{figures/screenshots/um03a_market_search_filters.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \vspace{0pt}
+    \includegraphics[width=\linewidth]{figures/screenshots/tr04c_search_semantic_degraded.png}
+  \end{minipage}
+  \caption{\textbf{Live hybrid catalog search versus fail-closed semantic degradation (\texttt{TR-02A}, \texttt{TR-04C}).} Left (daily \texttt{:5174}): \texttt{Hybrid} mode active with \texttt{live-bge-small-zh-v1} and hard category/condition filters returning 7 matching badminton rackets. Right (isolated audit \texttt{:5196}, semantic server unconfigured): selecting \texttt{Hybrid} automatically triggers a yellow fallback alert (\textit{Showing keyword search results}) and returns 39 deterministic M7 keyword matches.}
+  \label{fig:ai-search-degrade}
+\end{figure}
+
 \section{Price Advice Rules and Live Asking-Price Quartiles}
 \label{sec:ai-price}
 
@@ -129,7 +145,14 @@ Alongside the rule interval, \texttt{backend/app/services/listing\_price\_refere
   Q_1 = p_{\lfloor (n + 3)/4 \rfloor}, \qquad Q_3 = p_{\lfloor (3n + 3)/4 \rfloor},
   \label{eq:asking-quartiles}
 \end{equation}
-returning up to five concrete sample listings for seller inspection. The API and UI label this output strictly as an asking-price reference rather than completed transaction truth (L3 labels), preventing circular bias in price evaluation.
+returning up to five concrete sample listings for seller inspection. The API and UI label this output strictly as an asking-price reference rather than completed transaction truth (L3 labels), preventing circular bias in price evaluation. Figure~\ref{fig:ai-price-ui} illustrates the live asking-price reference returned for Buyer Xiao Zhou querying \textit{Sports \& outdoors} + \textit{Good} listings (CNY~20--35, $n = 7$, excluding the caller's own listings) together with the mandatory asking-price disclaimer.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth]{figures/screenshots/um11a_price_advice_reference.png}
+  \caption{\textbf{Live 90-day asking-price reference UI and honest labeling (\texttt{TR-04B}; daily \texttt{:5174}, Buyer Xiao Zhou).} Displays empirical quartiles (CNY~20--35 across 7 active peer listings), expandable sample links, and the explicit notice stating that values reflect seller asking prices rather than completed L3 transaction truth.}
+  \label{fig:ai-price-ui}
+\end{figure}
 
 \section{Trust Summary and Administrative Risk Clues}
 \label{sec:ai-trust-risk}

@@ -24,6 +24,24 @@ All nine figures under `figures/design/` are supplied as **high-resolution illus
 - `order-meetup-sequence.png` / `.pdf` / `.svg` — Offer reservation, optimistic-versioned meetup, and dual completion sequence
 - `ai-fallback.png` / `.pdf` / `.svg` — Three-lane advisory intelligence pipeline, fallback cascade, and `NO-GO` graduation gate
 
+## Live Runtime Verification Screenshot Panels (`figures/screenshots/`)
+
+Twelve publication-framed screenshot panels (17 PNG files under `figures/screenshots/`, captured at 2x Retina clarity on daily `:5174` read-only and isolated audit stacks `:5184`/`:5196` at `main@ecc22d2`, zero secrets/cookies) are embedded across Chapters~2 and~3:
+
+- `tr07b_theme_light_dark_pair.png` — 2x2 Light vs Dark mode parity across Student Marketplace (`/market`) and Admin Console (`/admin`, 30-day window)
+- `um07a_chat_buyer_offer.png` & `um08a_order_meetup_version.png` — Peer-grouped 25-item chat + Order `#6051` versioned meetup & history
+- `um09a_order_completed_review.png` — Open 4-dimension review form (`#6047`) & persisted mutual reviews (`#6046`)
+- `tr06a_security_403_409_415.png` — Controlled rejection boundaries: `403` role guard, `409` stale meetup conflict, `415` malformed media rejection
+- `um06b_wanted_matches_result.png` — Live async PostgreSQL outbox (`SKIP LOCKED`) wanted-post matching result
+- `um04a_product_detail_actions.png` — Public MinIO gallery after server-side Pillow EXIF stripping & buyer action controls
+- `tr05a_report_triage_loop.png` — Same-ID Report `#11026` closed-loop triage between Admin Console and Reporter view
+- `tr05c_product_moderation_hold.png` — Same-ID Product `#2089` moderation hold across Admin and Seller views
+- `tr05b_disable_423_appeal_loop.png` — Advisory risk indicators (`Missing inputs`, non-enforcement) $\to$ `423` suspended login $\to$ independent appeal review
+- `tr07a_responsive_bilingual_pair.png` — Same Product `#2059` live `HY-MT1.5-1.8B` English vs preserved Chinese UI + `390x844` mobile simulation
+- `tr08a_runtime_health_ready.png` — Sanitized local stack readiness (`/ready`, `/healthz`, translator, semantic scorer, 6 healthy containers)
+- `um03a_market_search_filters.png` & `tr04c_search_semantic_degraded.png` — Live BGE hybrid search vs fail-closed semantic fallback banner
+- `um11a_price_advice_reference.png` — Live 90-day asking-price quartiles (`CNY 20--35`, $n=7$) with caller exclusion and non-sale-price disclaimer
+
 ## Required Packages and Macros in R1's `preamble.tex`
 
 R1 retains ownership of `main.tex`, `preamble.tex`, the unified Overleaf ZIP, and the final 40--60 page PDF. The four R2 chapters conform strictly to course typography rules (A4, single column, 2.54 cm margins, 12pt Times New Roman, 1.5x line spacing) and rely only on standard TeX Live / Overleaf packages:
