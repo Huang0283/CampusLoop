@@ -240,6 +240,16 @@ test('order confirmation popovers and calculated pricing panels follow the selec
   await expect(page.locator('.price-advice-result')).toContainText('规则参考区间：¥20–¥30')
 })
 
+test('completed order marks all four progress steps as finished', async ({ page }) => {
+  await setup(page)
+  const completed = { ...order, status: 'COMPLETED', buyerConfirmedComplete: true, sellerConfirmedComplete: true }
+  await page.route('**/orders/1001', (route) => route.fulfill({ json: { code: 0, data: completed } }))
+  await page.route('**/orders/1001/reviews', (route) => route.fulfill({ json: { code: 0, data: [] } }))
+  await page.goto('/transactions/1001')
+  await expect(page.locator('.order-progress .ant-steps-item-finish')).toHaveCount(4)
+  await expect(page.locator('.order-progress .ant-steps-item-process')).toHaveCount(0)
+})
+
 test('administrator language switches and student permissions are preserved', async ({ page }) => {
   await setup(page)
   await page.route('**/auth/browser-session', (route) => route.fulfill({ json: { data: { accessToken: 'admin-language-fixture', expiresIn: 600, user: { ...user, role: 'ADMIN' } } } }))
