@@ -38,6 +38,7 @@ Twelve publication-framed screenshot panels (17 PNG files under `figures/screens
 - `tr05c_product_moderation_hold.png` — Same-ID Product `#2089` moderation hold across Admin and Seller views
 - `tr05b_disable_423_appeal_loop.png` — Advisory risk indicators (`Missing inputs`, non-enforcement) $\to$ `423` suspended login $\to$ independent appeal review
 - `tr07a_responsive_bilingual_pair.png` — Same Product `#2059` live `HY-MT1.5-1.8B` English vs preserved Chinese UI + `390x844` mobile simulation
+- `tr09a_nonauthor_u1_defect_closure.png` — Cropped U1 non-author mobile walkthrough (`PR #170`, `c4db378`) finding Defect `C1` (Step 4 unchecked on completed order) paired with post-fix dark-mode verification (4/4 checked) and U1 mobile mutual review
 - `tr08a_runtime_health_ready.png` — Sanitized local stack readiness (`/ready`, `/healthz`, translator, semantic scorer, 6 healthy containers)
 - `um03a_market_search_filters.png` & `tr04c_search_semantic_degraded.png` — Live BGE hybrid search vs fail-closed semantic fallback banner
 - `um11a_price_advice_reference.png` — Live 90-day asking-price quartiles (`CNY 20--35`, $n=7$) with caller exclusion and non-sale-price disclaimer

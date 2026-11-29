@@ -192,13 +192,22 @@ For bilingual classroom and cross-campus browsing, CampusLoop optionally pairs t
   \item \textbf{Strict public-text boundary}: only public product titles, descriptions, and search queries are routed to the translator; original database fields remain unchanged, and private chats, moderation facts, reports, and appeals are never transmitted to the translation service.
 \end{itemize}
 
-Figures~\ref{fig:impl-bilingual-mobile} and~\ref{fig:impl-runtime-health} document live bilingual display parity, mobile responsive layout, and local runtime service readiness.
+Figures~\ref{fig:impl-bilingual-mobile}--\ref{fig:impl-runtime-health} document live bilingual display parity, mobile responsive layout, independent non-author defect closure, and local runtime service readiness.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/screenshots/tr07a_responsive_bilingual_pair.png}
   \caption{\textbf{Live bilingual display translation and mobile responsive verification (\texttt{TR-07A}; daily \texttt{:5174}).} (a--b)~Identical listing (\texttt{\#2059}) toggled between English UI (translated via local \texttt{HY-MT1.5-1.8B}) and Chinese UI, proving original PostgreSQL text, prices, and seller nickname (\textit{original value}) remain untouched; (c)~Mobile \texttt{390$\times$844} layout (\textit{Browser viewport simulation}) displaying the sticky 5-tab bottom navigation bar with zero horizontal overflow.}
   \label{fig:impl-bilingual-mobile}
+\end{figure}
+
+To validate real-world student usability independently of the implementation author, team member U1 executed 12 structured desktop and mobile (\texttt{390$\times$844}) walkthrough sessions covering guest discovery, buyer chat/offers, seller listing management, dual-party order completion, wanted posts, and error recovery (\texttt{PR~\#170}, tested on \texttt{c4db378}). Triage of the resulting feedback separated browser-chrome artifacts (Edge DevTools resize handles, hover URL previews, and an OCR misread of seeded text) from two genuine frontend defects: missing spaces after English punctuation labels (\texttt{B2}, closed in \texttt{f721fb4} alongside empty-batch \texttt{422} translation prevention and modal switching fixes) and an off-by-one step status on completed orders (\texttt{C1}) where Ant Design's \texttt{<Steps>} left the final \textit{Trade complete} node in \texttt{process} state instead of \texttt{finish}. Figure~\ref{fig:impl-u1-closure} pairs U1's cropped mobile evidence with the post-fix verification showing all four stages checked upon completion.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/screenshots/tr09a_nonauthor_u1_defect_closure.png}
+  \caption{\textbf{Non-author mobile usability walkthrough and Defect~\texttt{C1} closure (\texttt{TR-09A}; U1 \texttt{PR~\#170} \& daily \texttt{:5174}).} (a)~Cropped mobile viewport from U1's independent \texttt{U04} test on \texttt{c4db378} (Order~\texttt{\#6022}) showing Step~4 (\textit{Trade complete}) still rendered as active step~\texttt{4} despite \texttt{Completed} status; (b)~Post-fix dark-mode mobile verification on Order~\texttt{\#6046} confirming all four stages render as \texttt{finish} checkmarks alongside live \texttt{HY-MT} title translation; (c)~Cropped mobile mutual-review evidence from U1's \texttt{U04} walkthrough confirming dual-party 4-dimension ratings persist cleanly on narrow screens.}
+  \label{fig:impl-u1-closure}
 \end{figure}
 
 \begin{figure}[htbp]
