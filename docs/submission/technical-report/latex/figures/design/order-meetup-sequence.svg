@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 824" width="1220" height="824">
+  <title>UML Sequence Diagram: Reservation, Versioned Meetup, and Dual Completion</title>
+  <defs>
+    <filter id="card-shadow" x="-6%" y="-6%" width="114%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <filter id="soft-shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#3B76B2"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#3A8357"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7A5AB0"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#C4534B"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#C48224"/>
+    </marker>
+    <marker id="arr-open" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="uml-inherit" viewBox="0 0 14 12" refX="12.5" refY="6" markerWidth="11" markerHeight="10" orient="auto">
+      <path d="M 1 1 L 12 6 L 1 11 Z" fill="#FFFFFF" stroke="#4A89C7" stroke-width="1.6"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1220" height="824" fill="#FFFFFF"/>
+
+<text x="20" y="30" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="17" font-weight="700" fill="#1E293B">Offer Reservation, Optimistic-Versioned Meetup &amp; Dual-Party Completion</text>
+<text x="20" y="48" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="11.5" fill="#475569">Deterministic row lock order (product -&gt; offer / order -&gt; meetup), version-checked confirm/complete, and ecc22d2 post-completion edit ban</text>
+<rect x="37" y="68" width="176" height="734" rx="10" fill="#FFF9F0" opacity="0.45"/>
+<rect x="277" y="68" width="176" height="734" rx="10" fill="#F6F2FF" opacity="0.45"/>
+<rect x="627" y="68" width="176" height="734" rx="10" fill="#F0F7FF" opacity="0.45"/>
+<rect x="987" y="68" width="176" height="734" rx="10" fill="#EFFAF3" opacity="0.45"/>
+<line x1="125" y1="124" x2="125" y2="760" stroke="#D99B43" stroke-width="1.5" stroke-dasharray="5,4"/>
+<g filter="url(#soft-shadow)">
+  <rect x="43" y="74" width="164" height="50" rx="9" fill="#FFFFFF" stroke="#D99B43" stroke-width="1.6"/>
+  <rect x="43" y="74" width="164" height="5" rx="2.5" fill="#D99B43"/>
+</g>
+<g transform="translate(53,87)"><circle cx="12" cy="7.5" r="4" fill="#D99B43" fill-opacity="0.22" stroke="#D99B43" stroke-width="1.6"/><path d="M 4.5 19.5 C 4.5 15.2 7.8 13.2 12 13.2 C 16.2 13.2 19.5 15.2 19.5 19.5" fill="#D99B43" fill-opacity="0.15" stroke="#D99B43" stroke-width="1.6" stroke-linecap="round"/></g>
+<text x="83" y="97" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#1E293B">Seller UI</text>
+<text x="83" y="112" font-family="'Consolas', 'Courier New', monospace" font-size="9.2" fill="#7C4A0E">Chat / Order View</text>
+<rect x="49" y="760" width="152" height="30" rx="7" fill="#FDE6C4" stroke="#D99B43" stroke-width="1.2"/>
+<text x="125" y="779" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#7C4A0E">Seller UI</text>
+<line x1="365" y1="124" x2="365" y2="760" stroke="#8A6BBF" stroke-width="1.5" stroke-dasharray="5,4"/>
+<g filter="url(#soft-shadow)">
+  <rect x="283" y="74" width="164" height="50" rx="9" fill="#FFFFFF" stroke="#8A6BBF" stroke-width="1.6"/>
+  <rect x="283" y="74" width="164" height="5" rx="2.5" fill="#8A6BBF"/>
+</g>
+<g transform="translate(293,87)"><circle cx="12" cy="7.5" r="4" fill="#8A6BBF" fill-opacity="0.22" stroke="#8A6BBF" stroke-width="1.6"/><path d="M 4.5 19.5 C 4.5 15.2 7.8 13.2 12 13.2 C 16.2 13.2 19.5 15.2 19.5 19.5" fill="#8A6BBF" fill-opacity="0.15" stroke="#8A6BBF" stroke-width="1.6" stroke-linecap="round"/></g>
+<text x="323" y="97" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#1E293B">Buyer UI</text>
+<text x="323" y="112" font-family="'Consolas', 'Courier New', monospace" font-size="9.2" fill="#4A2E7A">Transaction View</text>
+<rect x="289" y="760" width="152" height="30" rx="7" fill="#E3D6FA" stroke="#8A6BBF" stroke-width="1.2"/>
+<text x="365" y="779" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#4A2E7A">Buyer UI</text>
+<line x1="715" y1="124" x2="715" y2="760" stroke="#4A89C7" stroke-width="1.5" stroke-dasharray="5,4"/>
+<g filter="url(#soft-shadow)">
+  <rect x="633" y="74" width="164" height="50" rx="9" fill="#FFFFFF" stroke="#4A89C7" stroke-width="1.6"/>
+  <rect x="633" y="74" width="164" height="5" rx="2.5" fill="#4A89C7"/>
+</g>
+<g transform="translate(643,87)"><rect x="2" y="2" width="20" height="18" rx="4" fill="#4A89C7" fill-opacity="0.14" stroke="#4A89C7" stroke-width="1.6"/><path d="M 8 8 L 5 11 L 8 14 M 16 8 L 19 11 L 16 14 M 13.5 7.5 L 10.5 14.5" fill="none" stroke="#4A89C7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="673" y="97" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#1E293B">FastAPI API</text>
+<text x="673" y="112" font-family="'Consolas', 'Courier New', monospace" font-size="9.2" fill="#1B4965">routes/transactions.py</text>
+<rect x="639" y="760" width="152" height="30" rx="7" fill="#D4E8FC" stroke="#4A89C7" stroke-width="1.2"/>
+<text x="715" y="779" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#1B4965">FastAPI API</text>
+<line x1="1075" y1="124" x2="1075" y2="760" stroke="#4D9A6B" stroke-width="1.5" stroke-dasharray="5,4"/>
+<g filter="url(#soft-shadow)">
+  <rect x="993" y="74" width="164" height="50" rx="9" fill="#FFFFFF" stroke="#4D9A6B" stroke-width="1.6"/>
+  <rect x="993" y="74" width="164" height="5" rx="2.5" fill="#4D9A6B"/>
+</g>
+<g transform="translate(1003,87)"><ellipse cx="12" cy="5.5" rx="8.5" ry="3.2" fill="#4D9A6B" fill-opacity="0.22" stroke="#4D9A6B" stroke-width="1.6"/><path d="M 3.5 5.5 V 17.5 C 3.5 19.3 7.3 20.7 12 20.7 C 16.7 20.7 20.5 19.3 20.5 17.5 V 5.5" fill="#4D9A6B" fill-opacity="0.10" stroke="#4D9A6B" stroke-width="1.6"/><path d="M 3.5 11.5 C 3.5 13.3 7.3 14.7 12 14.7 C 16.7 14.7 20.5 13.3 20.5 11.5" fill="none" stroke="#4D9A6B" stroke-width="1.4"/></g>
+<text x="1033" y="97" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#1E293B">PostgreSQL 16</text>
+<text x="1033" y="112" font-family="'Consolas', 'Courier New', monospace" font-size="9.2" fill="#1B5135">Row Locks + 0003 UK</text>
+<rect x="999" y="760" width="152" height="30" rx="7" fill="#CBEAD6" stroke="#4D9A6B" stroke-width="1.2"/>
+<text x="1075" y="779" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#1B5135">PostgreSQL 16</text>
+<rect x="709" y="152" width="12" height="84" rx="3" fill="#D4E8FC" stroke="#4A89C7" stroke-width="1.3"/>
+<rect x="1069" y="176" width="12" height="38" rx="3" fill="#CBEAD6" stroke="#4D9A6B" stroke-width="1.3"/>
+<rect x="709" y="266" width="12" height="208" rx="3" fill="#D4E8FC" stroke="#4A89C7" stroke-width="1.3"/>
+<rect x="1069" y="290" width="12" height="174" rx="3" fill="#CBEAD6" stroke="#4D9A6B" stroke-width="1.3"/>
+<rect x="709" y="502" width="12" height="58" rx="3" fill="#D4E8FC" stroke="#4A89C7" stroke-width="1.3"/>
+<rect x="1069" y="518" width="12" height="28" rx="3" fill="#CBEAD6" stroke="#4D9A6B" stroke-width="1.3"/>
+<rect x="709" y="576" width="12" height="58" rx="3" fill="#D4E8FC" stroke="#4A89C7" stroke-width="1.3"/>
+<rect x="1069" y="592" width="12" height="28" rx="3" fill="#CBEAD6" stroke="#4D9A6B" stroke-width="1.3"/>
+<rect x="709" y="650" width="12" height="98" rx="3" fill="#D4E8FC" stroke="#4A89C7" stroke-width="1.3"/>
+<rect x="1069" y="666" width="12" height="26" rx="3" fill="#CBEAD6" stroke="#4D9A6B" stroke-width="1.3"/>
+<rect x="1069" y="710" width="12" height="26" rx="3" fill="#CBEAD6" stroke="#4D9A6B" stroke-width="1.3"/>
+<rect x="292" y="304" width="884" height="176" rx="8" fill="none" stroke="#CF665E" stroke-width="1.5" stroke-dasharray="6,3"/>
+<path d="M 292 312 Q 292 304 300 304 H 348 L 338 326 H 292 Z" fill="#CF665E"/>
+<text x="317" y="319" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">alt</text>
+<rect x="293" y="305" width="882" height="58" fill="#FEF3F2" opacity="0.52"/>
+<line x1="292" y1="363" x2="1176" y2="363" stroke="#CF665E" stroke-width="1.1" stroke-dasharray="4,3"/>
+<rect x="293" y="364" width="882" height="56" fill="#FFF9F0" opacity="0.52"/>
+<line x1="292" y1="420" x2="1176" y2="420" stroke="#4D9A6B" stroke-width="1.1" stroke-dasharray="4,3"/>
+<rect x="293" y="421" width="882" height="58" fill="#EFFAF3" opacity="0.48"/>
+<rect x="382" y="310" width="297.0" height="18" rx="9.0" fill="#FADBD8" stroke="#CF665E" stroke-width="1"/><text x="530.5" y="322.42" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.2" font-weight="600" fill="#8A2B24">[Either party confirmed completion (ecc22d2)]</text>
+<rect x="382" y="369" width="272.20000000000005" height="18" rx="9.0" fill="#FDE6C4" stroke="#D99B43" stroke-width="1"/><text x="518.1" y="381.42" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.2" font-weight="600" fill="#7C4A0E">[Stale version on confirm/complete]</text>
+<rect x="382" y="426" width="278.40000000000003" height="18" rx="9.0" fill="#CBEAD6" stroke="#4D9A6B" stroke-width="1"/><text x="521.2" y="438.42" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.2" font-weight="600" fill="#1B5135">[Current version &amp; unconfirmed completion]</text>
+<line x1="125" y1="156" x2="707" y2="156" stroke="#C48224" stroke-width="1.8"  marker-end="url(#arr-amber)"/>
+  <rect x="259.6" y="135" width="312.8" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <circle cx="269.6" cy="143.5" r="7.5" fill="#C48224"/>
+  <text x="269.6" y="147" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF">1</text>
+  <text x="425.0" y="147" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="10.8" font-weight="600" fill="#1E293B">POST /offers/{id}/accept (Idempotency-Key)</text>
+<line x1="721" y1="180" x2="1067" y2="180" stroke="#3A8357" stroke-width="1.8"  marker-end="url(#arr-green)"/>
+  <rect x="726.2" y="159" width="335.6" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <text x="894.0" y="171" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.8" font-weight="600" fill="#1E293B">Lock product -&gt; offer; RESERVED + PENDING_CONFIRM</text>
+<line x1="1067" y1="210" x2="721" y2="210" stroke="#3A8357" stroke-width="1.8" stroke-dasharray="5,3.5" marker-end="url(#arr-green)"/>
+  <rect x="735.8" y="189" width="316.40000000000003" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <text x="894.0" y="201" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.8" font-weight="600" fill="#1E293B">Committed Order + OrderEvent (0003 partial UK)</text>
+<line x1="707" y1="234" x2="129" y2="234" stroke="#C48224" stroke-width="1.8" stroke-dasharray="5,3.5" marker-end="url(#arr-amber)"/>
+  <rect x="307.8" y="213" width="220.4" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <text x="418.0" y="225" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="10.8" font-weight="600" fill="#1E293B">201 Order DTO (PENDING_CONFIRM)</text>
+<line x1="365" y1="268" x2="707" y2="268" stroke="#7A5AB0" stroke-width="1.8"  marker-end="url(#arr-purple)"/>
+  <rect x="382.79999999999995" y="247" width="306.40000000000003" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <circle cx="392.79999999999995" cy="255.5" r="7.5" fill="#7A5AB0"/>
+  <text x="392.79999999999995" y="259" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF">2</text>
+  <text x="545.0" y="259" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="10.8" font-weight="600" fill="#1E293B">POST /orders/{id}/meetup (place &amp; slots)</text>
+<line x1="721" y1="292" x2="1067" y2="292" stroke="#3A8357" stroke-width="1.8"  marker-end="url(#arr-green)"/>
+  <rect x="783.8" y="271" width="220.4" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <text x="894.0" y="283" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.8" font-weight="600" fill="#1E293B">Lock product -&gt; order -&gt; meetup</text>
+<line x1="1067" y1="344" x2="721" y2="344" stroke="#C4534B" stroke-width="1.8" stroke-dasharray="5,3.5" marker-end="url(#arr-rose)"/>
+  <rect x="822.2" y="323" width="143.60000000000002" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <text x="894.0" y="335" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.8" font-weight="600" fill="#1E293B">Completion flag set</text>
+<line x1="707" y1="354" x2="369" y2="354" stroke="#C4534B" stroke-width="1.8" stroke-dasharray="5,3.5" marker-end="url(#arr-rose)"/>
+  <rect x="439.2" y="333" width="197.60000000000002" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <circle cx="449.2" cy="341.5" r="7.5" fill="#C4534B"/>
+  <text x="449.2" y="345" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF">3a</text>
+  <text x="547.0" y="345" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="10.8" font-weight="600" fill="#1E293B">409 ORDER_STATE_CONFLICT</text>
+<line x1="1067" y1="400" x2="721" y2="400" stroke="#C48224" stroke-width="1.8" stroke-dasharray="5,3.5" marker-end="url(#arr-amber)"/>
+  <rect x="831.8" y="379" width="124.4" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <text x="894.0" y="391" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.8" font-weight="600" fill="#1E293B">Version mismatch</text>
+<line x1="707" y1="412" x2="369" y2="412" stroke="#C48224" stroke-width="1.8" stroke-dasharray="5,3.5" marker-end="url(#arr-amber)"/>
+  <rect x="429.6" y="391" width="216.8" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <circle cx="439.6" cy="399.5" r="7.5" fill="#C48224"/>
+  <text x="439.6" y="403" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF">3b</text>
+  <text x="547.0" y="403" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="10.8" font-weight="600" fill="#1E293B">409 MEETUP_VERSION_CONFLICT</text>
+<line x1="1067" y1="456" x2="721" y2="456" stroke="#3A8357" stroke-width="1.8" stroke-dasharray="5,3.5" marker-end="url(#arr-green)"/>
+  <rect x="745.4" y="435" width="297.2" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <text x="894.0" y="447" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.8" font-weight="600" fill="#1E293B">Increment version (v+1); reset meetup flags</text>
+<line x1="707" y1="468" x2="369" y2="468" stroke="#3A8357" stroke-width="1.8" stroke-dasharray="5,3.5" marker-end="url(#arr-green)"/>
+  <rect x="452.0" y="447" width="172.0" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <circle cx="462.0" cy="455.5" r="7.5" fill="#3A8357"/>
+  <text x="462.0" y="459" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF">3c</text>
+  <text x="547.0" y="459" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="10.8" font-weight="600" fill="#1E293B">200 Meetup DTO (v+1)</text>
+<line x1="365" y1="508" x2="707" y2="508" stroke="#7A5AB0" stroke-width="1.8"  marker-end="url(#arr-purple)"/>
+  <rect x="392.4" y="487" width="287.20000000000005" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <circle cx="402.4" cy="495.5" r="7.5" fill="#7A5AB0"/>
+  <text x="402.4" y="499" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF">4</text>
+  <text x="545.0" y="499" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="10.8" font-weight="600" fill="#1E293B">POST /orders/{id}/meetup/confirm (v+1)</text>
+<line x1="721" y1="528" x2="1067" y2="528" stroke="#3A8357" stroke-width="1.8"  marker-end="url(#arr-green)"/>
+  <rect x="799.8" y="507" width="188.4" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <text x="894.0" y="519" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.8" font-weight="600" fill="#1E293B">Set buyer_confirmed_version = v+1</text>
+<line x1="707" y1="554" x2="369" y2="554" stroke="#7A5AB0" stroke-width="1.8" stroke-dasharray="5,3.5" marker-end="url(#arr-purple)"/>
+  <rect x="437.4" y="533" width="201.20000000000002" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <text x="538.0" y="545" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="10.8" font-weight="600" fill="#1E293B">200 Meetup (awaiting seller)</text>
+<line x1="125" y1="582" x2="707" y2="582" stroke="#C48224" stroke-width="1.8"  marker-end="url(#arr-amber)"/>
+  <rect x="272.4" y="561" width="287.20000000000005" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <circle cx="282.4" cy="569.5" r="7.5" fill="#C48224"/>
+  <text x="282.4" y="573" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF">5</text>
+  <text x="425.0" y="573" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="10.8" font-weight="600" fill="#1E293B">POST /orders/{id}/meetup/confirm (v+1)</text>
+<line x1="721" y1="602" x2="1067" y2="602" stroke="#3A8357" stroke-width="1.8"  marker-end="url(#arr-green)"/>
+  <rect x="739.0" y="581" width="310.0" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <text x="894.0" y="593" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.8" font-weight="600" fill="#1E293B">Set seller_confirmed_version -&gt; MEETUP_ARRANGED</text>
+<line x1="707" y1="628" x2="129" y2="628" stroke="#C48224" stroke-width="1.8" stroke-dasharray="5,3.5" marker-end="url(#arr-amber)"/>
+  <rect x="320.6" y="607" width="194.8" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <text x="418.0" y="619" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="10.8" font-weight="600" fill="#1E293B">200 Order (MEETUP_ARRANGED)</text>
+<line x1="365" y1="656" x2="707" y2="656" stroke="#7A5AB0" stroke-width="1.8"  marker-end="url(#arr-purple)"/>
+  <rect x="405.2" y="635" width="261.6" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <circle cx="415.2" cy="643.5" r="7.5" fill="#7A5AB0"/>
+  <text x="415.2" y="647" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF">6</text>
+  <text x="545.0" y="647" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="10.8" font-weight="600" fill="#1E293B">POST /orders/{id}/confirm-complete</text>
+<line x1="721" y1="678" x2="1067" y2="678" stroke="#3A8357" stroke-width="1.8"  marker-end="url(#arr-green)"/>
+  <rect x="755.0" y="657" width="278.0" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <text x="894.0" y="669" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.8" font-weight="600" fill="#1E293B">buyer_confirmed_complete = true (1 of 2)</text>
+<line x1="125" y1="704" x2="707" y2="704" stroke="#C48224" stroke-width="1.8"  marker-end="url(#arr-amber)"/>
+  <rect x="285.2" y="683" width="261.6" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <circle cx="295.2" cy="691.5" r="7.5" fill="#C48224"/>
+  <text x="295.2" y="695" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF">7</text>
+  <text x="425.0" y="695" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="10.8" font-weight="600" fill="#1E293B">POST /orders/{id}/confirm-complete</text>
+<line x1="721" y1="724" x2="1067" y2="724" stroke="#3A8357" stroke-width="1.8"  marker-end="url(#arr-green)"/>
+  <rect x="713.4" y="703" width="361.20000000000005" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <text x="894.0" y="715" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.8" font-weight="600" fill="#1E293B">seller_confirmed_complete -&gt; COMPLETED + Product SOLD</text>
+<line x1="707" y1="746" x2="129" y2="746" stroke="#3A8357" stroke-width="1.8" stroke-dasharray="5,3.5" marker-end="url(#arr-green)"/>
+  <rect x="282.2" y="725" width="271.6" height="17" rx="4" fill="#FFFFFF" opacity="0.96"/>
+  <text x="418.0" y="737" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="10.8" font-weight="600" fill="#1E293B">200 Order (COMPLETED; reviews unlocked)</text>
+</svg>

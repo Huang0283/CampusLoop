@@ -1,0 +1,301 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 748" width="1220" height="748">
+  <title>UML 2.5.1 Class Diagram of Core SQLAlchemy ORM Models</title>
+  <defs>
+    <filter id="card-shadow" x="-6%" y="-6%" width="114%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <filter id="soft-shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#3B76B2"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#3A8357"/>
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#7A5AB0"/>
+    </marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#C4534B"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#C48224"/>
+    </marker>
+    <marker id="arr-open" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="uml-inherit" viewBox="0 0 14 12" refX="12.5" refY="6" markerWidth="11" markerHeight="10" orient="auto">
+      <path d="M 1 1 L 12 6 L 1 11 Z" fill="#FFFFFF" stroke="#4A89C7" stroke-width="1.6"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1220" height="748" fill="#FFFFFF"/>
+
+<text x="20" y="30" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="17" font-weight="700" fill="#1E293B">Core Domain ORM Class Architecture (UML 2.5.1)</text>
+<text x="20" y="48" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="11.5" fill="#475569">1-to-1 correspondence with SQLAlchemy 2.0 mapped classes in backend/app/models/; multi-entity invariants live in backend/app/services/</text>
+<rect x="1045.6" y="15" width="154.4" height="22" rx="11.0" fill="#D4E8FC" stroke="#4A89C7" stroke-width="1"/><text x="1122.8" y="30.18" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.2" font-weight="600" fill="#1B4965">27 ORM Models (7 Core)</text>
+<g filter="url(#card-shadow)">
+    <rect x="420" y="68" width="380" height="96" rx="9" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+    <path d="M 429 68 H 791 Q 800 68 800 77 V 114 H 420 V 77 Q 420 68 429 68 Z" fill="#E2E8F0"/>
+    <line x1="420" y1="114" x2="800" y2="114" stroke="#64748B" stroke-width="1.2"/>
+  </g>
+  <text x="610.0" y="82" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="9.5" fill="#334155">&lt;&lt;mixin&gt;&gt;</text>
+  <text x="610.0" y="98" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#1E293B">TimestampMixin</text>
+  <text x="610.0" y="110" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="9.3" fill="#64748B">backend/app/models/mixins.py</text>
+  <text x="432" y="132" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#64748B">+</text>
+  <text x="444" y="132" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">created_at:</text>
+  <text x="788" y="132" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">datetime</text>
+  <text x="432" y="150.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#64748B">+</text>
+  <text x="444" y="150.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">updated_at:</text>
+  <text x="788" y="150.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">datetime | None</text>
+<path d="M 610 194 V 167" fill="none" stroke="#4A89C7" stroke-width="1.8" marker-end="url(#uml-inherit)"/>
+<path d="M 18 194 H 1202" fill="none" stroke="#4A89C7" stroke-width="1.4"/>
+<line x1="195" y1="194" x2="195" y2="222" stroke="#4A89C7" stroke-width="1.4"/>
+<line x1="610" y1="194" x2="610" y2="222" stroke="#4A89C7" stroke-width="1.4"/>
+<line x1="1025" y1="194" x2="1025" y2="222" stroke="#4A89C7" stroke-width="1.4"/>
+<path d="M 18 194 V 698 H 1202 V 194" fill="none" stroke="#4A89C7" stroke-width="1.3" stroke-dasharray="5,3"/>
+<line x1="195" y1="698" x2="195" y2="672" stroke="#4A89C7" stroke-width="1.3" stroke-dasharray="5,3"/>
+<line x1="610" y1="698" x2="610" y2="672" stroke="#4A89C7" stroke-width="1.3" stroke-dasharray="5,3"/>
+<line x1="1025" y1="698" x2="1025" y2="672" stroke="#4A89C7" stroke-width="1.3" stroke-dasharray="5,3"/>
+<g filter="url(#card-shadow)">
+    <rect x="45" y="222" width="300" height="178" rx="9" fill="#FFFFFF" stroke="#D99B43" stroke-width="1.5"/>
+    <path d="M 54 222 H 336 Q 345 222 345 231 V 262 H 45 V 231 Q 45 222 54 222 Z" fill="#FDE6C4"/>
+    <line x1="45" y1="262" x2="345" y2="262" stroke="#D99B43" stroke-width="1.2"/>
+  </g>
+  <text x="195.0" y="242" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#1E293B">User</text>
+  <text x="195.0" y="256" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="9.5" fill="#7C4A0E">models/user.py</text>
+  <text x="57" y="280" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#D99B43">+</text>
+  <text x="69" y="280" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">id:</text>
+  <text x="305" y="280" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="311" y="270" width="24" height="13" rx="3" fill="#FDE6C4"/>
+  <text x="323" y="280" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#7C4A0E">PK</text>
+  <text x="57" y="298.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#D99B43">+</text>
+  <text x="69" y="298.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">email:</text>
+  <text x="305" y="298.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">str</text>
+  <rect x="311" y="288.5" width="24" height="13" rx="3" fill="#E3D6FA"/>
+  <text x="323" y="298.5" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#4A2E7A">UK</text>
+  <text x="57" y="317.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#D99B43">+</text>
+  <text x="69" y="317.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">role:</text>
+  <text x="333" y="317.0" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">str</text>
+  <text x="57" y="335.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#D99B43">+</text>
+  <text x="69" y="335.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">status:</text>
+  <text x="333" y="335.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">str</text>
+  <text x="57" y="354.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#D99B43">+</text>
+  <text x="69" y="354.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">school:</text>
+  <text x="333" y="354.0" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">str | None</text>
+<g filter="url(#card-shadow)">
+    <rect x="445" y="222" width="330" height="198" rx="9" fill="#FFFFFF" stroke="#4A89C7" stroke-width="1.5"/>
+    <path d="M 454 222 H 766 Q 775 222 775 231 V 262 H 445 V 231 Q 445 222 454 222 Z" fill="#D4E8FC"/>
+    <line x1="445" y1="262" x2="775" y2="262" stroke="#4A89C7" stroke-width="1.2"/>
+  </g>
+  <text x="610.0" y="242" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#1E293B">Product</text>
+  <text x="610.0" y="256" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="9.5" fill="#1B4965">models/product.py</text>
+  <text x="457" y="280" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#4A89C7">+</text>
+  <text x="469" y="280" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">id:</text>
+  <text x="735" y="280" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="741" y="270" width="24" height="13" rx="3" fill="#FDE6C4"/>
+  <text x="753" y="280" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#7C4A0E">PK</text>
+  <text x="457" y="298.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#4A89C7">+</text>
+  <text x="469" y="298.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">owner_id:</text>
+  <text x="735" y="298.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="741" y="288.5" width="24" height="13" rx="3" fill="#D4E8FC"/>
+  <text x="753" y="298.5" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#1B4965">FK</text>
+  <text x="457" y="317.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#4A89C7">+</text>
+  <text x="469" y="317.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">title:</text>
+  <text x="763" y="317.0" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">str</text>
+  <text x="457" y="335.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#4A89C7">+</text>
+  <text x="469" y="335.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">category:</text>
+  <text x="763" y="335.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">str</text>
+  <text x="457" y="354.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#4A89C7">+</text>
+  <text x="469" y="354.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">condition:</text>
+  <text x="763" y="354.0" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">str</text>
+  <text x="457" y="372.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#4A89C7">+</text>
+  <text x="469" y="372.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">price:</text>
+  <text x="763" y="372.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">Decimal(10,2)</text>
+  <text x="457" y="391.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#4A89C7">+</text>
+  <text x="469" y="391.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">status:</text>
+  <text x="763" y="391.0" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">str</text>
+  <text x="457" y="409.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#4A89C7">+</text>
+  <text x="469" y="409.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">moderation_blocked:</text>
+  <text x="763" y="409.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">bool</text>
+<g filter="url(#card-shadow)">
+    <rect x="875" y="222" width="300" height="178" rx="9" fill="#FFFFFF" stroke="#4D9A6B" stroke-width="1.5"/>
+    <path d="M 884 222 H 1166 Q 1175 222 1175 231 V 262 H 875 V 231 Q 875 222 884 222 Z" fill="#CBEAD6"/>
+    <line x1="875" y1="262" x2="1175" y2="262" stroke="#4D9A6B" stroke-width="1.2"/>
+  </g>
+  <text x="1025.0" y="242" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#1E293B">ChatSession</text>
+  <text x="1025.0" y="256" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="9.5" fill="#1B5135">models/chat.py</text>
+  <text x="887" y="280" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#4D9A6B">+</text>
+  <text x="899" y="280" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">id:</text>
+  <text x="1135" y="280" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="1141" y="270" width="24" height="13" rx="3" fill="#FDE6C4"/>
+  <text x="1153" y="280" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#7C4A0E">PK</text>
+  <text x="887" y="298.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#4D9A6B">+</text>
+  <text x="899" y="298.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">product_id:</text>
+  <text x="1135" y="298.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="1141" y="288.5" width="24" height="13" rx="3" fill="#D4E8FC"/>
+  <text x="1153" y="298.5" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#1B4965">FK</text>
+  <text x="887" y="317.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#4D9A6B">+</text>
+  <text x="899" y="317.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">buyer_id:</text>
+  <text x="1135" y="317.0" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="1141" y="307.0" width="24" height="13" rx="3" fill="#D4E8FC"/>
+  <text x="1153" y="317.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#1B4965">FK</text>
+  <text x="887" y="335.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#4D9A6B">+</text>
+  <text x="899" y="335.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">seller_id:</text>
+  <text x="1135" y="335.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="1141" y="325.5" width="24" height="13" rx="3" fill="#D4E8FC"/>
+  <text x="1153" y="335.5" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#1B4965">FK</text>
+  <text x="887" y="354.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#4D9A6B">+</text>
+  <text x="899" y="354.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">wanted_id:</text>
+  <text x="1135" y="354.0" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int | None</text>
+  <rect x="1141" y="344.0" width="24" height="13" rx="3" fill="#D4E8FC"/>
+  <text x="1153" y="354.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#1B4965">FK</text>
+  <text x="887" y="372.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#4D9A6B">+</text>
+  <text x="899" y="372.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">status:</text>
+  <text x="1163" y="372.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">str</text>
+<g filter="url(#card-shadow)">
+    <rect x="45" y="480" width="300" height="192" rx="9" fill="#FFFFFF" stroke="#CF665E" stroke-width="1.5"/>
+    <path d="M 54 480 H 336 Q 345 480 345 489 V 520 H 45 V 489 Q 45 480 54 480 Z" fill="#FADBD8"/>
+    <line x1="45" y1="520" x2="345" y2="520" stroke="#CF665E" stroke-width="1.2"/>
+  </g>
+  <text x="195.0" y="500" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#1E293B">Meetup</text>
+  <text x="195.0" y="514" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="9.5" fill="#8A2B24">models/order.py</text>
+  <text x="57" y="538" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#CF665E">+</text>
+  <text x="69" y="538" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">id:</text>
+  <text x="305" y="538" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="311" y="528" width="24" height="13" rx="3" fill="#FDE6C4"/>
+  <text x="323" y="538" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#7C4A0E">PK</text>
+  <text x="57" y="556.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#CF665E">+</text>
+  <text x="69" y="556.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">order_id:</text>
+  <text x="305" y="556.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="311" y="546.5" width="24" height="13" rx="3" fill="#E3D6FA"/>
+  <text x="323" y="556.5" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#4A2E7A">UK</text>
+  <text x="57" y="575.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#CF665E">+</text>
+  <text x="69" y="575.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">place:</text>
+  <text x="333" y="575.0" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">str</text>
+  <text x="57" y="593.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#CF665E">+</text>
+  <text x="69" y="593.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">confirmed_slot:</text>
+  <text x="333" y="593.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">datetime</text>
+  <text x="57" y="612.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#CF665E">+</text>
+  <text x="69" y="612.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">version:</text>
+  <text x="333" y="612.0" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <text x="57" y="630.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#CF665E">+</text>
+  <text x="69" y="630.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">buyer_confirmed_version:</text>
+  <text x="333" y="630.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">bool</text>
+  <text x="57" y="649.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#CF665E">+</text>
+  <text x="69" y="649.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">seller_confirmed_version:</text>
+  <text x="333" y="649.0" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">bool</text>
+  <text x="57" y="667.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#CF665E">+</text>
+  <text x="69" y="667.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">status:</text>
+  <text x="333" y="667.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">str</text>
+<g filter="url(#card-shadow)">
+    <rect x="445" y="480" width="330" height="192" rx="9" fill="#FFFFFF" stroke="#8A6BBF" stroke-width="1.5"/>
+    <path d="M 454 480 H 766 Q 775 480 775 489 V 520 H 445 V 489 Q 445 480 454 480 Z" fill="#E3D6FA"/>
+    <line x1="445" y1="520" x2="775" y2="520" stroke="#8A6BBF" stroke-width="1.2"/>
+  </g>
+  <text x="610.0" y="500" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#1E293B">Order</text>
+  <text x="610.0" y="514" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="9.5" fill="#4A2E7A">models/order.py</text>
+  <text x="457" y="538" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#8A6BBF">+</text>
+  <text x="469" y="538" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">id:</text>
+  <text x="735" y="538" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="741" y="528" width="24" height="13" rx="3" fill="#FDE6C4"/>
+  <text x="753" y="538" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#7C4A0E">PK</text>
+  <text x="457" y="556.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#8A6BBF">+</text>
+  <text x="469" y="556.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">product_id:</text>
+  <text x="735" y="556.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="741" y="546.5" width="24" height="13" rx="3" fill="#D4E8FC"/>
+  <text x="753" y="556.5" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#1B4965">FK</text>
+  <text x="457" y="575.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#8A6BBF">+</text>
+  <text x="469" y="575.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">buyer_id:</text>
+  <text x="735" y="575.0" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="741" y="565.0" width="24" height="13" rx="3" fill="#D4E8FC"/>
+  <text x="753" y="575.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#1B4965">FK</text>
+  <text x="457" y="593.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#8A6BBF">+</text>
+  <text x="469" y="593.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">seller_id:</text>
+  <text x="735" y="593.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="741" y="583.5" width="24" height="13" rx="3" fill="#D4E8FC"/>
+  <text x="753" y="593.5" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#1B4965">FK</text>
+  <text x="457" y="612.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#8A6BBF">+</text>
+  <text x="469" y="612.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">offer_id:</text>
+  <text x="735" y="612.0" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="741" y="602.0" width="24" height="13" rx="3" fill="#E3D6FA"/>
+  <text x="753" y="612.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#4A2E7A">UK</text>
+  <text x="457" y="630.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#8A6BBF">+</text>
+  <text x="469" y="630.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">status:</text>
+  <text x="763" y="630.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">str</text>
+  <text x="457" y="649.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#8A6BBF">+</text>
+  <text x="469" y="649.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">buyer_confirmed_complete:</text>
+  <text x="763" y="649.0" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">bool</text>
+  <text x="457" y="667.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#8A6BBF">+</text>
+  <text x="469" y="667.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">seller_confirmed_complete:</text>
+  <text x="763" y="667.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">bool</text>
+<g filter="url(#card-shadow)">
+    <rect x="875" y="480" width="300" height="192" rx="9" fill="#FFFFFF" stroke="#D99B43" stroke-width="1.5"/>
+    <path d="M 884 480 H 1166 Q 1175 480 1175 489 V 520 H 875 V 489 Q 875 480 884 480 Z" fill="#FDE6C4"/>
+    <line x1="875" y1="520" x2="1175" y2="520" stroke="#D99B43" stroke-width="1.2"/>
+  </g>
+  <text x="1025.0" y="500" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="13.5" font-weight="700" fill="#1E293B">Offer</text>
+  <text x="1025.0" y="514" text-anchor="middle" font-family="'Consolas', 'Courier New', monospace" font-size="9.5" fill="#7C4A0E">models/offer.py</text>
+  <text x="887" y="538" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#D99B43">+</text>
+  <text x="899" y="538" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">id:</text>
+  <text x="1135" y="538" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="1141" y="528" width="24" height="13" rx="3" fill="#FDE6C4"/>
+  <text x="1153" y="538" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#7C4A0E">PK</text>
+  <text x="887" y="556.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#D99B43">+</text>
+  <text x="899" y="556.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">session_id:</text>
+  <text x="1135" y="556.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="1141" y="546.5" width="24" height="13" rx="3" fill="#D4E8FC"/>
+  <text x="1153" y="556.5" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#1B4965">FK</text>
+  <text x="887" y="575.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#D99B43">+</text>
+  <text x="899" y="575.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">product_id:</text>
+  <text x="1135" y="575.0" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="1141" y="565.0" width="24" height="13" rx="3" fill="#D4E8FC"/>
+  <text x="1153" y="575.0" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#1B4965">FK</text>
+  <text x="887" y="593.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#D99B43">+</text>
+  <text x="899" y="593.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">proposer_id:</text>
+  <text x="1135" y="593.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">int</text>
+  <rect x="1141" y="583.5" width="24" height="13" rx="3" fill="#D4E8FC"/>
+  <text x="1153" y="593.5" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#1B4965">FK</text>
+  <text x="887" y="612.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#D99B43">+</text>
+  <text x="899" y="612.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">amount:</text>
+  <text x="1163" y="612.0" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">Decimal(10,2)</text>
+  <text x="887" y="630.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#D99B43">+</text>
+  <text x="899" y="630.5" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">status:</text>
+  <text x="1163" y="630.5" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">str</text>
+  <text x="887" y="649.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" font-weight="700" fill="#D99B43">+</text>
+  <text x="899" y="649.0" font-family="'Consolas', 'Courier New', monospace" font-size="11" fill="#1E293B">expires_at:</text>
+  <text x="1163" y="649.0" text-anchor="end" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" fill="#475569">datetime</text>
+<path d="M 345 310 H 441" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arr-open)"/>
+<text x="354" y="302" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#1E293B">1</text>
+<text x="415" y="302" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#1E293B">0..*</text>
+<rect x="367.0" y="319.5" width="54" height="19" rx="5" fill="#FFFFFF" stroke="#D99B43" stroke-width="0.95" opacity="0.98"/><text x="394" y="332.4" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.2" font-weight="600" fill="#7C4A0E">owns</text>
+<path d="M 775 310 H 871" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arr-open)"/>
+<text x="784" y="302" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#1E293B">1</text>
+<text x="844" y="302" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#1E293B">0..*</text>
+<rect x="774.7" y="319.5" width="98.60000000000001" height="19" rx="5" fill="#FFFFFF" stroke="#4D9A6B" stroke-width="0.95" opacity="0.98"/><text x="824" y="332.4" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.2" font-weight="600" fill="#1B5135">scoped thread</text>
+<path d="M 1025 400 V 476" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arr-open)"/>
+<text x="1035" y="416" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#1E293B">1</text>
+<text x="1035" y="468" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#1E293B">0..*</text>
+<rect x="1054.5" y="429.5" width="75.0" height="19" rx="5" fill="#FFFFFF" stroke="#D99B43" stroke-width="0.95" opacity="0.98"/><text x="1092" y="442.4" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.2" font-weight="600" fill="#7C4A0E">negotiates</text>
+<path d="M 875 576 H 779" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arr-open)"/>
+<text x="858" y="568" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#1E293B">1</text>
+<text x="784" y="568" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#1E293B">0..1</text>
+<rect x="779.65" y="586.5" width="92.7" height="19" rx="5" fill="#FFFFFF" stroke="#8A6BBF" stroke-width="0.95" opacity="0.98"/><text x="826" y="599.4" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.2" font-weight="600" fill="#4A2E7A">accepted into</text>
+<path d="M 610 420 V 476" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arr-open)"/>
+<text x="620" y="436" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#1E293B">1</text>
+<text x="620" y="468" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#1E293B">0..*</text>
+<rect x="383.7" y="439.5" width="216.60000000000002" height="19" rx="5" fill="#FFFFFF" stroke="#4A89C7" stroke-width="0.95" opacity="0.98"/><text x="492" y="452.4" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.2" font-weight="600" fill="#1B4965">historical trades (0003: 1 active)</text>
+<path d="M 445 576 H 349" fill="none" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arr-open)"/>
+<text x="428" y="568" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#1E293B">1</text>
+<text x="356" y="568" font-family="'Consolas', 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#1E293B">0..1</text>
+<rect x="361.45" y="586.5" width="69.1" height="19" rx="5" fill="#FFFFFF" stroke="#CF665E" stroke-width="0.95" opacity="0.98"/><text x="396" y="599.4" text-anchor="middle" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.2" font-weight="600" fill="#8A2B24">schedules</text>
+<rect x="20" y="710" width="1180" height="28" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+<line x1="38" y1="724" x2="72" y2="724" stroke="#4A89C7" stroke-width="1.8" marker-end="url(#uml-inherit)"/>
+<text x="82" y="728" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.8" fill="#475569">UML Generalization (inherits TimestampMixin)</text>
+<line x1="362" y1="724" x2="396" y2="724" stroke="#1E293B" stroke-width="1.8" marker-end="url(#arr-open)"/>
+<text x="406" y="728" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.8" fill="#475569">Directed Association (FK multiplicity)</text>
+<text x="665" y="728" font-family="Arial, 'Helvetica Neue', Helvetica, sans-serif" font-size="10.8" fill="#475569">PK = Primary Key   FK = Foreign Key   UK = Unique Constraint (reconciled with migrations 0001-0013)</text>
+</svg>

@@ -1,0 +1,46 @@
+erDiagram
+  users {
+    bigint id PK
+    varchar role
+    varchar status
+  }
+  reports {
+    bigint id PK
+    bigint reporter_id FK
+    bigint handled_by FK
+    varchar target_type
+    bigint target_id "polymorphic, no FK"
+    varchar status
+  }
+  account_decisions {
+    bigint id PK
+    bigint user_id FK
+    bigint actor_id FK
+    bigint revoked_by FK
+    varchar action
+  }
+  account_appeals {
+    bigint id PK
+    bigint decision_id FK "unique NOT NULL (0012)"
+    bigint reviewed_by FK
+    varchar status
+  }
+  notifications {
+    bigint id PK
+    bigint user_id FK
+    varchar type
+    timestamptz read_at
+  }
+  auth_audits {
+    bigint id PK
+    bigint actor_id FK
+    bigint target_id FK
+    varchar event
+  }
+
+  users ||--o{ reports : "reporter / handler (0013 active uniq)"
+  users ||--o{ account_decisions : "subject / actor / revoker"
+  account_decisions ||--o| account_appeals : "decision_id (1-to-0..1)"
+  users |o..o{ account_appeals : "reviewed_by"
+  users ||--o{ notifications : "recipient user_id"
+  users |o..o{ auth_audits : "actor_id / target_id"

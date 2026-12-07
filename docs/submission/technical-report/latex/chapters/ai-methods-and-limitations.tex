@@ -1,0 +1,211 @@
+\chapter{Advisory Intelligence Methods and Limitations}
+\label{ch:intelligence}
+
+CampusLoop incorporates five intelligent assistance capabilities---catalog search ranking, asynchronous wanted-post matching, price reference advice, user trust summaries, and administrative risk clues---alongside optional local catalog translation. Rather than deploying opaque predictive models with unverified accuracy or allowing automated heuristics to modify business state, CampusLoop enforces a strict \emph{advisory-only, fail-closed} architectural boundary. Every intelligent output is explicitly versioned, schema-validated, bounded by hard timeouts, degraded deterministically upon service failure, and never authorized to mutate listings, orders, or user accounts.
+
+\section{Safety Boundary and Fail-Closed Adapter Architecture}
+\label{sec:ai-boundary}
+
+All advisory requests pass through server-side adapters in \texttt{backend/app/\allowbreak services/\allowbreak ai\_adapters.py}, \texttt{catalog\_semantic.py}, and \texttt{intelligence.py} before reaching any frontend client or worker sink. Figure~\ref{fig:ai-fallback} illustrates the complete request validation, RPC dispatch, fallback, and live-database recheck pipeline.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/design/ai-fallback.png}
+  \caption{\textbf{Fail-closed advisory intelligence pipeline and fallback architecture.} (a)~Authoritative PostgreSQL snapshot and pre-RPC hard-constraint gate; (b)~three bounded advisory lanes covering M7/BGE-RRF search, M8 depreciation plus 90-day asking quartiles, and Bayesian trust plus non-enforcing risk clues; (c)~contract verification, live PostgreSQL visibility recheck, and explicit \texttt{NO-GO} model graduation gate.}
+  \label{fig:ai-fallback}
+\end{figure}
+
+Four defensive invariants hold across all five advisory endpoints:
+\begin{enumerate}
+  \item \textbf{Pre-RPC input validation}: the adapter validates schema constraints and hard business filters locally before invoking any remote HTTP service. A downstream timeout or outage can therefore never bypass input validation or mask an invalid \texttt{422} client request.
+  \item \textbf{Bounded candidate snapshot and strict timeouts}: search and matching snapshots are read from authoritative PostgreSQL rows (\texttt{status = "ON\_SALE"}, \texttt{deleted\_at IS NULL}, \texttt{moderation\_blocked = false}, owner \texttt{ACTIVE}) capped at 5,000 candidates (\texttt{503} \texttt{SEARCH\_\allowbreak CAPACITY\_\allowbreak EXCEEDED} if exceeded). Frozen M7/M8 RPC calls enforce a strict \texttt{1.5 s} timeout and require a configured \texttt{baseline\_rpc\_token} of at least 32 bytes; optional live semantic scoring (\texttt{/score}) enforces a separate \texttt{3.0 s} HTTP timeout.
+  \item \textbf{Response contract verification}: every RPC response is checked against exact expected algorithm versions, finite score bounds, duplicate-ID bans, and eligible entity version parity. Malformed responses, HTTP~\texttt{413} payload-too-large errors (\texttt{SERVICE\_\allowbreak PAYLOAD\_\allowbreak TOO\_\allowbreak LARGE}), HTTP~\texttt{5xx} failures, or timeouts trigger deterministic fallback without failing the surrounding user flow.
+  \item \textbf{Post-ranking authoritative recheck}: ranked product IDs returned by either M7 or the live semantic scorer are re-read from PostgreSQL for current public visibility and entity version before serializing the API response. An advisory service can never leak deleted, hidden, blocked, or stale listing snapshots.
+\end{enumerate}
+
+Table~\ref{tab:ai-contracts} summarizes the exact algorithm identifiers, timeouts, validation contracts, and degradation paths for all five capabilities at \texttt{main@ecc22d2}.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.12}
+  \caption{Contract summary for CampusLoop's five advisory intelligence capabilities.}
+  \label{tab:ai-contracts}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.4cm}cc>{\raggedright\arraybackslash}X@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Capability} & \textbf{\color{clNavy}Algorithm / Source} & \textbf{\color{clNavy}Timeout} & \textbf{\color{clNavy}Degraded} & \textbf{\color{clNavy}Fallback Behavior} \\
+    \midrule
+    Catalog Search (Keyword) & Frozen M7 \texttt{KeywordIndex} & 1.5~s & Cond. & Falls back to in-process M7 keyword baseline (\texttt{degraded=true}) on timeout, \texttt{413}, \texttt{5xx}, or invalid contract. \\
+    Catalog Search (Semantic / Hybrid) & Optional \texttt{live-bge-\allowbreak small-zh-v1} + RRF & 3.0~s & Cond. & Falls back cleanly to frozen M7 keyword ranking on missing URL, timeout, \texttt{5xx}, or invalid score bounds. \\
+    Wanted Matching & Async worker calling frozen M7 RPC & 1.5~s & Cond. & Reuses checked in-process M7 fallback; retries transient failures up to 5 times with exponential backoff. \\
+    Price Advice & Frozen M8 \texttt{m8-price-\allowbreak rule-v1} (+ 90-day quartiles) & 1.5~s & Always \texttt{true} & Returns \texttt{UNAVAILABLE} with \texttt{null} interval on outage; \texttt{INSUFFICIENT\_\allowbreak DATA} if original price anchor is absent. \\
+    Trust Summary & Frozen M8 \texttt{m8-trust-\allowbreak rule-v1} & 1.5~s & Cond. & Returns \texttt{NEW\_USER\_\allowbreak NEUTRAL} (score 3.5) with zero valid events; \texttt{UNAVAILABLE} on RPC failure. \\
+    Admin Risk Clues & Frozen M8 \texttt{m8-risk-\allowbreak clue-rule-v1} & 1.5~s & Cond. & Emits \texttt{enforcement\allowbreak Executed=false} clues only; returns \texttt{UNAVAILABLE} on RPC failure without blocking triage. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Catalog Search and Wanted-Post Matching}
+\label{sec:ai-search}
+
+\subsection{Deterministic M7 Keyword Baseline}
+
+The frozen M7 baseline (\texttt{services/m7\_baseline/engine.py}) provides deterministic lexical retrieval over hard-constraint-eligible listings. Both queries and indexed product fields undergo Unicode NFKC normalization and lower-casing. Latin and numeric sequences match whole hyphenated tokens (\texttt{[a-z0-9]+(?:-[a-z0-9]+)*}), while Han character runs are segmented into overlapping bigrams (with unigrams additionally emitted during indexing so single-character Han queries remain recallable). Duplicates per field are removed while preserving order.
+
+Each indexed product accumulates field-specific weights across four fields: title ($w_{\text{title}} = 4$), structured model attribute ($w_{\text{model}} = 2$), dictionary category name ($w_{\text{cat}} = 2$), and description ($w_{\text{desc}} = 1$). Because the sum of field weights equals $4 + 2 + 2 + 1 = 9$, the normalized relevance score for product $p$ given a non-empty deduplicated query token set $Q$ is bounded strictly to $[0, 1]$:
+\begin{equation}
+  s_{\text{kw}}(p, Q) = \frac{1}{9\,|Q|} \sum_{t \in Q} \sum_{f \in \{\text{title}, \text{model}, \text{cat}, \text{desc}\}} w_f \cdot \mathbb{I}\!\left(t \in T_f(p)\right),
+  \label{eq:m7-score}
+\end{equation}
+where $T_f(p)$ denotes the indexed token set of field $f$ for product $p$. Hard constraints (category filter, price range in integer fen, minimum condition rank on the five-point scale \texttt{poor}=1 to \texttt{new}=5, and required campus pickup locations) are applied \emph{before} scoring so ineligible products can never enter ranked output. Tie-breaking is deterministic by product identifier, and every returned item carries rule-generated reason tags verified verbatim against the local baseline contract.
+
+\subsection{Optional Live Semantic Scoring and Reciprocal Rank Fusion}
+
+When \texttt{CATALOG\_\allowbreak SEMANTIC\_URL} is configured, \texttt{backend/\allowbreak app/\allowbreak services/\allowbreak catalog\_\allowbreak semantic.py} supports \texttt{semantic} and \texttt{hybrid} search modes backed by a local Chinese embedding service (\texttt{live-bge-small-zh-v1}) derived from the BGE Chinese embedding family \cite{xiao2024bge}. To prevent semantic expansion from bypassing business filters or returning off-topic accessories (such as laptop sleeves for a laptop query), the pipeline enforces four sequential controls:
+\begin{enumerate}
+  \item Only candidates passing M7 \texttt{hard\_constraints} are sent to \texttt{/score} with each document formed by concatenating \texttt{title} and \texttt{description} using a Chinese full-stop delimiter (\texttt{U+3002}).
+  \item Every returned score $v_p$ is verified to match the exact sent candidate ID set, declare version \texttt{live-bge-small-zh-v1}, and satisfy finite cosine bounds $v_p \in [-1.001, 1.001]$.
+  \item A dynamic similarity threshold $\tau = \max\bigl(0.40,\, \max_j v_j - 0.06\bigr)$ combines with \texttt{query\_scope()} domain guards and lexical anchor categories so concrete product names stay anchored within matching categories while natural-language queries without literal overlap can surface semantically similar listings.
+  \item In \texttt{hybrid} mode, candidates are ordered by Reciprocal Rank Fusion (RRF) \cite{cormack2009rrf} with constant $k = 60$:
+  \begin{equation}
+    s_{\text{RRF}}(p) = \frac{1}{60 + r_{\text{vec}}(p)} + \frac{\mathbb{I}\!\left(p \in L\right)}{60 + r_{\text{kw}}(p)},
+    \label{eq:rrf}
+  \end{equation}
+  where $r_{\text{vec}}(p)$ and $r_{\text{kw}}(p)$ are zero-based ranks from semantic similarity and refined lexical ranking respectively, and $L$ is the lexical match set.
+\end{enumerate}
+
+Figure~\ref{fig:ai-search-degrade} contrasts normal \texttt{Hybrid} execution (with \texttt{live-bge-small-zh-v1} enabled on \texttt{:5174}) against fail-closed degradation when the optional semantic service is absent on the isolated audit stack (\texttt{:5196}), verifying that CampusLoop surfaces an explicit warning banner and seamlessly delivers deterministic M7 keyword results without interrupting marketplace browsing.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \vspace{0pt}
+    \includegraphics[width=\linewidth]{figures/screenshots/um03a_market_search_filters.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \vspace{0pt}
+    \includegraphics[width=\linewidth]{figures/screenshots/tr04c_search_semantic_degraded.png}
+  \end{minipage}
+  \caption{\textbf{Live hybrid catalog search versus fail-closed semantic degradation (\texttt{TR-02A}, \texttt{TR-04C}).} Left (daily \texttt{:5174}): \texttt{Hybrid} mode active with \texttt{live-bge-small-zh-v1} and hard category/condition filters returning 7 matching badminton rackets. Right (isolated audit \texttt{:5196}, semantic server unconfigured): selecting \texttt{Hybrid} automatically triggers a yellow fallback alert (\textit{Showing keyword search results}) and returns 39 deterministic M7 keyword matches.}
+  \label{fig:ai-search-degrade}
+\end{figure}
+
+\section{Price Advice Rules and Live Asking-Price Quartiles}
+\label{sec:ai-price}
+
+CampusLoop intentionally separates \emph{deterministic depreciation advice} from \emph{live marketplace asking-price summaries} so neither mechanism is misrepresented as a trained transaction-price predictor.
+
+\subsection{Frozen M8 Rule-Based Depreciation Interval}
+
+The frozen M8 price engine (\texttt{services/\allowbreak m8\_baseline/\allowbreak engine.py} calling \texttt{scripts/\allowbreak m8\_phase2/\allowbreak pipeline.py}) accepts six strictly validated fields: \texttt{category} (mapping newer catalog categories such as \texttt{stationery}, \texttt{furniture}, \texttt{bedding}, and \texttt{transport} to the six baseline depreciation priors via \texttt{PRICE\_CATEGORIES}), \texttt{condition}, \texttt{originalPriceFen}, \texttt{purchaseAgeMonths}, \texttt{accessoryState}, and \texttt{defectTags}. When \texttt{originalPriceFen} is absent, the engine refuses to fabricate a number and returns \texttt{status = "INSUFFICIENT\_DATA"} with \texttt{null} bounds.
+
+When an original retail anchor $P_0$ (in integer fen) is supplied, the engine looks up the condition multiplier triple $(c_{\text{low}}, c_{\text{mid}}, c_{\text{high}})$ and category annual retention rate and floor $(a, f_{\min})$ from Table~\ref{tab:price-multipliers}, computes an age depreciation factor
+\begin{equation}
+  \alpha(m) =
+  \begin{cases}
+    1.0, & \text{if purchase age } m \text{ is unknown}, \\[4pt]
+    \max\!\left(f_{\min},\; a^{m / 12}\right), & \text{if } m \in [0, 600] \text{ months},
+  \end{cases}
+  \label{eq:age-factor}
+\end{equation}
+and applies a defect/accessory penalty $\gamma = 0.90$ when \texttt{accessoryState == "partial"} or \texttt{defectTags} is non-empty ($\gamma = 1.0$ otherwise). The resulting lower, recommended, and upper bounds are rounded to human-friendly currency increments via \texttt{round\_fen()} (step of 1~CNY below 100~CNY, 5~CNY below 1,000~CNY, and 10~CNY at or above 1,000~CNY):
+\begin{equation}
+  L = \text{round\_fen}\!\left(P_0 \cdot c_{\text{low}} \cdot \alpha(m) \cdot \gamma\right), \qquad
+  U = \max\!\Bigl(L,\; \text{round\_fen}\!\left(P_0 \cdot c_{\text{high}} \cdot \alpha(m)\right)\Bigr).
+  \label{eq:price-bounds}
+\end{equation}
+Every M8 price response explicitly sets \texttt{status = "LOW\_CONFIDENCE"}, \texttt{sampleSize = 0}, \texttt{degraded = true}, and \texttt{degradationReason = "NO\_ELIGIBLE\_L3\_LABELS"}, communicating clearly that no verified completed-transaction ground truth backs the interval.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.12}
+  \caption{Deterministic condition multipliers and category depreciation priors in \texttt{scripts/m8\_phase2/pipeline.py}.}
+  \label{tab:price-multipliers}
+  \begin{tabularx}{\linewidth}{@{}lccc|>{\raggedright\arraybackslash}Xcc@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Condition} & \textbf{\color{clNavy}$c_{\text{low}}$} & \textbf{\color{clNavy}$c_{\text{mid}}$} & \textbf{\color{clNavy}$c_{\text{high}}$} & \textbf{\color{clNavy}Baseline Category} & \textbf{\color{clNavy}Retention $a$} & \textbf{\color{clNavy}Floor $f_{\min}$} \\
+    \midrule
+    \texttt{new} & 0.88 & 0.95 & 1.00 & \texttt{digital} & 0.78 & 0.25 \\
+    \texttt{like\_new} & 0.75 & 0.85 & 0.93 & \texttt{books} (\texttt{stationery}) & 0.86 & 0.30 \\
+    \texttt{good} & 0.55 & 0.68 & 0.80 & \texttt{household} (\texttt{furniture}, \texttt{bedding}) & 0.85 & 0.25 \\
+    \texttt{fair} & 0.28 & 0.45 & 0.62 & \texttt{clothing} & 0.75 & 0.15 \\
+    & & & & \texttt{sports} & 0.84 & 0.25 \\
+    & & & & \texttt{other} (\texttt{transport}) & 0.80 & 0.20 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Live 90-Day Same-Category Asking-Price Reference}
+
+Alongside the rule interval, \texttt{backend/app/services/listing\_price\_reference.py} queries currently visible \texttt{ON\_SALE} listings matching the same \texttt{category}, \texttt{condition}, and title substring (minimum two characters) published by other active users within the preceding 90~days (up to 100 most recent rows). When at least $n \ge 3$ matching listings exist, it sorts the asking prices $p_{(1)} \le \dots \le p_{(n)}$ and extracts discrete empirical quartiles without interpolating artificial prices:
+\begin{equation}
+  Q_1 = p_{\lfloor (n + 3)/4 \rfloor}, \qquad Q_3 = p_{\lfloor (3n + 3)/4 \rfloor},
+  \label{eq:asking-quartiles}
+\end{equation}
+returning up to five concrete sample listings for seller inspection. The API and UI label this output strictly as an asking-price reference rather than completed transaction truth (L3 labels), preventing circular bias in price evaluation. Figure~\ref{fig:ai-price-ui} illustrates the live asking-price reference returned for Buyer Xiao Zhou querying \textit{Sports \& outdoors} + \textit{Good} listings (CNY~20--35, $n = 7$, excluding the caller's own listings) together with the mandatory asking-price disclaimer.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth]{figures/screenshots/um11a_price_advice_reference.png}
+  \caption{\textbf{Live 90-day asking-price reference UI and honest labeling (\texttt{TR-04B}; daily \texttt{:5174}, Buyer Xiao Zhou).} Displays empirical quartiles (CNY~20--35 across 7 active peer listings), expandable sample links, and the explicit notice stating that values reflect seller asking prices rather than completed L3 transaction truth.}
+  \label{fig:ai-price-ui}
+\end{figure}
+
+\section{Trust Summary and Administrative Risk Clues}
+\label{sec:ai-trust-risk}
+
+\subsection{Bayesian-Smoothed Trust Score}
+
+In \texttt{services/m8\_baseline/engine.py::trust\_summary}, user reputation aggregates only valid completed events (\texttt{type} in \{\texttt{SALE}, \texttt{PURCHASE}, \texttt{REVIEW}\}, \texttt{status == "COMPLETED"}, \texttt{disputed == false}, \texttt{invalid == false}, integer rating $r_i \in \{1,\dots,5\}$), discarding cancelled, disputed, or invalid records while counting them in \texttt{ignoredEventCount}. To prevent a single early rating from swinging a new student's reputation to an extreme 1.0 or 5.0, the score applies Bayesian smoothing around a neutral prior $\mu_0 = 3.5$ with pseudo-count $w_0 = 5$:
+\begin{equation}
+  \hat{\mu}_{\text{trust}} = \text{round}\!\left(\frac{w_0\,\mu_0 + \sum_{i=1}^{n} r_i}{w_0 + n},\; 2\right) = \text{round}\!\left(\frac{17.5 + \sum_{i=1}^{n} r_i}{5 + n},\; 2\right).
+  \label{eq:trust-bayes}
+\end{equation}
+Accounts with $n = 0$ valid events receive \texttt{status = "NEW\_USER\_NEUTRAL"} and score \texttt{3.50}, ensuring cold-start fairness.
+
+\subsection{Rule-Based Administrative Risk Clues}
+
+Administrative risk screening (\texttt{services/m8\_baseline/engine.py::risk\_clues}) evaluates five deterministic activity thresholds listed in Table~\ref{tab:risk-thresholds}. Because CampusLoop currently executes trades offline without an online payment gateway or device-fingerprinting collector, \texttt{failedPaymentCount24h} and \texttt{sameDeviceAccountCount7d} are passed explicitly as \texttt{null} and reported in \texttt{missingInputs} rather than coerced to zero (which would falsely imply verified negative telemetry). Similarly, \texttt{reportCount7d} explicitly excludes \texttt{REJECTED} reports so dismissed complaints cannot inflate risk cues.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.12}
+  \caption{Deterministic administrative risk-clue thresholds in \texttt{m8-risk-clue-rule-v1}.}
+  \label{tab:risk-thresholds}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.1cm}c>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Clue Code} & \textbf{\color{clNavy}Input Signal} & \textbf{\color{clNavy}Line} & \textbf{\color{clNavy}Source} & \textbf{\color{clNavy}Handling When Absent} \\
+    \midrule
+    \texttt{REPEATED\_\allowbreak PAYMENT\_\allowbreak FAILURES} & \texttt{failedPayment\allowbreak Count24h} & $\ge 3$ & Not collected (\texttt{null}) & Listed in \texttt{missingInputs}; never substituted with zero. \\
+    \texttt{BURST\_\allowbreak LISTING\_\allowbreak ACTIVITY} & \texttt{listing\allowbreak Count1h} & $\ge 12$ & Live SQL query & Active count over trailing 1~hour. \\
+    \texttt{COUNTERPARTY\_\allowbreak BURST} & \texttt{distinctCounter\allowbreak partyCount24h} & $\ge 8$ & Live SQL query & Distinct chat/order peers over trailing 24~hours. \\
+    \texttt{SHARED\_\allowbreak DEVICE\_\allowbreak CLUSTER} & \texttt{sameDevice\allowbreak AccountCount7d} & $\ge 4$ & Not collected (\texttt{null}) & Listed in \texttt{missingInputs}; never substituted with zero. \\
+    \texttt{RECENT\_\allowbreak REPORT\_\allowbreak CLUSTER} & \texttt{report\allowbreak Count7d} & $\ge 3$ & Live SQL query & Excludes \texttt{REJECTED} reports (hardened in \texttt{ecc22d2}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Every risk-clue response requires an audited administrator access reason, verifies deep-copy input immutability, returns \texttt{enforcementExecuted = false}, and recommends \texttt{MANUAL\_REVIEW} only when at least one active rule fires. No automatic account suspension, listing hide, or penalty is ever triggered by risk scoring.
+
+\section{Empirical Evaluation Boundaries and Graduation Gates}
+\label{sec:ai-limitations}
+
+\begin{clgate}{Explicit Model Readiness Boundary: NO-GO / NOT\_EVALUATED}
+  \small
+  While deterministic schema validation, hard-constraint enforcement, timeout fallback, and non-enforcement contracts are verified against \texttt{main@ecc22d2}, CampusLoop maintains an explicit \textbf{NO-GO} deployment gate for any claim of learned-model predictive accuracy. Synthetic \texttt{L0\_SYNTHETIC} fixtures and demonstration orders never substitute for licensed L3 completed-transaction labels or independent human relevance annotations.
+\end{clgate}
+
+Specifically, the repository's synthetic M8 dataset (\texttt{L0\_SYNTHETIC}) tests schema validation, boundary rounding, and deterministic pipeline reproducibility (\texttt{predictionMetrics = "NOT\_EVALUATED"}, \texttt{maeFen = null}, \texttt{mape = null}, \texttt{intervalCoverage = null}). Likewise, synthetic demonstration orders populated for UI walkthroughs are never counted as completed-transaction ground truth or human relevance judgments. Promoting any learned ranking, pricing, or anomaly-detection model beyond baseline advisory status requires satisfying four explicit graduation gates:
+\begin{enumerate}
+  \item \textbf{Authorized L3 transaction labels}: collecting an adequate corpus of real, licensed, completed campus transactions (targeting $\ge 200$ verified L3 orders with $\ge 30$ samples per major category stratum) rather than relying on listing asking prices.
+  \item \textbf{Independent relevance benchmark}: constructing a held-out query-listing relevance set annotated by non-author reviewers to evaluate NDCG and recall deltas between M7 keyword scoring and BGE-small-zh hybrid RRF.
+  \item \textbf{Calibration and error audit}: measuring out-of-sample MAE, MAPE, and empirical interval coverage on L3 labels, alongside false-positive review burden for risk-clue thresholds under realistic student traffic.
+  \item \textbf{Governance sign-off}: documenting model provenance, bias review across campus categories, and explicit stakeholder approval before relaxing the \texttt{degraded = true} flag or \texttt{NO-GO} status.
+\end{enumerate}
+
+Until those empirical gates are satisfied, CampusLoop operates honestly and safely with deterministic, transparent rules, explicit degradation labels, and human-in-the-loop governance.

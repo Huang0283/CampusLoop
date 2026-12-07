@@ -1,0 +1,18 @@
+stateDiagram-v2
+  direction TB
+
+  [*] --> PENDING_CONFIRM : acceptOffer [Product RESERVED]
+
+  PENDING_CONFIRM --> MEETUP_ARRANGED : both confirm meetup
+  PENDING_CONFIRM --> CANCELLED : active participant cancels
+  PENDING_CONFIRM --> DISPUTED : account disabled [both disabled]
+
+  MEETUP_ARRANGED --> PENDING_CONFIRM : saveMeetup [no completion confirmed]
+  MEETUP_ARRANGED --> COMPLETED : both confirm complete [Product SOLD]
+  MEETUP_ARRANGED --> CANCELLED : participant cancels [pre-completion]
+  MEETUP_ARRANGED --> DISPUTED : account disabled
+
+  DISPUTED --> CANCELLED : admin cancel_dispute [re-evaluates listing]
+
+  COMPLETED --> [*]
+  CANCELLED --> [*]
