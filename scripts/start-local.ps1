@@ -71,7 +71,7 @@ try {
     if ($Action -eq 'Status') {
         Invoke-DockerChecked ($composeArgs + @('ps'))
         Assert-DailyData
-        Write-Host "Website: $site/market"
+        Write-Host "Website: $site/"
         return
     }
     foreach ($dependency in @('docker', 'node', 'python')) {
@@ -116,11 +116,19 @@ try {
         try { $null = Invoke-WebRequest "$site/market" -UseBasicParsing -TimeoutSec 2; break }
         catch { if ((Get-Date) -gt $deadline) { throw 'Frontend did not start. Inspect .codex-tmp/local-runtime/frontend-error.log.' }; Start-Sleep -Milliseconds 250 }
     } while ($true)
-    $branch = & git branch --show-current
+    $branch = 'release'
+    $revision = 'v1.0'
+    if ((Get-Command git -ErrorAction SilentlyContinue) -and (Test-Path -LiteralPath (Join-Path $repoRoot '.git'))) {
+        try {
+            $b = (& git branch --show-current 2>$null | Out-String).Trim()
+            $r = (& git rev-parse --short HEAD 2>$null | Out-String).Trim()
+            if ($b) { $branch = $b }
+            if ($r) { $revision = $r }
+        } catch {}
+    }
     try { & (Join-Path $PSScriptRoot 'start-translation.ps1') }
     catch { Write-Warning "Catalogue translation is unavailable: $($_.Exception.Message)" }
-    $revision = & git rev-parse --short HEAD
     Write-Host "Code: $repoRoot | $branch | $revision"
-    Write-Host "Website: $site/market"
-    if (-not $NoBrowser) { Start-Process "$site/market" }
+    Write-Host "Website: $site/"
+    if (-not $NoBrowser) { Start-Process "$site/" }
 } finally { Pop-Location }

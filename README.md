@@ -6,12 +6,14 @@ CampusLoop 将商品与求购、搜索、聊天议价、面交预约、双方完
 
 ## 启动网站
 
-在仓库根目录运行，首次运行前安装 Docker Desktop、Python、Node，并在 `frontend` 执行 `npm ci`：
+Windows 可直接双击仓库根目录的 `CampusLoop_Launcher.exe` 一键启动（内置 **Docker 全功能模式** 与 **无 Docker 本地 PostgreSQL 替代模式**，自动检查/拉起 Docker Desktop、首次自动 `npm ci`、6 服务实时健康看板、启动后自动打开动态封面首页 `http://127.0.0.1:5174/`，并支持一键复制 3 角色演示账号；源码见 `scripts/launcher/`），macOS 可双击 `scripts/launcher/CampusLoop_Start_macOS.command`；也可在命令行运行：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-local.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-local.ps1            # 方案 A：Docker 全功能（推荐）
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-no-docker.ps1       # 方案 B：Windows 无 Docker 本地替代方案
 ```
 
+- 动态封面首页：http://127.0.0.1:5174/
 - 市场：http://127.0.0.1:5174/market
 - 求购：http://127.0.0.1:5174/wanted
 - 聊天：http://127.0.0.1:5174/chat
@@ -21,7 +23,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-local.ps1
 - 管理后台：http://127.0.0.1:5174/admin （需管理员权限）
 - API 文档：http://127.0.0.1:8001/docs
 
-启动脚本打印当前目录、分支和提交；页面展示的是当前检出版本。日常数据库和图片使用固定持久卷，不要删除卷来处理登录问题。完整依赖、停止/状态命令与账号数据说明见[本机启动说明](docs/development/local-startup.md)。写入验收使用独立审计数据库、测试媒体卷与 Redis DB14/15。
+启动脚本打印当前目录、分支和提交；页面展示的是当前检出版本。日常数据库和图片使用固定持久卷，不要删除卷来处理登录问题。完整依赖、停止/状态命令与账号数据说明见[本机启动说明](docs/development/local-startup.md)；macOS / Linux 一键与无 Docker 安装方式见 [macOS / Linux 安装指南](scripts/INSTALL-MACOS-LINUX.md)。写入验收使用独立审计数据库、测试媒体卷与 Redis DB14/15。
 
 默认镜像只执行迁移与启动，不会创建演示管理员或商品；默认 Compose 对外端口仅绑定本机。演示导入只在上述本地启动 overlay 中显式执行。私聊、举报、处罚与申诉正文保持原文，不进入公开商品翻译服务；公开商品仍支持中英文。翻译服务仅保留最多 2000 项内存缓存，重启会清理旧版本磁盘译文缓存（保留模型文件）。
 
@@ -36,6 +38,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-local.ps1
 **最终协作入口与统一软件基线（2026-11-24）**：见 [各组最终环境与材料交接](docs/collaboration/final-environment-20261124.md)。日常展示 5174、T2/用户组写入 5184、T1 权限 5185，全部使用 `81bacfc1d8b170baf7413950cc6a180abc7f44ea` 应用代码；保留各自账号和数据。内含首次准备、翻译模型、升级/启动、凭据位置和 R/U/D 交接。原始回归证据见 [本轮验证资料](docs/evidence/phase-5/management-quality/final-20261124/manifest.json)。
 
 2026-11-24 修复：账号禁用后，交易对方不能再新建报价、还价或接受旧报价生成订单；并发账号状态更新返回可重试冲突。T1 数据包契约与 CI 已改为核对当前检出代码，搜索浏览器用例按真实商品分类准备前置。验证与剩余交付缺口见 [T 组深查与修复记录](docs/collaboration/phase-5/testing/maintainer-deep-audit-20261124.md)。拉取代码后仍须按下文保留数据升级日常/T1/T2 环境；Git 更新本身不会自动重建 Docker 镜像。
+
+2026-12-03 深度质量与安全复测：基于 `main@056ba0b` 在独立隔离环境完成全栈复测与边界/跳转修复并合入 `main`，涵盖跨平台脚本（macOS/Linux）、13 处后端 BIGINT 越界 503 与分页/搜索/负载边界、Redis 探针连接清理、通知链接回落、前端返回链与表单 `replace` 防回环及求购预算跨字段校验。详细缺陷清单、549 条 Python 测试与 87 条 Playwright 实测证据见 [深度质量、安全、边界与跳转审计记录（2026-12-03）](docs/collaboration/phase-5/testing/deep-qa-audit-20261203.md)；已有日常/T1/T2 本机容器需保留数据重建升级镜像后生效。
 
 课程各项提交要求、九个岗位的文件内容/用途/接收人、交接流程和最终验收见 [完整中文 PDF 指南](output/pdf/CampusLoop_课程提交要求与九人交付完整指南_20261124.pdf)。课程硬性要求、本组验收与建议分别标识；该指南不代表任务已经全部通过验收。
 
