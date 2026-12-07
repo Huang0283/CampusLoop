@@ -1,6 +1,7 @@
 """One API process plus private loopback advisory services; no public RPC ports."""
 
 import logging
+import os
 import sys
 import tempfile
 import threading
@@ -85,7 +86,11 @@ def main():
                     "In-process matching worker disabled; the standalone worker container owns it."
                 )
             uvicorn.run(
-                "app.main:app", host="0.0.0.0", port=8000, access_log=False, log_config=None
+                "app.main:app",
+                host=os.environ.get("API_HOST", "0.0.0.0"),
+                port=int(os.environ.get("API_PORT", "8000")),
+                access_log=False,
+                log_config=None,
             )
         finally:
             stop.set()

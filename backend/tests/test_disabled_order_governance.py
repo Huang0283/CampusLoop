@@ -457,6 +457,9 @@ def test_meetup_edit_cannot_erase_a_completion_confirmation(client):
     assert result.status_code == 409, result.text
     current = client.get(endpoint, headers=headers(buyer)).json()["data"]
     assert current["buyerConfirmedComplete"] is True
-    assert client.post(
-        endpoint + "/cancel", headers=headers(seller), json={"reason": "试图绕过完成确认"}
-    ).status_code == 409
+    assert (
+        client.post(
+            endpoint + "/cancel", headers=headers(seller), json={"reason": "试图绕过完成确认"}
+        ).status_code
+        == 409
+    )

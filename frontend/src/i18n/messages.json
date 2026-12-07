@@ -371,6 +371,8 @@
   "写出需要的商品名称或型号": "Enter the item name or model you need",
   "最低预算": "Minimum budget",
   "最高预算": "Maximum budget",
+  "最高预算不能低于最低预算。": "Maximum budget cannot be lower than minimum budget.",
+  "返回管理后台": "Back to admin console",
   "地点（ANY 表示不限）": "Location (ANY for no preference)",
   "到期时间": "Expiry date",
   "需求说明": "Details",

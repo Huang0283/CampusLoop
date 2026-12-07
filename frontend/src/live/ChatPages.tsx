@@ -5,7 +5,7 @@ import { CatalogText } from '../i18n/CatalogText'
 import { useEffect, useRef, useState } from 'react'
 import { Alert, Badge, Button, Empty, Input, InputNumber, Popover, Select, Space, Tag, Tooltip, Typography } from 'antd'
 import { DollarOutlined, EllipsisOutlined, PaperClipOutlined, ReloadOutlined, SearchOutlined, SmileOutlined } from '@ant-design/icons'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import * as api from '../sdk'
 import type { ChatSession, Offer } from '../sdk'
 import { Failure, Resource, useMutation, useRemote } from './common'
@@ -15,7 +15,7 @@ import { ImageQueue } from './ImageQueue'
 import { ReportButton } from './ReportButton'
 import { useSession } from './session'
 import { useChat } from './useChat'
-import { BackLink } from './BackLink'
+import { BackLink, useReturnState } from './BackLink'
 import { PrivateImage } from './PrivateImage'
 import { useAttemptKey } from './idempotency'
 
@@ -57,6 +57,7 @@ function SessionPane({ sessions, selected }: { sessions: ReturnType<typeof useRe
 function Quote({ offer, refresh }: { offer: Offer; refresh: () => void }) {
   useLanguage()
   const attemptKey = useAttemptKey()
+  const returnState = useReturnState()
   const navigate = useNavigate()
   const user = useSession((state) => state.user)!
   const mutation = useMutation()
@@ -68,12 +69,12 @@ function Quote({ offer, refresh }: { offer: Offer; refresh: () => void }) {
   return localize(<section className="chat-offer" aria-label={`报价 ¥${offer.amount.toFixed(2)}`}>
     <div className="chat-offer-heading"><span className="chat-offer-icon"><DollarOutlined /></span><strong>报价金额 ¥{offer.amount.toFixed(2)}</strong><span className="chat-offer-status">{offer.status === 'PENDING' && !pending ? '已过期' : offerLabels[offer.status]}</span></div>
     <Failure error={mutation.error} retry={refresh} /><div className="chat-offer-actions"><Space wrap>
-      {offer.orderId && <Link to={`/transactions/${offer.orderId}`}>查看订单</Link>}
+      {offer.orderId && <Link to={`/transactions/${offer.orderId}`} state={returnState}>查看订单</Link>}
       {pending && (offer.proposerId === user.id ? <Button loading={mutation.busy} onClick={() => void mutation.run(async () => { await api.cancelOffer({ path: { offerId: offer.id } }); refresh() })}>撤回报价</Button> : <>
-        <Button type="primary" loading={mutation.busy} onClick={() => void mutation.run(async () => { const saved = await api.data(api.acceptOffer({ path: { offerId: offer.id }, headers: api.idempotencyHeaders(attemptKey.key({ offerId: offer.id, action: 'accept' })) })); attemptKey.reset(); refresh(); navigate(`/transactions/${saved.order.id}`) })}>接受报价</Button>
+        <Button type="primary" loading={mutation.busy} onClick={() => void mutation.run(async () => { const saved = await api.data(api.acceptOffer({ path: { offerId: offer.id }, headers: api.idempotencyHeaders(attemptKey.key({ offerId: offer.id, action: 'accept' })) })); attemptKey.reset(); refresh(); navigate(`/transactions/${saved.order.id}`, { state: returnState }) })}>接受报价</Button>
         <Button loading={mutation.busy} onClick={() => void mutation.run(async () => { await api.rejectOffer({ path: { offerId: offer.id } }); refresh() })}>拒绝报价</Button>
         <Button type="text" onClick={() => setCountering(!countering)}>还价</Button>
-        {countering && <><InputNumber aria-label="还价金额" min={0.01} precision={2} value={amount} onChange={setAmount} /><Button disabled={!amount} loading={mutation.busy} onClick={() => void mutation.run(async () => { await api.counterOffer({ path: { offerId: offer.id }, body: { amount: amount! }, headers: api.idempotencyHeaders(attemptKey.key({ offerId: offer.id, amount })) }); attemptKey.reset(); setCountering(false); refresh() })}>提交还价</Button></>}
+        {countering && <><InputNumber aria-label="还价金额" min={0.01} max={99999999.99} precision={2} value={amount} onChange={setAmount} /><Button disabled={!amount} loading={mutation.busy} onClick={() => void mutation.run(async () => { await api.counterOffer({ path: { offerId: offer.id }, body: { amount: amount! }, headers: api.idempotencyHeaders(attemptKey.key({ offerId: offer.id, amount })) }); attemptKey.reset(); setCountering(false); refresh() })}>提交还价</Button></>}
       </>)}
     </Space></div>
   </section>)
@@ -82,6 +83,8 @@ function Quote({ offer, refresh }: { offer: Offer; refresh: () => void }) {
 function Conversation({ session, sessions }: { session: ChatSession; sessions: ChatSession[] }) {
   useLanguage()
   const user = useSession((state) => state.user)!
+  const location = useLocation()
+  const returnState = useReturnState()
   const navigate = useNavigate()
   const sessionKey = sessions.map((item) => item.id).sort((a, b) => a - b).join(',')
   const offers = useRemote(`offers-${sessionKey}`, async (signal) => {
@@ -125,7 +128,7 @@ function Conversation({ session, sessions }: { session: ChatSession; sessions: C
   }
   return localize(<section className="chat-conversation" aria-label="当前聊天">
     <div className="chat-conversation-header"><Space><BackLink fallback="/chat">返回聊天列表</BackLink><h1>{<OriginalText>{session.peer.nickname}</OriginalText>}</h1></Space><Space>{chat.connection === 'connected' && <span className="chat-online" role="status">实时连接已建立</span>}<Popover trigger="click" placement="bottomRight" content={<ReportButton targetType="USER" targetId={session.peer.id} label="举报对方" />}><Button type="text" aria-label="会话操作" icon={<EllipsisOutlined />} /></Popover></Space></div>
-    <div className="chat-context">{sessions.length > 1 && <div className="chat-context-switch"><span>当前沟通</span><Select aria-label="选择沟通商品或求购" virtual={false} value={session.id} onChange={(id) => { locateSession.current = id; followBottom.current = false; setQuoteSessionId(undefined); setAmount(null); navigate(`/chat/${id}`, { replace: true }) }} options={sessions.map((item) => ({ value: item.id, label: <>{item.type === 'WANTED' ? t('求购：') : ''}<CatalogText text={contextTitle(item)} /></> }))} /><span className="muted">共 {sessions.length} 项，聊天记录已合并</span></div>}{session.product ? <ProductSummary product={session.product} /> : session.wanted ? <><Link to={`/wanted/${session.wanted.id}`}>{<CatalogText text={session.wanted.title} />}</Link><p className="muted">求购会话用于沟通；交易请从具体商品发起。</p></> : <p className="muted">关联商品已不可用，历史消息仍可查看。</p>}</div>
+    <div className="chat-context">{sessions.length > 1 && <div className="chat-context-switch"><span>当前沟通</span><Select aria-label="选择沟通商品或求购" virtual={false} value={session.id} onChange={(id) => { locateSession.current = id; followBottom.current = false; setQuoteSessionId(undefined); setAmount(null); navigate(`/chat/${id}`, { replace: true, state: location.state }) }} options={sessions.map((item) => ({ value: item.id, label: <>{item.type === 'WANTED' ? t('求购：') : ''}<CatalogText text={contextTitle(item)} /></> }))} /><span className="muted">共 {sessions.length} 项，聊天记录已合并</span></div>}{session.product ? <ProductSummary product={session.product} /> : session.wanted ? <><Link to={`/wanted/${session.wanted.id}`} state={returnState}>{<CatalogText text={session.wanted.title} />}</Link><p className="muted">求购会话用于沟通；交易请从具体商品发起。</p></> : <p className="muted">关联商品已不可用，历史消息仍可查看。</p>}</div>
     <div className="chat-connection">{chat.connection !== 'connected' && <Alert type="warning" title="实时连接恢复中，仍可发送消息并获取历史记录。" />}<Failure error={chat.error} /><Failure error={offers.error} retry={offers.reload} /></div>
     <div className="chat-message-stream" ref={streamRef} onScroll={() => { const stream = streamRef.current; if (stream) followBottom.current = stream.scrollHeight - stream.scrollTop - stream.clientHeight < 100 }} aria-label="聊天消息">
       {(chat.loading || chat.hasOlder) && <div style={{ textAlign: 'center' }}><Button type="text" loading={chat.loading} disabled={!chat.hasOlder || !chat.messages.length} onClick={() => { followBottom.current = false; void chat.older() }}>加载更早消息</Button></div>}

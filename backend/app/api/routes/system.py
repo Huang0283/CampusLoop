@@ -27,11 +27,12 @@ router = APIRouter(tags=["System"])
 def check_redis() -> bool:
     settings = get_settings()
     try:
-        client = Redis.from_url(
+        with Redis.from_url(
             settings.redis_url,
             socket_timeout=settings.redis_socket_timeout_seconds,
-        )
-        return bool(client.ping())
+            socket_connect_timeout=settings.redis_socket_timeout_seconds,
+        ) as client:
+            return bool(client.ping())
     except (RedisError, OSError, ValueError):
         return False
 

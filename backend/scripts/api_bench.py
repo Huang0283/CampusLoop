@@ -31,7 +31,7 @@ def request_once(url: str, timeout: float) -> tuple[int, float, str]:
         with urllib.request.urlopen(url, timeout=timeout) as resp:
             resp.read()
             code = resp.status
-    except Exception as exc:  # noqa: BLE001（压测工具需把任何异常计为失败样本）
+    except Exception as exc:  # noqa: BLE001 (压测工具需把任何异常计为失败样本)
         return 0, (time.perf_counter() - start) * 1000, f"{type(exc).__name__}: {exc}"
     return code, (time.perf_counter() - start) * 1000, ""
 

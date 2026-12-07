@@ -4,7 +4,7 @@ import { useLanguage, t } from '../i18n/language'
 /* eslint-disable react-refresh/only-export-components -- Shared live-page hooks and components. */
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Alert, Badge, Button, Card, Dropdown, Empty, Input, Menu, Result } from 'antd'
+import { Alert, Badge, Button, Card, Dropdown, Empty, Input, Menu, Result, Space } from 'antd'
 import { BellOutlined, DownOutlined, FileSearchOutlined, FlagOutlined, MessageOutlined, SafetyCertificateOutlined, SearchOutlined, ShopOutlined, SwapOutlined } from '@ant-design/icons'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError, data, listNotifications, logout } from '../sdk'
@@ -150,7 +150,7 @@ export function Guard({ admin = false, children }: { admin?: boolean; children: 
   const user = useSession((state) => state.user)
   const location = useLocation()
   if (!user) return localize(<Navigate to="/login" state={{ from: location.pathname + location.search }} replace />)
-  if (admin ? user.role !== 'ADMIN' : user.role !== 'USER') return localize(<Result status="403" title="当前账号无权访问" extra={<Link to="/market">返回首页</Link>} />)
+  if (admin ? user.role !== 'ADMIN' : user.role !== 'USER') return localize(<Result status="403" title="当前账号无权访问" extra={user.role === 'ADMIN' ? <Space><Link to="/admin">返回管理后台</Link><Link to="/market">返回首页</Link></Space> : <Link to="/market">返回首页</Link>} />)
   return children
 }
 
@@ -214,7 +214,7 @@ export function Shell() {
             useSession.getState().clear()
           }) } }}>
             <Button ref={accountMenuButtonRef} type="text" aria-label={`账号菜单：${user.nickname}`} className="app-user-menu-content"><Avatar size={34} src={user.avatar}>{<OriginalText>{user.nickname.slice(0, 1)}</OriginalText>}</Avatar><span className="app-user-menu-label">{<OriginalText>{user.nickname}</OriginalText>}</span><DownOutlined style={{ fontSize: 11 }} /></Button>
-          </Dropdown> : <div className="app-guest-links"><Link to="/login" state={{ from: location.pathname + location.search }}>登录</Link><Link className="is-primary" to="/register">注册</Link></div>}
+          </Dropdown> : <div className="app-guest-links"><Link to="/login" state={{ from: location.pathname + location.search }}>登录</Link><Link className="is-primary" to="/register" state={{ from: location.pathname + location.search }}>注册</Link></div>}
         </div>
       </div>
     </header>

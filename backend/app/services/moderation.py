@@ -7,7 +7,7 @@ from app.core.errors import BusinessError
 from app.core.security import utcnow
 from app.models import AccountAppeal, AccountDecision, AuthSessionFamily, Product, User
 from app.services.auth import audit, revoke_family
-from app.services.business import notify
+from app.services.business import notify, valid_id
 from app.services.business_serializers import iso
 from app.services.storage import owned_keys
 
@@ -15,6 +15,8 @@ from app.services.storage import owned_keys
 def target_user(db, user_id, actor):
     if user_id == actor.id:
         raise BusinessError(403, "FORBIDDEN", "不能对自己的账号进行处罚。")
+    if not valid_id(user_id):
+        raise BusinessError(404, "NOT_FOUND", "用户不存在或该账号属于受保护的管理员。")
     user = db.scalar(
         select(User).where(User.id == user_id, User.role == "USER").with_for_update(key_share=True)
     )

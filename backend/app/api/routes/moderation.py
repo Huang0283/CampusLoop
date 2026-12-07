@@ -13,7 +13,7 @@ from app.models import AccountAppeal, AccountDecision, User
 from app.schemas.moderation import AppealReview, AppealWrite, DecisionWrite
 from app.services.appeal_access import AppealActor
 from app.services.auth import Actor, Db, administrator, audit
-from app.services.business import load, notify
+from app.services.business import load, notify, valid_id
 from app.services.governance import admin_idempotent, read_audit
 from app.services.moderation import (
     appeal_dto,
@@ -27,11 +27,13 @@ from app.services.storage import owned_keys, upload
 
 router = APIRouter(tags=["Governance"])
 Key = Annotated[str | None, Header(alias="Idempotency-Key")]
-Page = Annotated[int, Query(ge=1)]
+Page = Annotated[int, Query(ge=1, le=1_000_000)]
 PageSize = Annotated[int, Query(ge=1, le=100)]
 
 
 def decision_for(db, decision_id, user_id):
+    if not valid_id(decision_id):
+        raise BusinessError(404, "NOT_FOUND", "处理记录不存在。")
     decision = db.scalar(
         select(AccountDecision).where(
             AccountDecision.id == decision_id, AccountDecision.user_id == user_id
@@ -148,7 +150,7 @@ def own_evidence(decisionId: int, imageIndex: int, db: Db, actor: AppealActor):
     "/account/appeals/{appealId}/evidence/{imageIndex}", operation_id="getOwnAppealEvidence"
 )
 def own_appeal_evidence(appealId: int, imageIndex: int, db: Db, actor: AppealActor):
-    appeal = db.get(AccountAppeal, appealId)
+    appeal = db.get(AccountAppeal, appealId) if valid_id(appealId) else None
     if not appeal:
         raise BusinessError(404, "NOT_FOUND", "申诉不存在。")
     decision_for(db, appeal.decision_id, actor.id)
@@ -273,7 +275,7 @@ def appeals(
 @router.get("/admin/appeals/{appealId}", operation_id="adminGetAccountAppeal")
 def appeal_detail(appealId: int, db: Db, actor: Actor):
     administrator(actor)
-    appeal = db.get(AccountAppeal, appealId)
+    appeal = db.get(AccountAppeal, appealId) if valid_id(appealId) else None
     if not appeal:
         raise BusinessError(404, "NOT_FOUND", "申诉不存在。")
     result = ok(admin_appeal_dto(db, appeal))
@@ -291,7 +293,7 @@ def appeal_detail(appealId: int, db: Db, actor: Actor):
 @router.post("/admin/appeals/{appealId}/review", operation_id="adminReviewAccountAppeal")
 def review(appealId: int, body: AppealReview, db: Db, actor: Actor):
     administrator(actor)
-    reference = db.get(AccountAppeal, appealId)
+    reference = db.get(AccountAppeal, appealId) if valid_id(appealId) else None
     if not reference:
         raise BusinessError(404, "NOT_FOUND", "申诉不存在。")
     decision_ref = db.get(AccountDecision, reference.decision_id)
@@ -360,7 +362,7 @@ def admin_evidence(
     source: Literal["appeal", "decision"] = "appeal",
 ):
     administrator(actor)
-    appeal = db.get(AccountAppeal, appealId)
+    appeal = db.get(AccountAppeal, appealId) if valid_id(appealId) else None
     decision = db.get(AccountDecision, appeal.decision_id) if appeal else None
     keys = (appeal.evidence if source == "appeal" else decision.evidence) if decision else []
     if imageIndex < 0 or imageIndex >= len(keys):

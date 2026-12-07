@@ -92,7 +92,7 @@ def create_app() -> FastAPI:
                 if (
                     request.method in ("POST", "PATCH")
                     and request.url.path != "/auth/logout"
-                    and request.headers.get("content-type", "").split(";", 1)[0]
+                    and request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
                     != "application/json"
                 ):
                     return JSONResponse(

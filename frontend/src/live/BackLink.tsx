@@ -7,7 +7,7 @@ type ReturnState = { returnTo: string; returnState?: ReturnState }
 
 function appPath(value: unknown): string | undefined {
   if (typeof value !== 'string'
-    || !/^\/(?:market|product|wanted|notifications|chat|transactions|report|profile|my-products|favorites|publish|account|admin)(?:[/?#]|$)/.test(value)
+    || !/^\/(?:market|product|wanted|notifications|chat|transactions|orders|report|profile|my-products|favorites|publish|account|admin)(?:[/?#]|$)/.test(value)
     || value.includes('\\') || Array.from(value).some(char => char.charCodeAt(0) < 32)) return
   // In-page anchors must not change the return label or reopen a scrolled detail.
   return value.split('#', 1)[0]
@@ -21,6 +21,13 @@ function returnChain(state: unknown, seen: Set<string>, remaining = 8): ReturnSt
   if (seen.has(path)) return returnChain(value.returnState, seen, remaining - 1)
   seen.add(path)
   return { returnTo: path, returnState: returnChain(value.returnState, seen, remaining - 1) }
+}
+
+// Compute the preserved return chain after replacing a form/subpage with its target route.
+// eslint-disable-next-line react-refresh/only-export-components
+export function returnStateFor(state: unknown, targetPath: string): ReturnState | undefined {
+  const normalized = appPath(targetPath)
+  return returnChain(state, normalized ? new Set([normalized]) : new Set())
 }
 
 // Shared route state and its return control must use the same convention.

@@ -64,18 +64,24 @@ def upgrade():
 
     # pgvector HNSW：余弦距离语义（与候选排序的相似度口径一致），固定参数
     # m=16 / ef_construction=64（pgvector 默认，记录在案便于 Phase 5 调优评审）。
-    op.create_index(
-        "ix_products_embedding_hnsw",
-        "products",
-        ["embedding"],
-        postgresql_using="hnsw",
-        postgresql_ops={"embedding": "vector_cosine_ops"},
-        postgresql_with={"m": "16", "ef_construction": "64"},
+    # 本地无 Docker 且未编译 pgvector 扩展时跳过该索引（核心关键词搜索与交易流程不受影响）。
+    bind = op.get_bind()
+    has_vector_ext = bool(
+        bind.execute(sa.text("SELECT 1 FROM pg_extension WHERE extname = 'vector'")).scalar()
     )
+    if has_vector_ext:
+        op.create_index(
+            "ix_products_embedding_hnsw",
+            "products",
+            ["embedding"],
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+            postgresql_with={"m": "16", "ef_construction": "64"},
+        )
 
 
 def downgrade():
-    op.drop_index("ix_products_embedding_hnsw", table_name="products")
+    op.execute("DROP INDEX IF EXISTS ix_products_embedding_hnsw")
     op.drop_table("worker_heartbeats")
     op.drop_index("ix_ai_task_runs_event_key", table_name="ai_task_runs")
     op.drop_index("ix_ai_task_runs_outcome", table_name="ai_task_runs")

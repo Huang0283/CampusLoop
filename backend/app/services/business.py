@@ -15,8 +15,15 @@ def require_participant(entity, user: User) -> None:
         raise BusinessError(403, "FORBIDDEN", "Only participants may access this resource.")
 
 
+INT64_MAX = 9_223_372_036_854_775_807
+
+
+def valid_id(identity: int) -> bool:
+    return 0 < identity <= INT64_MAX
+
+
 def load(db: Session, model, identity: int, *, lock: bool = False):
-    if not 0 < identity <= 9_223_372_036_854_775_807:
+    if not valid_id(identity):
         raise BusinessError(404, "NOT_FOUND", "Resource not found.")
     query = select(model).where(model.id == identity)
     if lock:

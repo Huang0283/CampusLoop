@@ -38,7 +38,17 @@ from app.schemas.business import (
 )
 from app.services import business_serializers as dto
 from app.services.auth import Actor, Db, student
-from app.services.business import chat, event, idempotent, load, notify, order, require_participant
+from app.services.business import (
+    INT64_MAX,
+    chat,
+    event,
+    idempotent,
+    load,
+    notify,
+    order,
+    require_participant,
+    valid_id,
+)
 from app.services.meetup_time import require_future_meetup
 from app.services.order_governance import cancel_reservation
 from app.services.storage import owned_keys
@@ -109,7 +119,9 @@ def list_messages(
     beforeId: int | None = None,
     limit: PageSize = 30,
 ):
-    if (afterId is not None and afterId < 0) or (beforeId is not None and beforeId < 1):
+    if (afterId is not None and not 0 <= afterId <= INT64_MAX) or (
+        beforeId is not None and not 1 <= beforeId <= INT64_MAX
+    ):
         raise BusinessError(422, "VALIDATION_ERROR", "Invalid cursor.")
     if afterId is not None and beforeId is not None:
         raise BusinessError(422, "VALIDATION_ERROR", "Use only one history cursor.")
@@ -728,6 +740,19 @@ def my_reports(db: Db, actor: Actor, page: Page = 1, pageSize: PageSize = 20):
     )
 
 
+def _notification_link(entity: Notification) -> str:
+    payload = entity.payload or {}
+    if isinstance(payload.get("link"), str) and payload["link"]:
+        return payload["link"]
+    if isinstance(payload.get("wantedId"), int):
+        return f"/wanted/{payload['wantedId']}/matches"
+    if isinstance(payload.get("orderId"), int):
+        if entity.type == "REVIEW_REQUEST":
+            return f"/orders/{payload['orderId']}/review"
+        return f"/orders/{payload['orderId']}"
+    return "/orders"
+
+
 @router.get("/notifications", operation_id="listNotifications")
 def notifications(db: Db, actor: Actor):
     return ok(
@@ -737,7 +762,7 @@ def notifications(db: Db, actor: Actor):
                 "type": entity.type,
                 "title": (entity.payload or {}).get("title", entity.type),
                 "content": (entity.payload or {}).get("content", ""),
-                "link": (entity.payload or {}).get("link", "/orders"),
+                "link": _notification_link(entity),
                 "read": entity.read_at is not None,
                 "createdAt": dto.iso(entity.created_at),
             }
@@ -766,6 +791,8 @@ def notifications_read_all(db: Db, actor: Actor):
     "/notifications/{notificationId}/read", status_code=204, operation_id="markNotificationRead"
 )
 def notification_read(notificationId: int, db: Db, actor: Actor):
+    if not valid_id(notificationId):
+        raise BusinessError(404, "NOT_FOUND", "Notification not found.")
     entity = db.scalar(
         select(Notification)
         .where(Notification.id == notificationId, Notification.user_id == actor.id)

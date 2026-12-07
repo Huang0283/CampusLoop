@@ -44,6 +44,7 @@ from app.services.auth import (
     refresh_window,
     revoke_family,
 )
+from app.services.business import valid_id
 from app.services.governance import read_audit
 from app.services.moderation import record_decision, restore_account
 from app.services.serializers import private_user, private_users, public_user
@@ -245,7 +246,7 @@ def get_public_user(userId: Annotated[int, Path(gt=0, le=9007199254740991)], db:
 def admin_users(
     db: Db,
     actor: Actor,
-    page: Annotated[int, Query(ge=1)] = 1,
+    page: Annotated[int, Query(ge=1, le=1_000_000)] = 1,
     pageSize: Annotated[int, Query(ge=1, le=100)] = 20,
     query: Annotated[str, Query(max_length=200)] = "",
     status: Literal["ACTIVE", "DISABLED"] | None = None,
@@ -291,6 +292,8 @@ def admin_status(userId: int, body: UserStatusUpdate, db: Db, actor: Actor):
     administrator(actor)
     if userId == actor.id:
         raise BusinessError(403, "FORBIDDEN", "Self-administration is not permitted.")
+    if not valid_id(userId):
+        raise BusinessError(404, "NOT_FOUND", "User not found.")
     # Do not acquire another administrator's lock: two admins targeting each other
     # must fail without reversing the authorization lock order.
     user = db.scalar(

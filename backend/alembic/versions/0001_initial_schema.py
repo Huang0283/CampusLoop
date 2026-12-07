@@ -32,8 +32,16 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    # pgvector 扩展（Compose 使用 pgvector/pgvector:pg16 镜像；本地需 CREATE EXTENSION）
-    op.execute("CREATE EXTENSION IF NOT EXISTS vector")
+    # pgvector 扩展（Compose 使用 pgvector/pgvector:pg16 镜像；本地无 pgvector 时优雅降级为预留 TEXT 列）
+    bind = op.get_bind()
+    has_pgvector = bool(
+        bind.execute(
+            sa.text("SELECT 1 FROM pg_available_extensions WHERE name = 'vector'")
+        ).scalar()
+    )
+    if has_pgvector:
+        op.execute("CREATE EXTENSION IF NOT EXISTS vector")
+    embedding_col_type: sa.types.TypeEngine = VECTOR(768) if has_pgvector else sa.Text()
 
     # ---- users（Owner: M5）----
     op.create_table(
@@ -118,7 +126,7 @@ def upgrade() -> None:
         sa.Column("attributes", postgresql.JSONB(astext_type=sa.Text()), nullable=True),
         sa.Column("view_count", sa.Integer(), server_default=sa.text("0"), nullable=False),
         sa.Column("favorite_count", sa.Integer(), server_default=sa.text("0"), nullable=False),
-        sa.Column("embedding", VECTOR(768), nullable=True),
+        sa.Column("embedding", embedding_col_type, nullable=True),
         sa.Column(
             "created_at",
             sa.DateTime(timezone=True),

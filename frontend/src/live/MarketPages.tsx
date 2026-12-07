@@ -12,7 +12,7 @@ import type { Product, ProductWriteRequest, WantedWriteRequest, PriceAdviceReque
 import { Failure, NoItems, Page, Resource, useMutation, useRemote } from './common'
 import { useSession } from './session'
 import { ReportButton } from './ReportButton'
-import { BackLink, useReturnState } from './BackLink'
+import { BackLink, returnStateFor, useReturnState } from './BackLink'
 import { ImageQueue } from './ImageQueue'
 import { useAttemptKey } from './idempotency'
 import { ProductDetail, Person } from './Presentation'
@@ -224,13 +224,13 @@ export function ProductPage() {
   return localize(<div className="campus-page"><Breadcrumb style={{ marginBottom: 20 }} items={[{ title: <BackLink fallback="/market">返回列表</BackLink> }, { title: item ? categoryLabels[item.category] || '其他' : '商品' }, { title: '商品详情' }]} /><Resource {...remote}>
     {item && <ProductDetail key={item.id} item={item} feedback={<><Failure error={mutation.error} /><Failure error={favoriteState.error} retry={favoriteState.reload} /></>} actions={user?.role !== 'ADMIN' && <>
         <Button icon={favorite ? <HeartFilled aria-hidden /> : <HeartOutlined aria-hidden />} loading={mutation.busy || (user?.role === 'USER' && favoriteState.loading)} disabled={user?.role === 'USER' && Boolean(favoriteState.error)} onClick={() => void mutation.run(async () => {
-          if (!requireStudent(navigate, location.pathname)) return
+          if (!requireStudent(navigate, location.pathname + location.search)) return
           if (favorite) await api.removeFavorite({ path: { productId: item.id } })
           else await api.addFavorite({ path: { productId: item.id } })
           setSavedFavorite({ key: favoriteKey, value: !favorite })
         })}>{favorite ? '取消收藏' : '收藏'}</Button>
         <Button type="primary" icon={<MessageFilled aria-hidden />} disabled={item.status !== 'ON_SALE' || user?.id === item.seller.id} loading={mutation.busy} onClick={() => void mutation.run(async () => {
-          if (!requireStudent(navigate, location.pathname)) return
+          if (!requireStudent(navigate, location.pathname + location.search)) return
           const session = await api.data(api.createChatSession({ body: { productId: item.id }, headers: api.idempotencyHeaders(crypto.randomUUID()) }))
           navigate(`/chat/${session.id}`, { state: returnState })
         })}>联系卖家</Button>
@@ -242,6 +242,7 @@ export function ProductPage() {
 
 export function ProductFormPage() {
   useLanguage()
+  const location = useLocation()
   const returnState = useReturnState()
   const { id } = useParams()
   const remote = useRemote(`edit-product-${id}`, (signal) => id ? api.data(api.getProduct({ path: { productId: Number(id) }, headers: { Authorization: 'Bearer ' + api.accessToken() }, signal })) : Promise.resolve(null))
@@ -260,14 +261,15 @@ export function ProductFormPage() {
       condition: conditions.some((entry) => entry.value === condition) ? condition as ProductWriteRequest['condition'] : undefined,
       campusLocation: fields.campusLocation || '', description: fields.description || '' })
   }, [remote.value, form])
-  return localize(<Page title={id ? '编辑商品' : '发布商品'} subtitle="给闲置一个新去处" extra={<Space wrap><BackLink fallback={id ? `/product/${id}` : "/market"}>返回上一页</BackLink><Link to="/my-products">我的发布</Link></Space>}><Resource {...remote}><Card className="form-surface">
+  return localize(<Page title={id ? '编辑商品' : '发布商品'} subtitle="给闲置一个新去处" extra={<Space wrap><BackLink fallback={id ? `/product/${id}` : "/market"}>返回上一页</BackLink><Link to="/my-products" state={returnState}>我的发布</Link></Space>}><Resource {...remote}><Card className="form-surface">
     <p className="form-intro">填写商品信息，清楚描述成色和瑕疵，方便同学了解你的好物。</p>
     <Failure error={mutation.error} />
     <Form form={form} layout="vertical" size="large" initialValues={{ images: [], category: 'BOOKS', condition: 'GOOD' }} onFinish={(body) => void mutation.run(async () => {
       const payload = { ...body, originalPrice: body.originalPrice ?? null }
       const result = id ? await api.data(api.updateProduct({ path: { productId: Number(id) }, body: payload })) : await api.data(api.createProduct({ body: payload, headers: api.idempotencyHeaders(attemptKey.key(payload)) }))
       attemptKey.reset()
-      navigate(`/product/${result.id}`)
+      const destination = `/product/${result.id}`
+      navigate(destination, { replace: true, state: returnStateFor(location.state, destination) })
     })}>
       <h2 className="form-section-title"><InboxOutlined /> 商品信息</h2>
       <Form.Item name="title" label="商品名称" rules={[{ required: true, whitespace: true, max: 100 }]}><Input maxLength={100} placeholder="清楚写出商品名称、品牌或型号" /></Form.Item>
@@ -313,7 +315,7 @@ export function WantedListPage() {
         <span><EnvironmentOutlined /> {item.location === 'ANY' ? '不限地点' : item.location}</span><span><ClockCircleOutlined /> {displayDate(item.createdAt)}</span>
         {user?.id === item.owner.id ? <Link className="go" to={`/wanted/${item.id}/matches`} state={returnState}>查看匹配</Link> : <Link className="go" to={`/wanted/${item.id}`} state={returnState}>查看详情 →</Link>}</div>
     </Card>))}</div> : <NoItems filtered={Boolean(query)} />}
-      {remote.value && <Pagination className="cl-pagination" current={page} pageSize={12} total={remote.value.pagination.total} onChange={(next) => setParams({ query, page: String(next) })} showSizeChanger={false} />}
+      {remote.value && <Pagination className="cl-pagination" current={page} pageSize={12} total={remote.value.pagination.total} onChange={(next) => setParams(query ? { query, page: String(next) } : { page: String(next) })} showSizeChanger={false} />}
     </Resource>
   </Page>)
 }
@@ -340,6 +342,7 @@ export function WantedDetailPage() {
 
 export function WantedFormPage() {
   useLanguage()
+  const location = useLocation()
   const [defaultExpiry] = useState(() => new Date(Date.now() + 7 * 86400000).toISOString())
   const { id } = useParams()
   const remote = useRemote(`wanted-edit-${id}`, (signal) => id ? api.data(api.getWanted({ path: { wantedId: Number(id) }, signal })) : Promise.resolve(null))
@@ -348,17 +351,25 @@ export function WantedFormPage() {
   const attemptKey = useAttemptKey()
   const navigate = useNavigate()
   useEffect(() => { if (remote.value) form.setFieldsValue(remote.value) }, [remote.value, form])
-  return localize(<Page title={id ? '编辑求购' : '发布求购'} subtitle="告诉同学们你想寻找的好物" extra={<BackLink fallback="/wanted">返回求购广场</BackLink>}><Resource {...remote}><Card className="form-surface"><Failure error={mutation.error} />
+  const fallback = id ? `/wanted/${id}` : '/wanted'
+  return localize(<Page title={id ? '编辑求购' : '发布求购'} subtitle="告诉同学们你想寻找的好物" extra={<BackLink fallback={fallback}>返回求购广场</BackLink>}><Resource {...remote}><Card className="form-surface"><Failure error={mutation.error} />
     <Form form={form} layout="vertical" size="large" initialValues={{ condition: 'ANY', location: 'ANY', expireAt: defaultExpiry }} onFinish={(body) => void mutation.run(async () => {
-      const result = id ? await api.data(api.updateWanted({ path: { wantedId: Number(id) }, body })) : await api.data(api.createWanted({ body, headers: api.idempotencyHeaders(attemptKey.key(body)) })); attemptKey.reset(); navigate(`/wanted/${result.id}`)
+      const result = id ? await api.data(api.updateWanted({ path: { wantedId: Number(id) }, body })) : await api.data(api.createWanted({ body, headers: api.idempotencyHeaders(attemptKey.key(body)) })); attemptKey.reset()
+      const destination = `/wanted/${result.id}`
+      navigate(destination, { replace: true, state: returnStateFor(location.state, destination) })
     })}>
-      <h2 className="form-section-title">求购信息</h2><Form.Item name="title" label="想买什么" rules={[{ required: true, whitespace: true, max: 100 }]}><Input placeholder="写出需要的商品名称或型号" /></Form.Item>
-      <Row gutter={20}><Col span={12}><Form.Item name="budgetMin" label="最低预算" rules={[{ required: true }]}><InputNumber min={0} precision={2} /></Form.Item></Col><Col span={12}><Form.Item name="budgetMax" label="最高预算" rules={[{ required: true }]}><InputNumber min={0} precision={2} /></Form.Item></Col></Row>
+      <h2 className="form-section-title">求购信息</h2><Form.Item name="title" label="想买什么" rules={[{ required: true, whitespace: true, max: 100 }]}><Input maxLength={100} placeholder="写出需要的商品名称或型号" /></Form.Item>
+      <Row gutter={20}><Col span={12}><Form.Item name="budgetMin" label="最低预算" rules={[{ required: true }]}><InputNumber min={0} max={99999999.99} precision={2} /></Form.Item></Col><Col span={12}><Form.Item name="budgetMax" label="最高预算" dependencies={['budgetMin']} rules={[{ required: true }, ({ getFieldValue }) => ({
+        validator(_, value) {
+          const min = getFieldValue('budgetMin')
+          return value == null || min == null || value >= min ? Promise.resolve() : Promise.reject(new Error(t('最高预算不能低于最低预算。')))
+        },
+      })]}><InputNumber min={0} max={99999999.99} precision={2} /></Form.Item></Col></Row>
       <Form.Item name="condition" label="最低成色" rules={[{ required: true }]}><Select options={[{ value: 'ANY', label: '不限成色' }, ...conditions]} /></Form.Item>
-      <Form.Item name="location" label="地点（ANY 表示不限）" rules={[{ required: true }]}><Input /></Form.Item>
+      <Form.Item name="location" label="地点（ANY 表示不限）" rules={[{ required: true, whitespace: true, max: 128 }]}><Input maxLength={128} /></Form.Item>
       <Form.Item name="expireAt" label="到期时间" rules={[{ required: true }, { validator: (_, value: string) => !value || Date.parse(value) > Date.now() ? Promise.resolve() : Promise.reject(new Error(t('到期时间必须晚于当前时间。'))) }]} getValueProps={(value: string) => ({ value: value && Number.isFinite(Date.parse(value)) ? new Date(Date.parse(value) - new Date(value).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '' })} normalize={(value: string) => value && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : ''}><Input type="datetime-local" /></Form.Item>
       <Form.Item name="description" label="需求说明"><Input.TextArea maxLength={3000} /></Form.Item>
-      <div className="form-actions"><BackLink fallback="/wanted">返回广场</BackLink><Button htmlType="submit" type="primary" loading={mutation.busy}>保存求购</Button></div>
+      <div className="form-actions"><BackLink fallback={fallback}>返回广场</BackLink><Button htmlType="submit" type="primary" loading={mutation.busy}>保存求购</Button></div>
     </Form>
   </Card></Resource></Page>)
 }

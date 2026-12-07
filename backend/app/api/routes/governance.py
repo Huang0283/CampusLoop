@@ -8,7 +8,7 @@ from pydantic import AwareDatetime, Field, field_validator
 from sqlalchemy import String, and_, cast, func, or_, select
 
 from app.api.routes.intelligence import trust_data
-from app.api.routes.market import Page, PageSize
+from app.api.routes.market import Page, PageSize, SearchQuery
 from app.core.envelope import ok
 from app.core.errors import BusinessError
 from app.core.security import utcnow
@@ -52,7 +52,7 @@ def product_queue(
     actor: Actor,
     page: Page = 1,
     pageSize: PageSize = 20,
-    query: str = "",
+    query: SearchQuery = "",
     status: Literal["ON_SALE", "HIDDEN", "RESERVED", "SOLD"] | None = None,
     reason: ReadReason = "product_queue_review",
 ):
@@ -222,7 +222,7 @@ def report_queue(
     pageSize: PageSize = 20,
     status: Literal["PENDING", "PROCESSING", "RESOLVED", "REJECTED"] | None = None,
     reason: ReadReason = "report_queue_review",
-    query: str = "",
+    query: SearchQuery = "",
 ):
     administrator(actor)
     stmt = select(Report)

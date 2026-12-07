@@ -50,7 +50,7 @@ function AuthForm({ registering }: { registering: boolean }) {
     const from: unknown = location.state?.from
     const safe = typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') && !from.includes('\\') && !from.startsWith('/login') && !from.startsWith('/register')
     const adminReturn = safe && (from === '/admin' || from.startsWith('/admin/') || from.startsWith('/admin?'))
-    navigate(result.user.role === 'ADMIN' ? adminReturn ? from : '/admin' : safe ? from : '/market', { replace: true })
+    navigate(result.user.role === 'ADMIN' ? (adminReturn ? from : '/admin') : (safe && !adminReturn ? from : '/market'), { replace: true })
   })
   return localize(<AuthScene registering={registering}>
     <Failure error={mutation.error} />
@@ -61,7 +61,7 @@ function AuthForm({ registering }: { registering: boolean }) {
       {registering && <p className="note">教学演示注册：请填写类似 name@example.invalid 或 name@example.com 的测试邮箱，并自行设置密码。无需真实邮箱，也不会发送验证码；这不代表真实学校身份认证。已有账号请直接登录。</p>}
       <Button type="primary" htmlType="submit" aria-label={registering ? '注册并登录' : '登录'} block loading={mutation.busy} className="submit">{registering ? '注册并登录' : '登录'}</Button>
     </Form>
-    <div className="alt"><Link to={registering ? '/login' : '/register'} state={location.state}>{registering ? '已有账号，去登录' : '还没有账号？去注册'}</Link><Link to="/market">先逛逛 →</Link></div>
+    <div className="alt"><Link to={registering ? '/login' : '/register'} state={location.state} replace>{registering ? '已有账号，去登录' : '还没有账号？去注册'}</Link><Link to="/market">先逛逛 →</Link></div>
   </AuthScene>)
 }
 

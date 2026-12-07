@@ -526,6 +526,11 @@ def main() -> int:
     parser.add_argument(
         "--if-empty", action="store_true", help="已有用户时跳过初始化，保留日常商品和图片"
     )
+    parser.add_argument(
+        "--skip-media",
+        action="store_true",
+        help="跳过 MinIO 图片上传（仅用于无 Docker / 无 MinIO 本地演示模式）",
+    )
     args = parser.parse_args()
 
     with session_scope() as session:
@@ -534,7 +539,8 @@ def main() -> int:
             return 0
         print("[seed] 第一遍写入：")
         run_seed(session)
-        seed_images(session)
+        if not args.skip_media:
+            seed_images(session)
         first = snapshot_counts(session)
 
         if not args.check:
@@ -543,7 +549,8 @@ def main() -> int:
 
         print("[seed] 第二遍写入（幂等性验证）：")
         run_seed(session)
-        seed_images(session)
+        if not args.skip_media:
+            seed_images(session)
         second = snapshot_counts(session)
 
     if first != second:

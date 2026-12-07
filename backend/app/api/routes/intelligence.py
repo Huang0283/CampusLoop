@@ -14,7 +14,7 @@ from app.models import ChatSession, Order, Product, Report, Review, User, Wanted
 from app.schemas.auth import StrictInput
 from app.services.ai_adapters import price_payload
 from app.services.auth import Actor, Db, administrator
-from app.services.business import load
+from app.services.business import load, valid_id
 from app.services.governance import read_audit, trust_view
 from app.services.intelligence import CATEGORIES, CONDITIONS, PRICE_CATEGORIES, rank_live
 from app.services.listing_price_reference import listing_price_reference
@@ -40,7 +40,7 @@ def call_advisory(task, payload):
 
 
 def trust_data(userId: int, db, *, allow_disabled=False):
-    user = db.get(User, userId)
+    user = db.get(User, userId) if valid_id(userId) else None
     if user is None or (user.status != "ACTIVE" and not allow_disabled):
         raise BusinessError(404, "NOT_FOUND", "User unavailable.")
     # Completed reviews are real observed ratings. Unrated trades are not invented 5-star events.
@@ -84,7 +84,7 @@ def risk(
     reason: str = Query(default="manual_review", min_length=1, max_length=500, pattern=r"\S"),
 ):
     administrator(actor)
-    if db.get(User, userId) is None:
+    if not valid_id(userId) or db.get(User, userId) is None:
         raise BusinessError(404, "NOT_FOUND", "User unavailable.")
     now = utcnow()
     sessions = db.execute(
@@ -202,10 +202,10 @@ def matches(wantedId: int, db: Db, actor: Actor):
 
 
 class PriceInput(StrictInput):
-    category: str
-    condition: str
+    category: str = Field(max_length=64)
+    condition: str = Field(max_length=64)
     title: str = Field(default="", max_length=100)
-    description: str = ""
+    description: str = Field(default="", max_length=3000)
     originalPrice: float | int | None = Field(default=None, gt=0, le=99999999.99)
 
 

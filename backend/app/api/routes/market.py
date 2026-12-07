@@ -10,12 +10,13 @@ from app.models import Favorite, Product, ProductImage, User, WantedPost
 from app.schemas.business import ProductStatusWrite, ProductWrite, WantedWrite
 from app.services import business_serializers as dto
 from app.services.auth import Actor, Db, authenticate, bearer, student
-from app.services.business import idempotent, load
+from app.services.business import idempotent, load, valid_id
 from app.services.storage import owned_keys, upload
 
 router = APIRouter(tags=["Market"])
-Page = Annotated[int, Query(ge=1)]
+Page = Annotated[int, Query(ge=1, le=1_000_000)]
 PageSize = Annotated[int, Query(ge=1, le=100)]
+SearchQuery = Annotated[str, Query(max_length=200)]
 Key = Annotated[str | None, Header(alias="Idempotency-Key")]
 
 
@@ -43,7 +44,7 @@ def list_products(
     db: Db,
     page: Page = 1,
     pageSize: PageSize = 20,
-    query: str = "",
+    query: SearchQuery = "",
     category: str = "",
     condition: str = "",
     status: Literal["ON_SALE", "RESERVED", "SOLD", "HIDDEN"] | None = None,
@@ -51,8 +52,10 @@ def list_products(
 ):
     stmt = visible_products()
     if query:
-        term = "%" + query.replace("%", r"\%").replace("_", r"\_") + "%"
-        stmt = stmt.where(Product.title.ilike(term) | Product.description.ilike(term))
+        stmt = stmt.where(
+            Product.title.icontains(query, autoescape=True)
+            | Product.description.icontains(query, autoescape=True)
+        )
     if category:
         stmt = stmt.where(Product.category == category)
     if condition:
@@ -77,7 +80,7 @@ def my_products(
     actor: Actor,
     page: Page = 1,
     pageSize: PageSize = 20,
-    query: str = "",
+    query: SearchQuery = "",
     status: Literal["ON_SALE", "RESERVED", "SOLD", "HIDDEN"] | None = None,
 ):
     stmt = select(Product).where(Product.owner_id == actor.id, Product.deleted_at.is_(None))
@@ -194,9 +197,7 @@ def product_status(productId: int, body: ProductStatusWrite, db: Db, actor: Acto
 def delete_product(productId: int, db: Db, actor: Actor):
     item = editable_product(db, productId, actor)
     if item.moderation_blocked:
-        raise BusinessError(
-            409, "PRODUCT_MODERATION_HOLD", "商品正在人工复核，不能删除处理记录。"
-        )
+        raise BusinessError(409, "PRODUCT_MODERATION_HOLD", "商品正在人工复核，不能删除处理记录。")
     item.status = "HIDDEN"
     item.deleted_at = utcnow()
     db.commit()
@@ -217,7 +218,7 @@ def favorites(db: Db, actor: Actor, page: Page = 1, pageSize: PageSize = 20):
 @router.put("/favorites/{productId}", status_code=204, operation_id="addFavorite")
 def add_favorite(productId: int, db: Db, actor: Actor):
     student(actor)
-    if not db.scalar(visible_products().where(Product.id == productId)):
+    if not valid_id(productId) or not db.scalar(visible_products().where(Product.id == productId)):
         raise BusinessError(404, "NOT_FOUND", "Product not found.")
     if not db.scalar(
         select(Favorite).where(Favorite.user_id == actor.id, Favorite.product_id == productId)
@@ -230,6 +231,8 @@ def add_favorite(productId: int, db: Db, actor: Actor):
 @router.delete("/favorites/{productId}", status_code=204, operation_id="removeFavorite")
 def remove_favorite(productId: int, db: Db, actor: Actor):
     student(actor)
+    if not valid_id(productId):
+        return Response(status_code=204)
     db.execute(
         delete(Favorite).where(Favorite.user_id == actor.id, Favorite.product_id == productId)
     )
@@ -254,13 +257,11 @@ def list_wanted(
     db: Db,
     page: Page = 1,
     pageSize: PageSize = 20,
-    query: str = "",
+    query: SearchQuery = "",
     status: Literal["OPEN", "MATCHED", "CLOSED", "EXPIRED"] = "OPEN",
 ):
     stmt = (
-        select(WantedPost)
-        .join(User, User.id == WantedPost.owner_id)
-        .where(User.status == "ACTIVE")
+        select(WantedPost).join(User, User.id == WantedPost.owner_id).where(User.status == "ACTIVE")
     )
     if status == "EXPIRED":
         stmt = stmt.where(

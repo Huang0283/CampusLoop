@@ -93,7 +93,7 @@ def fetch_snapshot() -> dict:
                 )
                 if cur.fetchone()[0] == 0:
                     raise ValueError(f"Required recovery table missing: {table}")
-                cur.execute(f'SELECT count(*) FROM "{table}";')  # noqa: S608（表名白名单）
+                cur.execute(f'SELECT count(*) FROM "{table}";')  # noqa: S608 (表名白名单)
                 tables[table] = int(cur.fetchone()[0])
                 cur.execute(f'SELECT row_to_json(t)::text FROM "{table}" AS t;')
                 # Hash each complete row, then sort hashes: identity and state changes
@@ -111,7 +111,7 @@ def fetch_snapshot() -> dict:
                 "WHERE schemaname='public' ORDER BY tablename,indexname"
             )
             schema_hash = digest({"constraints": constraints, "indexes": cur.fetchall()})
-    except Exception as exc:  # noqa: BLE001（命令行工具需打印可读错误）
+    except Exception as exc:  # noqa: BLE001 (命令行工具需打印可读错误)
         print(f"[FAIL] 数据库连接失败：{exc}", file=sys.stderr)
         raise SystemExit(2) from exc
     return {

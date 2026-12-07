@@ -6,6 +6,7 @@ from app.core.config import get_settings
 from app.core.errors import BusinessError
 from app.models import ChatMessage, ChatSession, Report, UploadedObject, User
 from app.services.auth import Actor, Db, administrator
+from app.services.business import valid_id
 from app.services.governance import read_audit
 from app.services.storage import reference_key, storage_client
 
@@ -34,6 +35,8 @@ def image_response(key, content_type="image/jpeg"):
 
 @router.get("/chat/messages/{messageId}/image", operation_id="getChatMessageImage")
 def chat_image(messageId: int, db: Db, actor: Actor):
+    if not valid_id(messageId):
+        raise BusinessError(404, "NOT_FOUND", "Private image not found.")
     entity = db.scalar(
         select(ChatMessage)
         .join(ChatSession, ChatSession.id == ChatMessage.session_id)
@@ -91,7 +94,7 @@ def report_evidence(
     ),
 ):
     administrator(actor)
-    report = db.get(Report, reportId)
+    report = db.get(Report, reportId) if valid_id(reportId) else None
     keys = (report.evidence or {}).get("keys", []) if report else []
     if imageIndex < 0 or imageIndex >= len(keys):
         raise BusinessError(404, "NOT_FOUND", "Evidence not found.")
