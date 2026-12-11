@@ -1,7 +1,7 @@
 # CampusLoop Proof-of-Concept Software — Start Here
 
 > **Course Deliverable**: JC2001 Introduction to Software Engineering — Proof-of-Concept Software (`CampusLoop_PoC.zip`)
-> **Verified Software Baseline**: `main@ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6` *(update this line only when the final bug-fix freeze commit is tagged)*
+> **Delivered Software Revision**: `main@e947573053e6675974a69e5a051b58f9b1370409` (Launcher v1.2.1). Historical test/source evidence baseline: `main@ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6`; manual screenshots were captured on 2026-11-29 from live local instances, with the English screenshots refreshed after the `f721fb4` bilingual UI polish.
 > **Formal User Manual**: `docs/CampusLoop_User_Manual.pdf` (8–12 pages, covering installation, configuration, startup, and Guest / Seller / Buyer / Administrator operation)
 
 ---

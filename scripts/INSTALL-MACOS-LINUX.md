@@ -1,6 +1,6 @@
 # CampusLoop — macOS / Linux 安装指南
 
-> 课程交付版本：main@f5a5e29  
+> 课程交付版本：main@e947573  
 > 本指南提供两种方案，老师可根据本机环境选择。
 
 ---
@@ -192,4 +192,4 @@ bash scripts/start-no-docker.sh start
 
 ---
 
-*维护人：CampusTrade Labs Group 5 · JC2001 · 基线 main@f5a5e29*
+*维护人：Group 5 · JC2001 · 基线 main@e947573*

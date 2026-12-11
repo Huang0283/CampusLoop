@@ -1,12 +1,14 @@
-# CampusLoop PoC Release Manifest (Pre-Freeze Template)
+# CampusLoop PoC Release Manifest
 
-> **Status**: `DRAFT — PRE-FREEZE PREPARATION` (Source code ZIP NOT yet frozen/uploaded pending final bug-check sign-off. Update the `PENDING` fields below once the final bug-free commit is tagged and T3 completes clean-machine extraction testing.)
+> **Status**: `APPLICATION REVISION FROZEN — PRE-UPLOAD` (Delivered application revision is `main@e947573`. The `PENDING` fields below — artefact checksums and the T3 clean-machine extraction record — must be filled from the final rebuilt `CampusLoop_PoC.zip` before upload; do not mark them as passed without recorded evidence.)
 
 ## 1. Software and Material Revisions
 
 | Field | Value |
 |---|---|
-| **Verified Application SHA** | `ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6` *(update if final bug fixes land)* |
+| **Delivered Application SHA** | `e947573053e6675974a69e5a051b58f9b1370409` (`main@e947573`, Launcher v1.2.1; QA hardening merged in `b8224fb392f0016d56c6899ac29f9df79815ee44`) |
+| **Test / Source Evidence Baseline** | `ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6` (historical T-group and report source evidence; kept unchanged) |
+| **Screenshot Capture** | 2026-11-29 on live local instances; manual refreshes `64aa6ff` / `c253d4f` and report refreshes `f0693e5` / `13f8a15` were captured after the `f721fb4` bilingual UI polish; U1 walkthrough and C1 closure figure added in `ab6cd30` |
 | **User Manual / Docs Commit** | `PENDING (record exact merged commit SHA)` |
 | **Database Schema Migrations** | `0001` through `0013` (`backend/alembic/versions/`, 27 ORM classes + singleton `matching_revision`) |
 | **API Contract Specification** | OpenAPI 3.1 (`openapi/campusloop.v1.yaml` -> generated `frontend/src/sdk/generated/sdk.gen.ts`) |

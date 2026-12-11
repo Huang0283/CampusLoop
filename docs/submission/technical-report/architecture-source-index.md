@@ -1,6 +1,7 @@
 # R2 Architecture and Implementation Source Index
 
 - **Verified software baseline**: `ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6` (`fix: close end-to-end audit regressions`, 2026-11-25).
+- **Delivered PoC revision**: `e947573053e6675974a69e5a051b58f9b1370409` (`main@e947573`, Launcher v1.2.1). Source chains and permalinks below intentionally stay on the verified baseline.
 - **Updated**: 2026-11-27. Supersedes earlier `5fdeb0a` and `edb9e32` drafts; historical T-group test logs retain their original software SHAs.
 
 ## Reproducible Inventory and Diagram Notation

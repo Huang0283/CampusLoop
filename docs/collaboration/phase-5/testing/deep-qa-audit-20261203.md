@@ -2,7 +2,7 @@
 
 ## 1. 审计范围与版本边界
 
-- **基础提交**：`main@056ba0b077d64263fa5f7d09d797a7ba5ef9c57d`（包含跨平台 macOS/Linux 安装脚本 `scripts/start-local.sh`、`scripts/start-no-docker.sh` 与 `scripts/INSTALL-MACOS-LINUX.md`）。
+- **基础提交**：复测开始时的 `main` 工作基线（原记录写作 `056ba0b077d64263fa5f7d09d797a7ba5ef9c57d`，该 SHA 不在当前仓库历史中，无法追溯；本记录的修复已随 `b8224fb` 合入，跨平台脚本随 `e947573` 合入，课程交付版本为 `main@e947573`）。复测对象包含跨平台 macOS/Linux 安装脚本（ `scripts/start-local.sh`、`scripts/start-no-docker.sh` 与 `scripts/INSTALL-MACOS-LINUX.md`）。
 - **当前状态**：本记录对应的全部代码修复与新增回归测试已合入 `main`（本机已有日常 5174、T1 5185、T2 5184 Docker 容器需在下次启动 Docker 后按第 4 节保留数据重建镜像以同步至同一修订号）。
 - **隔离验收原则**：全部后端集成测试、边界探测与全栈 Playwright E2E 均在临时独立容器（独立 PostgreSQL `campusloop_audit_deepqa2`、Redis DB14、独立 MinIO `127.0.0.1:29090`）上执行，测试完成后已清理临时容器。**未触碰日常账号数据库、T1 `permission/run2`、T2 `business/run2` 及任何既有媒体持久卷**；历史验收证据保留原 SHA 不改写。
 - **界面约束**：严格遵守 [界面保持与恢复规范](../../../development/interface-restoration.md)，未更改既有获批页面布局，未引入 Mock 兜底数据。

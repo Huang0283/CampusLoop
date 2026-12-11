@@ -23,7 +23,7 @@ Four defensive invariants hold across all five advisory endpoints:
   \item \textbf{Post-ranking authoritative recheck}: ranked product IDs returned by either M7 or the live semantic scorer are re-read from PostgreSQL for current public visibility and entity version before serializing the API response. An advisory service can never leak deleted, hidden, blocked, or stale listing snapshots.
 \end{enumerate}
 
-Table~\ref{tab:ai-contracts} summarizes the exact algorithm identifiers, timeouts, validation contracts, and degradation paths for all five capabilities at \texttt{main@ecc22d2}.
+Table~\ref{tab:ai-contracts} summarizes the exact algorithm identifiers, timeouts, validation contracts, and degradation paths for all five capabilities at evidence baseline \texttt{main@ecc22d2}.
 
 \begin{table}[htbp]
   \centering

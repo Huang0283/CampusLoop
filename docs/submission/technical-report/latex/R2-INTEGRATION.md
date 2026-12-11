@@ -8,7 +8,8 @@
   - `chapters/ai-methods-and-limitations.tex` (Advisory Intelligence Methods and Limitations)
   - `chapters/technical-decisions.tex` (Key Architectural and Technical Decisions)
 - **Bibliography fragment**: `r2-references.bib` (17 real, verified official specifications, IETF RFCs, and peer-reviewed SIGIR papers, 100% cited via `\cite{...}`). R1 should merge `r2-references.bib` into the shared `references.bib` or pass both to `\bibliography{references,r2-references}`.
-- **Verified software baseline**: `main@ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6` (`fix: close end-to-end audit regressions`, 2026-11-25).
+- **Verified software baseline (evidence)**: `main@ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6` (`fix: close end-to-end audit regressions`, 2026-11-25).
+- **Delivered PoC revision**: `main@e947573053e6675974a69e5a051b58f9b1370409` (Launcher v1.2.1, 2026-12-08). Design figures and source line references in this guide remain tied to the evidence baseline above; screenshot panels were refreshed on 2026-11-29 (see below).
 
 ## Publication-Grade Illustrated Figures (with Editable Vector Backups)
 
@@ -26,7 +27,7 @@ All nine figures under `figures/design/` are supplied as **high-resolution illus
 
 ## Live Runtime Verification Screenshot Panels (`figures/screenshots/`)
 
-Twelve publication-framed screenshot panels (17 PNG files under `figures/screenshots/`, captured at 2x Retina clarity on daily `:5174` read-only and isolated audit stacks `:5184`/`:5196` at `main@ecc22d2`, zero secrets/cookies) are embedded across Chapters~2 and~3:
+Twelve publication-framed screenshot panels (17 PNG files under `figures/screenshots/`, captured at 2x Retina clarity on daily `:5174` read-only and isolated audit stacks `:5184`/`:5196` on 2026-11-29 — `ecc22d2` application code, English panels refreshed after the `f721fb4` bilingual UI polish in `f0693e5`/`13f8a15`, U1/C1 panels added in `ab6cd30`; zero secrets/cookies) are embedded across Chapters~2 and~3:
 
 - `tr07b_theme_light_dark_pair.png` — 2x2 Light vs Dark mode parity across Student Marketplace (`/market`) and Admin Console (`/admin`, 30-day window)
 - `um07a_chat_buyer_offer.png` & `um08a_order_meetup_version.png` — Peer-grouped 25-item chat + Order `#6051` versioned meetup & history

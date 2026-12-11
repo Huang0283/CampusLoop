@@ -39,9 +39,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-no-docker.ps
 
 2026-11-24 修复：账号禁用后，交易对方不能再新建报价、还价或接受旧报价生成订单；并发账号状态更新返回可重试冲突。T1 数据包契约与 CI 已改为核对当前检出代码，搜索浏览器用例按真实商品分类准备前置。验证与剩余交付缺口见 [T 组深查与修复记录](docs/collaboration/phase-5/testing/maintainer-deep-audit-20261124.md)。拉取代码后仍须按下文保留数据升级日常/T1/T2 环境；Git 更新本身不会自动重建 Docker 镜像。
 
-2026-12-03 深度质量与安全复测：基于 `main@056ba0b` 在独立隔离环境完成全栈复测与边界/跳转修复并合入 `main`，涵盖跨平台脚本（macOS/Linux）、13 处后端 BIGINT 越界 503 与分页/搜索/负载边界、Redis 探针连接清理、通知链接回落、前端返回链与表单 `replace` 防回环及求购预算跨字段校验。详细缺陷清单、549 条 Python 测试与 87 条 Playwright 实测证据见 [深度质量、安全、边界与跳转审计记录（2026-12-03）](docs/collaboration/phase-5/testing/deep-qa-audit-20261203.md)；已有日常/T1/T2 本机容器需保留数据重建升级镜像后生效。
+2026-12-03 深度质量与安全复测：在独立隔离环境完成全栈复测与边界/跳转修复，修复已随 `b8224fb`（fix(qa)）与 `e947573`（Launcher v1.2.1，课程交付版本）合入 `main`，涵盖跨平台脚本（macOS/Linux）、13 处后端 BIGINT 越界 503 与分页/搜索/负载边界、Redis 探针连接清理、通知链接回落、前端返回链与表单 `replace` 防回环及求购预算跨字段校验。详细缺陷清单、549 条 Python 测试与 87 条 Playwright 实测证据见 [深度质量、安全、边界与跳转审计记录（2026-12-03）](docs/collaboration/phase-5/testing/deep-qa-audit-20261203.md)；已有日常/T1/T2 本机容器需保留数据重建升级镜像后生效。
 
-课程各项提交要求、九个岗位的文件内容/用途/接收人、交接流程和最终验收见 [完整中文 PDF 指南](output/pdf/CampusLoop_课程提交要求与九人交付完整指南_20261124.pdf)。课程硬性要求、本组验收与建议分别标识；该指南不代表任务已经全部通过验收。
+课程各项提交要求、10 人团队（M10 总协调 + 9 个分工岗位）的文件内容/用途/接收人、交接流程和最终验收见 [完整中文 PDF 指南](output/pdf/CampusLoop_课程提交要求与九人交付完整指南_20261124.pdf)（历史文档标题沿用“九人交付”，实际全组为 10 名成员）。课程硬性要求、本组验收与建议分别标识；该指南不代表任务已经全部通过验收。
 
 搜索/求购匹配补充了[校园全分类复测说明](docs/collaboration/phase-5/testing/campus-catalog.md)：原 70 件基础样例加 400 件不同校园商品，10 类各新增 40 件。已有 T1/T2 环境使用 `python scripts/audit_env.py upgrade --namespace business --run-id run2`（T1 换 `permission`）保留账号、端口与数据并升级；新批次的 `setup_data.py --admin-search --campus-catalog` 可一次导入。维护者修复需要同步升级日常、T1、T2，历史验收仍按原 SHA 追溯。
 

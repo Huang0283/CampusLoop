@@ -3,7 +3,9 @@
 - **Main entry file**: `user-manual.tex`
 - **Shared style package**: `manual-style.sty` (reusable by U2's supplementary `admin-manual.tex`, `deployment-manual.tex`, and `troubleshooting.tex`)
 - **Target length**: **8–12 pages A4 PDF** (currently compiles to **12 pages total**, covering Installation, Configuration, Startup, Guest, Seller Xiao Lin, Buyer Xiao Zhou, Administrator, Mobile, Failure Recovery, and Known Limitations).
-- **Verified software baseline**: `main@ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6`
+- **Delivered software baseline**: `main@e947573053e6675974a69e5a051b58f9b1370409` (course submission revision)
+- **Test/source evidence baseline**: `main@ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6` (historical; kept unchanged)
+- **Screenshot capture**: 2026-11-29 on live local instances (`ecc22d2` application code); 12 English screenshots were refreshed after the `f721fb4` bilingual UI polish (`64aa6ff`) and the 409 meetup conflict panel in `c253d4f`
 
 ## Overleaf & Local XeLaTeX Compilation
 

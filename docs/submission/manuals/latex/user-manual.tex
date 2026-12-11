@@ -1,5 +1,8 @@
 ﻿% CampusLoop Formal Course User Manual (8-12 Pages A4, XeLaTeX / Overleaf)
-% Verified software baseline: main@ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6
+% Delivered software baseline: main@e947573053e6675974a69e5a051b58f9b1370409
+% Test/source evidence baseline: main@ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6
+% Screenshots: captured 2026-11-29 on live local instances (ecc22d2 application code;
+%   12 English screenshots refreshed after the f721fb4 bilingual UI polish in 64aa6ff, 409 panel in c253d4f)
 % Auto-embeds real PNG screenshots placed under figures/screenshots/<filename>.png;
 % displays clearly labeled role/route/annotation placeholders until screenshots are dropped in.
 \documentclass[10pt,a4paper]{article}
@@ -21,7 +24,7 @@
 
 \begin{cltip}{Document Scope, Software Baseline, and Live Verified Screenshots}
   \scriptsize
-  \textbf{Verified Software Baseline:} \texttt{main@ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6} (27 SQLAlchemy~2.0 ORM tables + singleton \texttt{matching\_revision}, 13 Alembic migrations, 87 REST/WebSocket routes). \quad
+  \textbf{Delivered Software Baseline:} \texttt{main@e947573} (screenshots captured on \texttt{main@ecc22d2} with the \texttt{f721fb4} UI polish; 27 SQLAlchemy~2.0 ORM tables + singleton \texttt{matching\_revision}, 13 Alembic migrations, 87 REST/WebSocket routes). \quad
   \textbf{How to Use:} Follow \S1 to install and launch CampusLoop, then follow \S2--\S11 by role badge. All 21 embedded English-UI figures were captured from live local instances (\texttt{:5174} read-only; \texttt{:5184}/\texttt{:5196} isolated audits) with zero credentials exposed; extended deployment logs and admin SOPs remain in U2's separate supplements.
 \end{cltip}
 
@@ -560,7 +563,8 @@ Filter appeals by \texttt{Pending}, \texttt{Upheld}, or \texttt{Revoked} and cli
   \textbf{(1)~Offline Settlement Only:} CampusLoop does not integrate online payment gateways, escrow, or automated refunds; payment occurs in person during campus meetups. \quad
   \textbf{(2)~No External Campus SSO / Email Reset:} Registration uses demo domains without real email delivery or self-service password reset. \quad
   \textbf{(3)~Advisory-Only AI (\texttt{NO-GO} Gate):} Deterministic M7/M8 rules and optional local BGE/HY-MT services never auto-ban users or mutate orders; learned predictive accuracy remains explicitly \texttt{NOT\_EVALUATED / NO-GO} until licensed L3 transaction labels and independent relevance annotations are collected. \quad
-  \textbf{(4)~Supplements:} Extended administrator SOPs, clean-VM deployment logs, and full troubleshooting transcripts are maintained separately by U2 under \texttt{docs/submission/manuals/}.
+  \textbf{(4)~No-Docker Plain PG~16 Fallback:} Running without Docker against a plain PostgreSQL~16 instance lacking the \texttt{pgvector} extension safely skips the vector index during migrations and degrades search automatically to keyword matching without affecting core trading. \quad
+  \textbf{(5)~Supplements:} Extended administrator SOPs, clean-VM deployment logs, and full troubleshooting transcripts are maintained separately by U2 under \texttt{docs/submission/manuals/}.
 \end{clgate}
 
 \begin{figure}[htbp]
