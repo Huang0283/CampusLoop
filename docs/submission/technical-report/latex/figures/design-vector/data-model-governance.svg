@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620">
+<rect x="0" y="0" width="1120" height="620" fill="#FFFFFF"/>
+<rect x="8" y="8" width="1104" height="604" rx="6" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+<text x="560.0" y="34.0" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#1B4965" text-anchor="middle" font-weight="bold">Entity-Relationship Diagram (Part 3): Governance, Appeals, Notifications &amp; Audits</text>
+<text x="560.0" y="54.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">Strict separation between report triage and manual account sanctions (Migrations 0011-0013)</text>
+<line x1="28.0" y1="66.0" x2="1092.0" y2="66.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<rect x="42.0" y="130.0" width="224.0" height="77.0" rx="3" ry="3" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.4"/>
+<rect x="42.0" y="130.0" width="224.0" height="24.0" rx="3" ry="3" fill="#1B4965" stroke="#1B4965" stroke-width="1.4"/>
+<text x="154.0" y="146.0" font-family="Consolas, Courier New, monospace" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">users (actor / subject)</text>
+<rect x="48.0" y="158.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DCFCE7" stroke="none" stroke-width="1.5"/>
+<text x="61.0" y="167.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#166534" text-anchor="middle" font-weight="bold">PK</text>
+<text x="78.0" y="168.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">id: bigint</text>
+<text x="52.0" y="183.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">role: USER | ADMIN</text>
+<text x="52.0" y="198.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">status: ACTIVE|DISABLED</text>
+<rect x="42.0" y="340.0" width="224.0" height="107.0" rx="3" ry="3" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.4"/>
+<rect x="42.0" y="340.0" width="224.0" height="24.0" rx="3" ry="3" fill="#475569" stroke="#1B4965" stroke-width="1.4"/>
+<text x="154.0" y="356.0" font-family="Consolas, Courier New, monospace" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">auth_audits (immutable)</text>
+<rect x="48.0" y="368.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DCFCE7" stroke="none" stroke-width="1.5"/>
+<text x="61.0" y="377.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#166534" text-anchor="middle" font-weight="bold">PK</text>
+<text x="78.0" y="378.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">id: bigint</text>
+<rect x="48.0" y="383.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="61.0" y="392.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="78.0" y="393.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">actor_id / target_id</text>
+<text x="52.0" y="408.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">action: varchar</text>
+<text x="52.0" y="423.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">detail_json: jsonb</text>
+<text x="52.0" y="438.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">created_at: timestamp</text>
+<rect x="372.0" y="108.0" width="304.0" height="137.0" rx="3" ry="3" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.4"/>
+<rect x="372.0" y="108.0" width="304.0" height="24.0" rx="3" ry="3" fill="#B45309" stroke="#1B4965" stroke-width="1.4"/>
+<text x="524.0" y="124.0" font-family="Consolas, Courier New, monospace" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">reports (triage only — no auto-ban)</text>
+<rect x="378.0" y="136.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DCFCE7" stroke="none" stroke-width="1.5"/>
+<text x="391.0" y="145.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#166534" text-anchor="middle" font-weight="bold">PK</text>
+<text x="408.0" y="146.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">id: bigint</text>
+<rect x="378.0" y="151.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="391.0" y="160.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="408.0" y="161.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">reporter_id: bigint</text>
+<text x="382.0" y="176.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">target_type: USER|PROD|ORD|MSG</text>
+<text x="382.0" y="191.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">target_id: bigint (polymorphic)</text>
+<text x="382.0" y="206.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">reason / status: PENDING|...</text>
+<rect x="378.0" y="211.0" width="26.0" height="12.0" rx="2" ry="2" fill="#F3E8FF" stroke="none" stroke-width="1.5"/>
+<text x="391.0" y="220.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#6B21A8" text-anchor="middle" font-weight="bold">UK</text>
+<text x="408.0" y="221.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">Active dedup (Migration 0013)</text>
+<rect x="378.0" y="226.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="391.0" y="235.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="408.0" y="236.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">handler_id / resolution_note</text>
+<rect x="372.0" y="336.0" width="304.0" height="137.0" rx="3" ry="3" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.4"/>
+<rect x="372.0" y="336.0" width="304.0" height="24.0" rx="3" ry="3" fill="#9E2A2B" stroke="#1B4965" stroke-width="1.4"/>
+<text x="524.0" y="352.0" font-family="Consolas, Courier New, monospace" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">account_decisions (sanctions)</text>
+<rect x="378.0" y="364.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DCFCE7" stroke="none" stroke-width="1.5"/>
+<text x="391.0" y="373.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#166534" text-anchor="middle" font-weight="bold">PK</text>
+<text x="408.0" y="374.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">id: bigint</text>
+<rect x="378.0" y="379.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="391.0" y="388.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="408.0" y="389.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">user_id (subject)</text>
+<rect x="378.0" y="394.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="391.0" y="403.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="408.0" y="404.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">actor_id (issuing admin)</text>
+<text x="382.0" y="419.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">action_type: WARNING | DISABLE</text>
+<text x="382.0" y="434.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">facts / policy_basis / reason</text>
+<text x="382.0" y="449.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">evidence_keys: jsonb (private)</text>
+<text x="382.0" y="464.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">revoked_at: timestamp?</text>
+<rect x="766.0" y="336.0" width="314.0" height="122.0" rx="3" ry="3" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.4"/>
+<rect x="766.0" y="336.0" width="314.0" height="24.0" rx="3" ry="3" fill="#3730A3" stroke="#1B4965" stroke-width="1.4"/>
+<text x="923.0" y="352.0" font-family="Consolas, Courier New, monospace" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">account_appeals (Migration 0012)</text>
+<rect x="772.0" y="364.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DCFCE7" stroke="none" stroke-width="1.5"/>
+<text x="785.0" y="373.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#166534" text-anchor="middle" font-weight="bold">PK</text>
+<text x="802.0" y="374.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">id: bigint</text>
+<rect x="772.0" y="379.0" width="26.0" height="12.0" rx="2" ry="2" fill="#F3E8FF" stroke="none" stroke-width="1.5"/>
+<text x="785.0" y="388.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#6B21A8" text-anchor="middle" font-weight="bold">UK</text>
+<text x="802.0" y="389.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">decision_id: bigint NOT NULL</text>
+<rect x="772.0" y="394.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="785.0" y="403.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="802.0" y="404.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">appellant_id: bigint</text>
+<rect x="772.0" y="409.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="785.0" y="418.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="802.0" y="419.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">reviewer_id (!= decision.actor)</text>
+<text x="776.0" y="434.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">status: PENDING|UPHELD|REVOKED</text>
+<text x="776.0" y="449.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">explanation / review_reason</text>
+<rect x="766.0" y="118.0" width="314.0" height="107.0" rx="3" ry="3" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.4"/>
+<rect x="766.0" y="118.0" width="314.0" height="24.0" rx="3" ry="3" fill="#0F766E" stroke="#1B4965" stroke-width="1.4"/>
+<text x="923.0" y="134.0" font-family="Consolas, Courier New, monospace" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">notifications</text>
+<rect x="772.0" y="146.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DCFCE7" stroke="none" stroke-width="1.5"/>
+<text x="785.0" y="155.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#166534" text-anchor="middle" font-weight="bold">PK</text>
+<text x="802.0" y="156.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">id: bigint</text>
+<rect x="772.0" y="161.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="785.0" y="170.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="802.0" y="171.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">user_id: bigint</text>
+<text x="776.0" y="186.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">category: MSG|OFFER|MATCH|SYS</text>
+<text x="776.0" y="201.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">title / target_route</text>
+<text x="776.0" y="216.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">read_at: timestamp?</text>
+<line x1="266.0" y1="174.0" x2="372.0" y2="174.0" stroke="#1B4965" stroke-width="1.5"/>
+<line x1="272.0" y1="168.0" x2="272.0" y2="180.0" stroke="#1B4965" stroke-width="1.5"/>
+<line x1="277.0" y1="168.0" x2="277.0" y2="180.0" stroke="#1B4965" stroke-width="1.5"/>
+<line x1="361.0" y1="174.0" x2="372.0" y2="181.0" stroke="#1B4965" stroke-width="1.5"/>
+<line x1="361.0" y1="174.0" x2="372.0" y2="167.0" stroke="#1B4965" stroke-width="1.5"/>
+<circle cx="356.0" cy="174.0" r="4" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.5"/>
+<polyline points="266.0,206.0 318.0,206.0 318.0,396.0 372.0,396.0" fill="none" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="272.0" y1="200.0" x2="272.0" y2="212.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="277.0" y1="200.0" x2="277.0" y2="212.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="361.0" y1="396.0" x2="372.0" y2="403.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="361.0" y1="396.0" x2="372.0" y2="389.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<circle cx="356.0" cy="396.0" r="4" fill="#FFFFFF" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="154.0" y1="212.0" x2="154.0" y2="340.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="160.0" y1="218.0" x2="148.0" y2="218.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="160.0" y1="223.0" x2="148.0" y2="223.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="154.0" y1="329.0" x2="147.0" y2="340.0" stroke="#475569" stroke-width="1.5"/>
+<line x1="154.0" y1="329.0" x2="161.0" y2="340.0" stroke="#475569" stroke-width="1.5"/>
+<circle cx="154.0" cy="324.0" r="4" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/>
+<line x1="676.0" y1="404.0" x2="766.0" y2="404.0" stroke="#3730A3" stroke-width="1.8"/>
+<line x1="682.0" y1="398.0" x2="682.0" y2="410.0" stroke="#3730A3" stroke-width="1.5"/>
+<line x1="687.0" y1="398.0" x2="687.0" y2="410.0" stroke="#3730A3" stroke-width="1.5"/>
+<line x1="760.0" y1="410.0" x2="760.0" y2="398.0" stroke="#3730A3" stroke-width="1.5"/>
+<circle cx="752.0" cy="404.0" r="4" fill="#FFFFFF" stroke="#3730A3" stroke-width="1.5"/>
+<rect x="681.7" y="376.0" width="78.7" height="16.0" rx="4" ry="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="721.0" y="387.1" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#3730A3" text-anchor="middle" font-weight="bold">strict 1:0..1</text>
+<line x1="524.0" y1="260.0" x2="524.0" y2="264.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="524.0" y1="268.0" x2="524.0" y2="272.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="524.0" y1="276.0" x2="524.0" y2="280.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="524.0" y1="284.0" x2="524.0" y2="288.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="524.0" y1="292.0" x2="524.0" y2="296.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="524.0" y1="300.0" x2="524.0" y2="304.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="524.0" y1="308.0" x2="524.0" y2="312.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="524.0" y1="316.0" x2="524.0" y2="320.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="524.0" y1="324.0" x2="524.0" y2="328.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="524.0" y1="332.0" x2="524.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<rect x="420.5" y="290.0" width="206.9" height="16.0" rx="4" ry="4" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="0.8"/>
+<text x="524.0" y="301.1" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#9E2A2B" text-anchor="middle" font-weight="bold">Manual escalation only (zero auto-ban)</text>
+<line x1="676.0" y1="174.0" x2="680.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="683.0" y1="174.0" x2="687.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="690.0" y1="174.0" x2="694.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="697.0" y1="174.0" x2="701.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="704.0" y1="174.0" x2="708.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="711.0" y1="174.0" x2="715.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="718.0" y1="174.0" x2="722.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="725.0" y1="174.0" x2="729.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="732.0" y1="174.0" x2="736.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="739.0" y1="174.0" x2="743.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="746.0" y1="174.0" x2="750.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="753.0" y1="174.0" x2="757.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="760.0" y1="174.0" x2="764.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="676.0" y1="174.0" x2="680.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="683.0" y1="174.0" x2="687.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="690.0" y1="174.0" x2="694.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="697.0" y1="174.0" x2="701.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="704.0" y1="174.0" x2="708.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="711.0" y1="174.0" x2="715.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="718.0" y1="174.0" x2="722.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="725.0" y1="174.0" x2="729.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="732.0" y1="174.0" x2="736.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="739.0" y1="174.0" x2="743.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="746.0" y1="174.0" x2="750.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="753.0" y1="174.0" x2="757.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<line x1="760.0" y1="174.0" x2="764.0" y2="174.0" stroke="#0F766E" stroke-width="1.4"/>
+<polyline points="757.0,169.0 766.0,174.0 757.0,179.0" fill="none" stroke="#0F766E" stroke-width="1.4"/>
+<rect x="694.5" y="150.0" width="53.0" height="16.0" rx="4" ry="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="721.0" y="161.1" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#0F766E" text-anchor="middle">notifies</text>
+<rect x="28.0" y="578.0" width="1064.0" height="28.0" rx="5" ry="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="560.0" y="596.0" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#475569" text-anchor="middle">Crow&#x27;s Foot: || 1 · |o 0..1 · o&lt; 0..*   |   Migration 0012: 1 decision -&gt; 0..1 appeal (NOT NULL UNIQUE)   |   Migration 0013: active report dedup   |   reviewer_id != decision.actor_id</text>
+</svg>

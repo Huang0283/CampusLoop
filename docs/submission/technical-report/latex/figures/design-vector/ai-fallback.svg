@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="640" viewBox="0 0 1120 640">
+<rect x="0" y="0" width="1120" height="640" fill="#FFFFFF"/>
+<rect x="8" y="8" width="1104" height="624" rx="6" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+<text x="560.0" y="34.0" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#1B4965" text-anchor="middle" font-weight="bold">Fail-Closed Advisory Intelligence &amp; Fallback Architecture</text>
+<text x="560.0" y="54.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">Pipe-and-Filter pattern (Lecture 8) + Fail-Soft Degradation (Lecture 11): bounded RPCs, live PG recheck &amp; explicit NO-GO gate</text>
+<line x1="28.0" y1="66.0" x2="1092.0" y2="66.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<rect x="34.0" y="86.0" width="250.0" height="424.0" rx="8" ry="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6"/>
+<text x="159.0" y="110.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#0F766E" text-anchor="middle" font-weight="bold">(a) Snapshot &amp; Hard Gate</text>
+<rect x="318.0" y="86.0" width="484.0" height="424.0" rx="8" ry="8" fill="#EEF2FF" stroke="#3730A3" stroke-width="1.6"/>
+<text x="560.0" y="110.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#3730A3" text-anchor="middle" font-weight="bold">(b) Bounded Advisory Services (3 Lanes)</text>
+<rect x="836.0" y="86.0" width="250.0" height="424.0" rx="8" ry="8" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.6"/>
+<text x="961.0" y="110.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#0284C7" text-anchor="middle" font-weight="bold">(c) Validation &amp; Safe Recheck</text>
+<rect x="54.0" y="134.0" width="210.0" height="88.0" rx="6" ry="6" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<text x="159.0" y="168.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#1B4965" text-anchor="middle" font-weight="bold">Live PG Snapshot</text>
+<text x="159.0" y="192.0" font-family="Arial, Helvetica, sans-serif" font-size="9.6" fill="#1E293B" text-anchor="middle">ON_SALE · ACTIVE · &lt;= 5,000</text>
+<rect x="54.0" y="258.0" width="210.0" height="88.0" rx="6" ry="6" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<text x="159.0" y="292.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#1B4965" text-anchor="middle" font-weight="bold">Pre-RPC Hard Gate</text>
+<text x="159.0" y="316.0" font-family="Arial, Helvetica, sans-serif" font-size="9.6" fill="#1E293B" text-anchor="middle">Schema &amp; Filters -&gt; 422 invalid</text>
+<rect x="54.0" y="382.0" width="210.0" height="88.0" rx="6" ry="6" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<text x="159.0" y="416.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#1B4965" text-anchor="middle" font-weight="bold">Auth &amp; Capacity Check</text>
+<text x="159.0" y="440.0" font-family="Arial, Helvetica, sans-serif" font-size="9.6" fill="#1E293B" text-anchor="middle">Token &gt;= 32B · Else Fallback</text>
+<polyline points="159.0,222.0 159.0,258.0" fill="none" stroke="#0F766E" stroke-width="1.5"/>
+<polygon points="159.0,258.0 164.0,249.0 154.0,249.0" fill="#0F766E"/>
+<polyline points="159.0,346.0 159.0,382.0" fill="none" stroke="#0F766E" stroke-width="1.5"/>
+<polygon points="159.0,382.0 164.0,373.0 154.0,373.0" fill="#0F766E"/>
+<rect x="336.0" y="130.0" width="448.0" height="122.0" rx="6" ry="6" fill="#FFFFFF" stroke="#3730A3" stroke-width="1.4"/>
+<text x="560.0" y="150.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#1B4965" text-anchor="middle" font-weight="bold">Lane 1: Search &amp; Wanted Matching</text>
+<rect x="350.0" y="162.0" width="132.0" height="42.0" rx="4" ry="4" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.1"/>
+<text x="416.0" y="179.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Live BGE (3.0s)</text>
+<text x="416.0" y="192.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Semantic /score</text>
+<rect x="494.0" y="162.0" width="132.0" height="42.0" rx="4" ry="4" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.1"/>
+<text x="560.0" y="179.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Frozen M7 (1.5s)</text>
+<text x="560.0" y="192.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Weighted Keyword</text>
+<rect x="638.0" y="162.0" width="132.0" height="42.0" rx="4" ry="4" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.1"/>
+<text x="704.0" y="179.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1E293B" text-anchor="middle" font-weight="bold">RRF Fusion (k=60)</text>
+<text x="704.0" y="192.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Hybrid Ranking</text>
+<rect x="350.0" y="212.0" width="420.0" height="28.0" rx="4" ry="4" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.1"/>
+<text x="560.0" y="230.0" font-family="Arial, Helvetica, sans-serif" font-size="9.4" fill="#B45309" text-anchor="middle" font-weight="bold">Timeout / 413 / 5xx -&gt; Local M7 Keyword Baseline (degraded=true)</text>
+<rect x="336.0" y="266.0" width="448.0" height="108.0" rx="6" ry="6" fill="#FFFFFF" stroke="#3730A3" stroke-width="1.4"/>
+<text x="560.0" y="286.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#1B4965" text-anchor="middle" font-weight="bold">Lane 2: Price Rules &amp; Asking Reference</text>
+<rect x="350.0" y="298.0" width="202.0" height="62.0" rx="4" ry="4" fill="#FFFBEB" stroke="#B45309" stroke-width="1.1"/>
+<text x="451.0" y="318.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1E293B" text-anchor="middle">Frozen M8 Rule Interval (1.5s)</text>
+<text x="451.0" y="333.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1E293B" text-anchor="middle">Condition x Age Decay</text>
+<text x="451.0" y="348.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1E293B" text-anchor="middle">Always degraded=true (no L3)</text>
+<rect x="568.0" y="298.0" width="202.0" height="62.0" rx="4" ry="4" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.1"/>
+<text x="669.0" y="318.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1E293B" text-anchor="middle">90-Day Asking Reference</text>
+<text x="669.0" y="333.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1E293B" text-anchor="middle">Discrete Q1/Q3 (n &gt;= 3)</text>
+<text x="669.0" y="348.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1E293B" text-anchor="middle">Strictly Separate from L3</text>
+<rect x="336.0" y="388.0" width="448.0" height="106.0" rx="6" ry="6" fill="#FFFFFF" stroke="#3730A3" stroke-width="1.4"/>
+<text x="560.0" y="408.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#1B4965" text-anchor="middle" font-weight="bold">Lane 3: Trust &amp; Admin Risk Clues</text>
+<rect x="350.0" y="420.0" width="202.0" height="60.0" rx="4" ry="4" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.1"/>
+<text x="451.0" y="440.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1E293B" text-anchor="middle">Bayesian Trust Summary</text>
+<text x="451.0" y="455.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1E293B" text-anchor="middle">Prior 3.5 (w0=5), valid only</text>
+<rect x="568.0" y="420.0" width="202.0" height="60.0" rx="4" ry="4" fill="#FEF2F2" stroke="#9E2A2B" stroke-width="1.1"/>
+<text x="669.0" y="440.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1E293B" text-anchor="middle">5 Deterministic Risk Clues</text>
+<text x="669.0" y="455.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1E293B" text-anchor="middle">null Preserved · No Auto-Ban</text>
+<rect x="856.0" y="134.0" width="210.0" height="88.0" rx="6" ry="6" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.4"/>
+<text x="961.0" y="168.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#1B4965" text-anchor="middle" font-weight="bold">Contract Validator</text>
+<text x="961.0" y="192.0" font-family="Arial, Helvetica, sans-serif" font-size="9.6" fill="#1E293B" text-anchor="middle">Version, Finite Bounds &amp; ID Parity</text>
+<rect x="856.0" y="258.0" width="210.0" height="88.0" rx="6" ry="6" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.4"/>
+<text x="961.0" y="292.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#1B4965" text-anchor="middle" font-weight="bold">Live PG Visibility Recheck</text>
+<text x="961.0" y="316.0" font-family="Arial, Helvetica, sans-serif" font-size="9.6" fill="#1E293B" text-anchor="middle">Drops Deleted / Hidden / Blocked</text>
+<rect x="856.0" y="382.0" width="210.0" height="88.0" rx="6" ry="6" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.4"/>
+<text x="961.0" y="416.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#1B4965" text-anchor="middle" font-weight="bold">Advisory-Only DTO</text>
+<text x="961.0" y="440.0" font-family="Arial, Helvetica, sans-serif" font-size="9.6" fill="#1E293B" text-anchor="middle">enforcementExecuted = false</text>
+<polyline points="961.0,222.0 961.0,258.0" fill="none" stroke="#0284C7" stroke-width="1.5"/>
+<polygon points="961.0,258.0 966.0,249.0 956.0,249.0" fill="#0284C7"/>
+<polyline points="961.0,346.0 961.0,382.0" fill="none" stroke="#0284C7" stroke-width="1.5"/>
+<polygon points="961.0,382.0 966.0,373.0 956.0,373.0" fill="#0284C7"/>
+<polyline points="284.0,190.0 318.0,190.0" fill="none" stroke="#1B4965" stroke-width="2.0"/>
+<polygon points="318.0,190.0 309.0,185.0 309.0,195.0" fill="#1B4965"/>
+<polyline points="284.0,320.0 318.0,320.0" fill="none" stroke="#1B4965" stroke-width="2.0"/>
+<polygon points="318.0,320.0 309.0,315.0 309.0,325.0" fill="#1B4965"/>
+<polyline points="284.0,440.0 318.0,440.0" fill="none" stroke="#1B4965" stroke-width="2.0"/>
+<polygon points="318.0,440.0 309.0,435.0 309.0,445.0" fill="#1B4965"/>
+<polyline points="802.0,190.0 836.0,190.0" fill="none" stroke="#1B4965" stroke-width="2.0"/>
+<polygon points="836.0,190.0 827.0,185.0 827.0,195.0" fill="#1B4965"/>
+<polyline points="802.0,320.0 836.0,320.0" fill="none" stroke="#1B4965" stroke-width="2.0"/>
+<polygon points="836.0,320.0 827.0,315.0 827.0,325.0" fill="#1B4965"/>
+<polyline points="802.0,440.0 836.0,440.0" fill="none" stroke="#1B4965" stroke-width="2.0"/>
+<polygon points="836.0,440.0 827.0,435.0 827.0,445.0" fill="#1B4965"/>
+<rect x="34.0" y="526.0" width="1052.0" height="54.0" rx="6" ry="6" fill="#FEF2F2" stroke="#9E2A2B" stroke-width="1.8"/>
+<rect x="48.0" y="537.0" width="192.0" height="32.0" rx="16" ry="16" fill="#9E2A2B" stroke="#9E2A2B" stroke-width="1"/>
+<text x="144.0" y="558.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">MODEL GATE: NO-GO</text>
+<text x="260.0" y="549.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#9E2A2B" text-anchor="start" font-weight="bold">Learned-Model Predictive Accuracy Remains NOT_EVALUATED</text>
+<text x="260.0" y="567.0" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#1E293B" text-anchor="start">Graduation requires &gt;= 200 real L3 transactions, independent relevance annotations, calibration audit, and governance sign-off.</text>
+<rect x="28.0" y="596.0" width="1064.0" height="28.0" rx="5" ry="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="560.0" y="614.0" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#475569" text-anchor="middle">Pipe-and-Filter Pattern: Snapshot -&gt; Hard Gate -&gt; Bounded RPC/Fallback -&gt; Contract Check -&gt; Live PG Recheck</text>
+</svg>

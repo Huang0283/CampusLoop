@@ -1,0 +1,150 @@
+% Unified JC2001 Final Technical Report Preamble
+% Strictly conforms to JC2001-GroupProjectDescription-and-Requirements-2026-27(1).pdf:
+%   - A4 page size, 2.54 cm (1 inch) margins on all four sides
+%   - Single-column layout, 12pt Times New Roman, 1.5x line spacing
+%   - Main body (Ch. 1 Introduction through Ch. 7 Conclusions): 40--60 pages
+% NOTE: \documentclass lives in main.tex so Overleaf auto-detects main.tex as the root file.
+\usepackage{fontspec}
+% Emit PDF /ActualText so Windows Times New Roman's shared glyph index maps ASCII ';' (U+003B) accurately instead of Greek U+037E
+\XeTeXgenerateactualtext=1
+\setmainfont{Times New Roman}
+\setmonofont[Scale=0.84,AutoFakeBold=1.5]{Latin Modern Mono}
+\newfontfamily\cjkfont{SimSun}
+\usepackage[margin=2.54cm,headheight=16pt]{geometry}
+\IfFileExists{setspace.sty}{%
+  \usepackage{setspace}%
+  \onehalfspacing%
+}{%
+  % Fallback matching setspace's \onehalfspacing factor at 12pt (1.241)
+  \linespread{1.241}\selectfont%
+}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\IfFileExists{colortbl.sty}{%
+  \usepackage[table]{xcolor}%
+}{%
+  \usepackage{xcolor}%
+}
+\usepackage{tcolorbox}
+\usepackage{caption}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+% ---- Top-Journal Academic Palette (harmonized with Nature-style figures) ----
+\definecolor{clNavy}{HTML}{1B4965}
+\definecolor{clAccent}{HTML}{3B76B2}
+\definecolor{clSlate}{HTML}{475569}
+\definecolor{clRule}{HTML}{CBD5E1}
+\definecolor{clSoftBg}{HTML}{F4F8FC}
+\definecolor{clHeaderBg}{HTML}{EAF2FA}
+\definecolor{clRose}{HTML}{9E2A2B}
+\definecolor{clRoseBg}{HTML}{FEF3F2}
+\definecolor{clRoseBd}{HTML}{CF665E}
+\definecolor{clMint}{HTML}{0E7C5B}
+
+% ---- Refined Chapter Opener & Running Headers ----
+\makeatletter
+\def\@makechapterhead#1{%
+  \vspace*{4\p@}%
+  {\parindent \z@ \raggedright \normalfont
+    \ifnum \c@secnumdepth >\m@ne
+      {\fontsize{11}{13}\selectfont\bfseries\color{clAccent}\MakeUppercase{\@chapapp\space \thechapter}}\par\nobreak
+      \vspace{3\p@}
+    \fi
+    \interlinepenalty\@M
+    {\fontsize{19}{23}\selectfont\bfseries\color{clNavy} #1\par\nobreak}%
+    \vspace{5\p@}%
+    {\color{clNavy}\hrule height 1.2\p@}%
+    \vspace{12\p@}%
+  }}
+\def\@makeschapterhead#1{%
+  \vspace*{4\p@}%
+  {\parindent \z@ \raggedright \normalfont
+    {\fontsize{19}{23}\selectfont\bfseries\color{clNavy} #1\par\nobreak}%
+    \vspace{5\p@}%
+    {\color{clNavy}\hrule height 1.2\p@}%
+    \vspace{12\p@}%
+  }}
+\def\ps@cljournal{%
+  \def\@oddhead{\vbox{\hbox to \textwidth{%
+    {\small\color{clSlate}\itshape\leftmark}\hfill
+    {\small\color{clSlate}CampusLoop Technical Report $\cdot$ Group~5}%
+  }\vspace{3pt}{\color{clRule}\hrule height 0.4pt}}}%
+  \def\@evenhead{\@oddhead}%
+  \def\@oddfoot{\hfill{\small\color{clSlate}\thepage}\hfill}%
+  \def\@evenfoot{\@oddfoot}%
+}
+\renewcommand{\chaptermark}[1]{\markboth{\@chapapp\ \thechapter.\ #1}{}}
+\makeatother
+\pagestyle{cljournal}
+
+% ---- Refined Captions, Floats & Lists ----
+\captionsetup{
+  font=small,
+  labelfont={bf,color=clNavy},
+  textfont={color=clSlate},
+  labelsep=period,
+  justification=justified,
+  singlelinecheck=false,
+  skip=6pt
+}
+\setlist[itemize]{leftmargin=1.5em,itemsep=1.5pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=1.5pt,topsep=3pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+% Float-only pages: anchor floats to the top instead of centring them vertically
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{\floatsep}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+% Let tall tables (e.g. Table 7.2) sit at the top of a text page instead of
+% being isolated on a half-empty float-only page
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.8}
+
+% ---- Academic Callout & Governance Gate Boxes ----
+\newtcolorbox{clbox}[1]{
+  colback=clSoftBg,
+  colframe=clNavy,
+  colbacktitle=clNavy,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={#1},
+  boxrule=0.6pt,
+  leftrule=3pt,
+  arc=3pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,
+  before skip=6pt,after skip=8pt
+}
+\newtcolorbox{clgate}[1]{
+  colback=clRoseBg,
+  colframe=clRose,
+  colbacktitle=clRose,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={#1},
+  boxrule=0.6pt,
+  leftrule=3pt,
+  arc=3pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,
+  before skip=6pt,after skip=8pt
+}
+
+\IfFileExists{colortbl.sty}{%
+  \newcommand{\cltblhdr}{\rowcolor{clHeaderBg}}%
+}{%
+  \newcommand{\cltblhdr}{}%
+}
+
+% Unified Nature / Clean-UML Diagram Helper (all 13 verified high-DPI figures in figures/design/)
+\newcommand{\designfig}[1]{figures/design/#1.png}
+
+\emergencystretch=3.5em

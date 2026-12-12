@@ -1,0 +1,103 @@
+% CampusLoop Final Technical Report — Master Entry (JC2001, 2026-27)
+% Compile with XeLaTeX + BibTeX:
+%   xelatex main && bibtex main && xelatex main && xelatex main
+\documentclass[12pt,a4paper]{report}
+\input{preamble}
+
+\begin{document}
+
+% =============================================================================
+% FRONT MATTER (Excluded from 40--60 page main-body count per JC2001 rubric)
+% =============================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \setlength{\parindent}{0pt}
+  \raggedright
+  \begin{minipage}[c]{0.68\linewidth}
+    \includegraphics[height=1.55cm]{figures/brand/scnu_aberdeen_crest.png}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.28\linewidth}
+    \raggedleft
+    \includegraphics[height=1.55cm]{figures/brand/campusloop_logo.png}
+  \end{minipage}
+  \par\vspace{0.55cm}
+  {\color{clNavy}\rule{\linewidth}{2.2pt}}\par
+  \vspace{0.55cm}
+  {\fontsize{10.5}{12.5}\selectfont\bfseries\color{clAccent} JC2001: INTRODUCTION TO SOFTWARE ENGINEERING \hspace{0.45em}$\cdot$\hspace{0.45em} \mbox{ACADEMIC YEAR 2026--27}}\par
+  \vspace{0.35cm}
+  {\fontsize{23}{28}\selectfont\bfseries\color{clNavy} CampusLoop: A Verified AI-Assisted\\Second-Hand Campus Trading Platform\par}
+  \vspace{0.30cm}
+  {\large\color{clSlate} Final Technical Report (50\% of Group Project Mark)\par}
+  \vspace{0.45cm}
+  {\color{clRule}\rule{\linewidth}{0.8pt}}\par
+  \vspace{0.45cm}
+
+  \begin{clbox}{Group Identification and Release Summary}
+    \small
+    \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+      \textbf{Group Number:} & Group~5 (10 members) \\
+      \textbf{Programme of Study:} & BSc (Artificial Intelligence) --- Aberdeen Institute of Data Science and Artificial Intelligence, SCNU \& University of Aberdeen \\
+      \textbf{Repository \& Release:} & \texttt{https://github.com/Huang0283/CampusLoop} \quad|\quad Release: PoC~v1.0 (December~2026), submission tag \texttt{v1.0-poc} (\texttt{main@9745d3d}; application code unchanged since \texttt{e947573}) \\
+      \textbf{Formatting Compliance:} & A4, single-column, 2.54~cm margins, 12~pt Times New Roman, 1.5$\times$ line spacing; 26 figures including UML~2.5.1 diagrams; verified English UI evidence; 31 IEEE references.
+    \end{tabularx}
+  \end{clbox}
+
+  \vspace{0.35cm}
+  {\normalsize\bfseries\color{clNavy} Group Members and Student IDs}\par
+  \vspace{0.2cm}
+  {\small
+  \renewcommand{\arraystretch}{1.16}
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl>{\raggedright\arraybackslash}X@{}}
+    \toprule[0.9pt]
+    \cltblhdr \textbf{\color{clNavy}Student Name} & \textbf{\color{clNavy}Student ID} & \textbf{\color{clNavy}Student Name} & \textbf{\color{clNavy}Student ID} \\
+    \midrule
+    Huang Qiwei ({\cjkfont 黄麒玮}) & \texttt{20253801012} & Ma Xuan ({\cjkfont 马萱}) & \texttt{20253801040} \\
+    Chen Zihong ({\cjkfont 陈梓弘}) & \texttt{20253801098} & Chen Hongqing ({\cjkfont 陈红卿}) & \texttt{20253801080} \\
+    Gao Junjie ({\cjkfont 高峻杰}) & \texttt{20253801010} & Luo Kangrui ({\cjkfont 骆康睿}) & \texttt{20253801022} \\
+    Hu Keming ({\cjkfont 胡可铭}) & \texttt{20253801017} & Liang Jiawen ({\cjkfont 梁迦文}) & \texttt{20253801026} \\
+    Li Mingyuan ({\cjkfont 李明远}) & \texttt{20253801016} & Ye Zidan ({\cjkfont 叶子聃}) & \texttt{20253801096} \\
+    \bottomrule
+  \end{tabularx}}
+
+  \vfill
+  {\color{clRule}\rule{\linewidth}{0.6pt}}\par
+  \vspace{0.25cm}
+  {\small\color{clSlate} Submission Date: December 2026 \hfill Compiled from Unified LaTeX Source (\texttt{main.tex})}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+% =============================================================================
+% MAIN CONTENT (Counted strictly against JC2001 40--60 page requirement)
+% =============================================================================
+\pagenumbering{arabic}
+\input{chapters/introduction}
+\input{chapters/requirements}
+\input{chapters/use-cases}
+\input{chapters/design-final}
+\input{chapters/implementation-final}
+\input{chapters/testing-and-evaluation}
+\input{chapters/conclusions}
+
+% =============================================================================
+% BACK MATTER (Excluded from 40--60 page main-body count per JC2001 rubric)
+% =============================================================================
+\clearpage
+\pagenumbering{Roman}
+\renewcommand{\bibname}{References}
+\markboth{References}{References}
+\phantomsection
+\addcontentsline{toc}{chapter}{References}
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+\appendix
+\input{chapters/appendix-workload}
+
+\end{document}

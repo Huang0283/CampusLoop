@@ -1,0 +1,112 @@
+\chapter{Conclusions, Project Management, and Future Work}
+\chaptermark{Conclusions and Future Work}
+\label{ch:conclusions}
+
+This final chapter reflects on the software engineering process used to govern CampusLoop across a ten-member distributed team, evaluates delivered outcomes against the project's six founding objectives (\texttt{O1}--\texttt{O6}), discloses technical and empirical limitations transparently, and outlines a realistic engineering roadmap for evolving the Proof-of-Concept into a production campus service.
+
+% -----------------------------------------------------------------------------
+\section{Process Model, Configuration Management, and Risk Control}
+\label{sec:pm-process}
+
+\subsection{Hybrid Incremental and Phase-Gate Development Process}
+\label{sec:pm-hybrid}
+
+Rather than adopting an inflexible pure Waterfall lifecycle or an unstructured ad-hoc coding workflow, CampusLoop followed a \emph{hybrid incremental and phase-gate process model} aligned with Sommerville's plan-driven versus agile synthesis \cite{sommerville2015}:
+
+\begin{itemize}
+  \item \textbf{Plan-Driven Milestone Gates:} Five formal integration checkpoints (Phase~1 core auth/catalog, Phase~2 chat/offers, Phase~3 order/meetup/review state machine, Phase~4 wanted-item outbox and advisory intelligence, and Phase~5 governance, security hardening, and bilingual UI restoration) synchronized API contracts, Alembic database migrations (\texttt{0001}--\texttt{0013}), and course deliverables.
+  \item \textbf{Incremental Agile Delivery Inside Phases:} Within each phase, features evolved through short-lived personal task branches, OpenAPI~3.1 SDK regeneration, continuous automated pytest/Playwright verification, and iterative visual walkthroughs. This agility enabled mid-project schema hardening (partial unique indexes in Migration~\texttt{0003} and optimistic meetup versioning) and rapid closed-loop closure of U1 usability defects (\texttt{B2} and \texttt{C1}) without destabilizing upstream dependencies.
+\end{itemize}
+
+\subsection{Distributed Git Configuration Management and Role Separation}
+\label{sec:pm-cm}
+
+Managing concurrent backend, frontend, AI, testing, usability, and reporting workstreams across ten students required explicit configuration management and independence controls \cite{sommerville2015}:
+
+\begin{enumerate}
+  \item \textbf{Protected Baseline and Branch Discipline:} All production-candidate changes converge onto \texttt{main} (PoC~v1.0) via reviewed pull requests from isolated task and closeout branches (e.g., \texttt{task/m5-p5-security} merged via \texttt{PR~\#135}, T2 release audit \texttt{PR~\#150}, T3 evaluation \texttt{PR~\#157}, U1 student walkthroughs \texttt{PR~\#170}, and documentation branch \texttt{team/reporting}).
+  \item \textbf{Separation of Duties:} Technical implementers are separated from independent testers (\texttt{T1}/\texttt{T2}/\texttt{T3}), non-author usability reviewers (\texttt{U1}/\texttt{U2}), documentation leads (\texttt{R1}/\texttt{R2}), and release integration (\texttt{M10}). No feature author signs off their own security or acceptance audit.
+  \item \textbf{Environment and Data Isolation:} The daily preview stack (\texttt{scripts/start-local.ps1}) preserves persistent demo accounts and MinIO media volumes, while destructive security and business test suites run strictly against isolated audit databases and Redis logical databases (\texttt{DB 14}/\texttt{DB 15}), synchronized onto identical container revisions after bug fixes.
+  \item \textbf{Anti-Version-Drift Evidence Binding:} Test metrics, technical diagrams, and UI screenshots keep the commit SHA of the audit cycle that produced them---recorded in the repository's \texttt{docs/submission/poc/\allowbreak release-manifest.md} and architecture source index (historical evidence baseline \texttt{main@ecc22d2}; delivered submission \texttt{main@9745d3d}, application code unchanged since \texttt{e947573})---rather than being silently carried forward as fresh proof after subsequent merges.
+\end{enumerate}
+
+\subsection{Project Risk Register (Sommerville Six-Category Framework)}
+\label{sec:pm-risks}
+
+Following Sommerville's project risk management taxonomy \cite{sommerville2015}, Table~\ref{tab:risk-register} summarizes the six principal risks tracked throughout CampusLoop's lifecycle together with their probability, impact, and executed mitigation controls.
+
+\begin{table}[htbp]
+  \centering
+  \caption{CampusLoop project risk register organized across Sommerville's six risk categories \cite{sommerville2015}.}
+  \label{tab:risk-register}
+  \renewcommand{\arraystretch}{1.18}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[0.9pt]
+    \cltblhdr \textbf{\color{clNavy}Category} & \textbf{\color{clNavy}Identified Risk} & \textbf{\color{clNavy}Prob.} & \textbf{\color{clNavy}Severity} & \textbf{\color{clNavy}Executed Mitigation Strategy} \\
+    \midrule
+    Requirements & Scope creep into online payments, university SSO, or automated AI account bans & Medium & High & \textbf{Avoidance:} Explicit Context Model boundary (offline settlement, human-only sanctions, \texttt{NO-GO} learning gate). \\
+    Technology & Double-booking races, stale meetup overwrites, or polyglot image uploads & Medium & Catastrophic & \textbf{Avoidance:} 5-tier PostgreSQL row locks, Migration~\texttt{0003} partial unique indexes, server-side Pillow re-encoding. \\
+    Tools / Ops & Acceptance tests corrupting daily demo DB/media or revision drift across daily/T1/T2 & High & High & \textbf{Minimisation:} Dedicated audit DBs + Redis \texttt{DB 14}/\texttt{15}; synchronized multi-environment deployment checks. \\
+    People & Author blind spots across a 10-member distributed student team & Medium & High & \textbf{Avoidance:} Strict role separation between implementers, T1/T2/T3 testers, U1/U2 reviewers, and R1/R2 authors. \\
+    Organisational & Evidence drift between historical audit cycles and the final release & High & Serious & \textbf{Minimisation:} Mandatory SHA binding on all test results and figures; explicit open-gate tracking. \\
+    Estimation & Underestimating documentation, clean-machine PoC packaging, and defense preparation & Medium & Serious & \textbf{Contingency:} Reproducible XeLaTeX build pipeline, scripted PoC packaging, and pre-recorded live demo fallback. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\section{Evaluation Against Project Objectives}
+\label{sec:conclusions-objectives}
+
+Table~\ref{tab:objective-achievement} evaluates CampusLoop's delivered system (PoC~v1.0) directly against the six project objectives (\texttt{O1}--\texttt{O6}) established in Chapter~\ref{ch:introduction}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Assessment of delivered outcomes against founding project objectives \texttt{O1}--\texttt{O6}.}
+  \label{tab:objective-achievement}
+  \renewcommand{\arraystretch}{1.18}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[0.9pt]
+    \cltblhdr \textbf{\color{clNavy}ID} & \textbf{\color{clNavy}Objective Focus} & \textbf{\color{clNavy}Outcome} & \textbf{\color{clNavy}Concrete Evidence (PoC~v1.0)} \\
+    \midrule
+    \texttt{O1} & Structured campus catalog \& resilient discovery & Achieved (brand filter partial) & 27-table normalized schema, hybrid lexical + \texttt{BGE} RRF search, and verified \texttt{C56} fail-soft fallback banner. \\
+    \texttt{O2} & Race-free transactional trading lifecycle & Achieved & Five-tier row locks, partial unique single-active-order index, optimistic meetup \texttt{409} protection, and U1 \texttt{C1} closure. \\
+    \texttt{O3} & Private communication \& asynchronous wanted matching & Achieved & PostgreSQL-idempotent WebSocket/REST chat, transactional outbox \texttt{SKIP LOCKED} worker, and live notification sync. \\
+    \texttt{O4} & Auditable moderation \& abuse governance & Achieved & Public/private MinIO bucket isolation, \texttt{423 LOCKED} appeal recovery, dispute cancellation, and append-only audit trails. \\
+    \texttt{O5} & Explainable, fail-closed advisory intelligence & Achieved (Rule/Fallback) & M7/M8/BGE/HY-MT1.5 bounded adapters, transparent $Q_1$--$Q_3$ ($n\ge 3$) price guidance, and strict \texttt{NO-GO} model gate. \\
+    \texttt{O6} & Reproducible, accessible bilingual web application & Achieved (with C06 open) & Generated OpenAPI~3.1 SDK, 12/12 bilingual/Light-Dark Playwright suite, Docker Compose baseline; second-machine \texttt{C06} open. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Overall, CampusLoop delivers a cohesive, technically verified campus second-hand trading Proof-of-Concept that proves database-enforced transactional invariants, server-side governance isolation, and fail-closed advisory AI can coexist cleanly inside a modest containerized footprint.
+
+% -----------------------------------------------------------------------------
+\section{Limitations and Explicit Boundaries}
+\label{sec:conclusions-limitations}
+
+In keeping with honest scientific and engineering reporting, five concrete limitations define the exact boundary of the current release:
+
+\begin{enumerate}
+  \item \textbf{Intentional PoC Functional Boundaries:} Offline payment settlement, physical logistics/courier tracking, and integration with real institutional Single Sign-On (CAS/LDAP/OIDC) or university SMTP mail gateways are deliberately excluded from the PoC scope.
+  \item \textbf{Partial Structured Brand Filter (\texttt{MARKET-004}):} While keyword search, category, condition, price-range, and sort filters are fully operational and verified, dedicated structured brand-attribute filtering remains partially implemented and relies on keyword matching.
+  \item \textbf{Empirical Data Ceiling for Learned AI Models (\texttt{NO-GO} Gate):} Because the PoC operates on controlled synthetic and test datasets containing fewer than 200 audited completed transactions (\texttt{NO\_ELIGIBLE\_L3\_LABELS}), learned price-prediction and learned ranking models remain disabled behind an explicit \texttt{NO-GO} governance gate. Current advisory outputs reflect transparent deterministic rules, active asking-price quartiles, and pre-trained \texttt{BGE} embeddings rather than domain-calibrated supervised models.
+  \item \textbf{Open Release-Closeout Checks:} Two non-blocking closeout checks remain explicitly tracked rather than prematurely closed: independent second-machine cold installation (\texttt{T3 Case~C06}) and final non-author narrow-screen visual recheck of \texttt{U1 Observation~A1} and \texttt{Defect~C1} on the frozen demonstration build.
+  \item \textbf{Backup Recovery Scope Boundary:} Recorded backup and restore validation covers the authoritative PostgreSQL relational database; synchronized disaster recovery across MinIO object-storage buckets (\texttt{campusloop-public} and \texttt{campusloop-private}) is not yet covered by automated restoration tests.
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+\section{Future Work Roadmap}
+\label{sec:conclusions-future}
+
+Evolving CampusLoop from an academic Proof-of-Concept into a live institutional platform naturally partitions into five realistic engineering phases:
+
+\begin{itemize}
+  \item \textbf{Phase~A --- Institutional Identity Federation (CAS / OIDC SSO):} Replace local PoC student-ID registration with university-backed OpenID Connect or CAS federation so campus affiliation, graduation expiry, and verified academic email domains are cryptographically attested at login.
+  \item \textbf{Phase~B --- Escrowed Micro-Payment and Dispute Settlement:} Integrate a compliant third-party campus or digital-wallet escrow gateway tied directly to CampusLoop's existing \texttt{PENDING\_MEETUP} $\rightarrow$ \texttt{COMPLETED} dual-confirmation state machine, eliminating residual cash/transfer coordination friction while preserving dispute holds.
+  \item \textbf{Phase~C --- Audited L3 Data Collection and Supervised Model Calibration:} Once live campus adoption surpasses 200 audited completed transactions across major categories, execute an independent offline cross-validation study on real completed sale prices and click-through logs to formally revisit the \texttt{NO-GO} gate for calibrated price guidance and personalized reranking.
+  \item \textbf{Phase~D --- Cross-Campus Federation, Structured Brand Taxonomy, and Mobile Packaging:} Extend the normalized catalog schema with a dedicated brand/model taxonomy (completing \texttt{MARKET-004}), support multi-campus location zones, and wrap the responsive React~19 client into an installable Progressive Web App (PWA) or React Native mobile client with push notifications for meetup reminders.
+  \item \textbf{Phase~E --- Full-Stack Disaster Recovery and Automated Media Pre-Screening:} Pair PostgreSQL WAL archiving with versioned MinIO bucket replication for complete end-to-end disaster recovery tests, and introduce advisory computer-vision quality checks (blur detection, category suggestion) behind the same strict human-in-the-loop boundary established in Chapter~\ref{ch:implementation}.
+\end{itemize}

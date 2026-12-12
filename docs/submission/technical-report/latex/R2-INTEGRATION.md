@@ -9,25 +9,50 @@
   - `chapters/technical-decisions.tex` (Key Architectural and Technical Decisions)
 - **Bibliography fragment**: `r2-references.bib` (17 real, verified official specifications, IETF RFCs, and peer-reviewed SIGIR papers, 100% cited via `\cite{...}`). R1 should merge `r2-references.bib` into the shared `references.bib` or pass both to `\bibliography{references,r2-references}`.
 - **Verified software baseline (evidence)**: `main@ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6` (`fix: close end-to-end audit regressions`, 2026-11-25).
-- **Delivered PoC revision**: `main@e947573053e6675974a69e5a051b58f9b1370409` (Launcher v1.2.1, 2026-12-08). Design figures and source line references in this guide remain tied to the evidence baseline above; screenshot panels were refreshed on 2026-11-29 (see below).
+- **Delivered PoC submission**: tag `v1.0-poc` (`main@9745d3d`; application code unchanged since `main@e947573053e6675974a69e5a051b58f9b1370409`). Screenshot panels were captured on 2026-11-29 (`ecc22d2`, English panels refreshed after `f721fb4`).
 
-## Publication-Grade Illustrated Figures (with Editable Vector Backups)
+## Dual-Edition Diagrams (JC2001 Vector UML Edition + Nature Illustrated Edition)
 
-All nine figures under `figures/design/` are supplied as **high-resolution illustrated top-journal editorial artwork (`.png` embedded in LaTeX + 300-DPI `.pdf`)** styled after Nature / NeurIPS / SIGIR scientific frameworks (warm Morandi pastel panels, tactile 2.5D domain icons, embedded mini charts/boxplots/gauges, strict UML 2.5.1 and Crow's Foot notation), alongside editable `.svg` and `.mmd` structural backups:
+All **13 system modeling and architecture figures** (aligned strictly with JC2001 Lectures 5--8, Ian Sommerville 10th ed., and OMG UML 2.5.1) are delivered in **two complete, 1-to-1 matched editions**, selectable in LaTeX via the `\designfig{<stem>}` macro (`\def\USEVECTORFIGS{1}` for clean vector UML vs. default Nature illustrated):
 
-- `architecture.png` / `.pdf` / `.svg` — Four-tier runtime topology and authority boundaries
-- `data-model.png` / `.pdf` / `.svg` — ERD Part 1: Catalog, Wanted Posts, and Peer Messaging
-- `data-model-transactions.png` / `.pdf` / `.svg` — ERD Part 2: Offers, Orders, Meetups, Order Events, and Reviews
-- `data-model-governance.png` / `.pdf` / `.svg` — ERD Part 3: Reports, Account Decisions, Appeals, Notifications, and Audits
-- `class-diagram.png` / `.pdf` / `.svg` — UML 2.5.1 class diagram of core SQLAlchemy ORM models
-- `transaction-states.png` / `.pdf` / `.svg` — Authoritative order state machine and `ecc22d2` transition guards
-- `session-sequence.png` / `.pdf` / `.svg` — Same-peer multi-product chat and idempotent messaging sequence
-- `order-meetup-sequence.png` / `.pdf` / `.svg` — Offer reservation, optimistic-versioned meetup, and dual completion sequence
-- `ai-fallback.png` / `.pdf` / `.svg` — Three-lane advisory intelligence pipeline, fallback cascade, and `NO-GO` graduation gate
+1. **Edition 1 — Clean JC2001 Course-Standard Vector UML (`figures/design-vector/*.svg`, true-vector `*.pdf`, `*.png`)**: pure white canvas, Aberdeen Navy/Sky textbook vector notation, exact 3-compartment UML classes, upward hollow-triangle generalisation, hollow-diamond aggregation, solid-diamond composition, `<<include>>`/`<<extend>>` use cases, fork/join activity diagram, dual-final-node state machine, and 3D deployment nodes.
+2. **Edition 2 — Nature / Top-Journal Illustrated Artwork (`figures/design/*.png` + 300-DPI `*.pdf`)**: refined warm Morandi pastel editorial panels and flat domain icons preserving the exact same strict UML 2.5.1 / Sommerville semantics.
+
+Complete 13-figure inventory across both editions:
+
+- `context-model` — System Context Model & Operational Boundaries (Sommerville Ch. 5; explicit out-of-scope offline payment & external SSO)
+- `use-case-diagram` — Composite UML 2.5.1 Use Case Diagram (4 external actors, no DB actor, `<<include>>` base→included & `<<extend>>` extension→base)
+- `architecture` — Four-tier runtime topology and authority boundaries
+- `layered-deployment-views` — Sommerville 4-Layer Architectural Pattern + UML 2.5.1 Physical Deployment Nodes (4+1 Views)
+- `class-diagram` — Strict 3-compartment UML 2.5.1 Class Diagram (`TimestampMixin` generalisation, `Product` ◇— `ProductImage` aggregation, `Order` ◆— `Meetup` composition, associations)
+- `data-model` — ERD Part 1: Catalog, Wanted Posts, and Peer Messaging (Crow's Foot)
+- `data-model-transactions` — ERD Part 2: Offers, Orders, Meetups, Order Events, and Reviews (Migration 0003 partial unique index)
+- `data-model-governance` — ERD Part 3: Reports, Account Decisions, Appeals, Notifications, and Audits (Migrations 0011–0013)
+- `trade-activity-diagram` — End-to-End Campus Trade Business Process (UML Activity Diagram with decision guards & dual-party fork/join bars)
+- `transaction-states` — Authoritative order state machine (`COMPLETED` and `CANCELLED` both terminate at UML final nodes)
+- `session-sequence` — Same-peer multi-product chat and idempotent messaging UML sequence diagram (`alt` 3-way guard)
+- `order-meetup-sequence` — Offer reservation, optimistic-versioned meetup, and dual completion UML sequence diagram
+- `ai-fallback` — Three-lane advisory intelligence pipeline (Pipe-and-Filter + Fail-Soft fallback + explicit `NO-GO` graduation gate)
+
+### Compiling Both Preview Editions
+
+```text
+# 1) Default: Nature / Top-Journal Illustrated Edition
+xelatex -interaction=nonstopmode -halt-on-error r2-preview.tex
+bibtex r2-preview
+xelatex -interaction=nonstopmode -halt-on-error r2-preview.tex
+xelatex -interaction=nonstopmode -halt-on-error r2-preview.tex
+
+# 2) Clean JC2001 Vector UML Edition
+xelatex -interaction=nonstopmode -halt-on-error -jobname=r2-preview-vector "\def\USEVECTORFIGS{1}\input{r2-preview.tex}"
+bibtex r2-preview-vector
+xelatex -interaction=nonstopmode -halt-on-error -jobname=r2-preview-vector "\def\USEVECTORFIGS{1}\input{r2-preview.tex}"
+xelatex -interaction=nonstopmode -halt-on-error -jobname=r2-preview-vector "\def\USEVECTORFIGS{1}\input{r2-preview.tex}"
+```
 
 ## Live Runtime Verification Screenshot Panels (`figures/screenshots/`)
 
-Twelve publication-framed screenshot panels (17 PNG files under `figures/screenshots/`, captured at 2x Retina clarity on daily `:5174` read-only and isolated audit stacks `:5184`/`:5196` on 2026-11-29 — `ecc22d2` application code, English panels refreshed after the `f721fb4` bilingual UI polish in `f0693e5`/`13f8a15`, U1/C1 panels added in `ab6cd30`; zero secrets/cookies) are embedded across Chapters~2 and~3:
+Twelve publication-framed screenshot panels (17 PNG files under `figures/screenshots/`, captured at 2x Retina clarity on daily `:5174` read-only and isolated audit stacks `:5184`/`:5196` at `main@ecc22d2`, zero secrets/cookies) are embedded across Chapters~2 and~3:
 
 - `tr07b_theme_light_dark_pair.png` — 2x2 Light vs Dark mode parity across Student Marketplace (`/market`) and Admin Console (`/admin`, 30-day window)
 - `um07a_chat_buyer_offer.png` & `um08a_order_meetup_version.png` — Peer-grouped 25-item chat + Order `#6051` versioned meetup & history

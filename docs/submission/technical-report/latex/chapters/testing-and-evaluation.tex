@@ -1,0 +1,244 @@
+\chapter{Testing and Evaluation}
+\label{ch:testing}
+
+Rigorous verification and validation are central to CampusLoop's claim of transactional safety and governance accountability. Rather than conflating unit-test pass counts with end-user acceptance or equating advisory fallback checks with statistical model accuracy, our evaluation framework follows Ian Sommerville's four-stage testing taxonomy \cite{sommerville2015} and stratifies all empirical evidence into four distinct classes: (1)~automated technical verification and continuous integration (CI) gates; (2)~isolated role-based security, business-journey, and fail-soft release audits; (3)~independent advisory-intelligence and clean-environment verification; and (4)~non-author human usability testing with closed-loop defect resolution. Crucially, to prevent version drift across development iterations, every historical test batch in this chapter remains strictly bound to its originating audit cycle and PR/Issue record, alongside re-verified checks on CampusLoop PoC~v1.0.
+
+% -----------------------------------------------------------------------------
+\section{Verification vs.\ Validation Strategy and Test Design}
+\label{sec:test-strategy}
+
+In accordance with Sommerville's distinction between \emph{verification} (``Are we building the product right?'') and \emph{validation} (``Are we building the right product?'') \cite{sommerville2015}, CampusLoop separates deterministic specification conformance from real-world human usability:
+
+\begin{itemize}
+  \item \textbf{Verification} validates internal invariants against formal specifications: OpenAPI~3.1 schema contracts \cite{openapi31}, PostgreSQL partial unique indexes and row locks \cite{postgresPartialIndex,postgresExplicitLocking}, Alembic migration continuity (\texttt{0001}--\texttt{0013}), strict Pydantic~V2 validation \cite{pydanticDocs}, and zero-error static analysis (\texttt{Ruff}, \texttt{ESLint}, and \texttt{TypeScript} strict compilation).
+  \item \textbf{Validation} evaluates whether student buyers, student sellers, and campus administrators can safely discover items, negotiate offers, coordinate offline handovers, inspect price benchmarks, and resolve abuse reports under realistic desktop and mobile constraints without author coaching.
+\end{itemize}
+
+Table~\ref{tab:sommerville-stages} maps CampusLoop's executed testing suites across Sommerville's software testing lifecycle, linking each stage to its operational environment, primary scope, and recorded SHA-bound evidence.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Alignment of CampusLoop verification and validation activities to Sommerville's testing stages \cite{sommerville2015}.}
+  \label{tab:sommerville-stages}
+  \renewcommand{\arraystretch}{1.18}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[0.9pt]
+    \cltblhdr \textbf{\color{clNavy}Testing Stage} & \textbf{\color{clNavy}Execution Layer} & \textbf{\color{clNavy}Verified Scope and Audit Evidence} \\
+    \midrule
+    Development: Unit Testing & \texttt{pytest} domain, security, and M7/M8 formula suites & 342 automated backend tests (expanded from 319 after pre-release QA) + M5 38 focused security tests (\texttt{PR~\#135}) covering Argon2id, JWT rotation, optimistic locks, and deprecation math. \\
+    Development: Component \& Interface & OpenAPI~3.1 SDK checks, Pillow validation, bounded RPC adapters & Strict schema rejection (\texttt{extra="forbid"}\,$\rightarrow$\,\texttt{422}), \texttt{BIGINT} overflow handling (\texttt{404}), \texttt{413}/\texttt{415} media boundary rejection, and \texttt{1.5\,s}/\texttt{3.0\,s} M7/M8/BGE timeout fallbacks. \\
+    Development: System \& Regression & Playwright \cite{playwrightDocs} browser E2E suites + CI static gates & 12/12 \texttt{bilingual.spec.ts} checks on PoC~v1.0 (guarding U1 Defect \texttt{C1} Step~4 completion state), 6 display boundary tests, plus multi-session journey, notification, and moderation specs. \\
+    Release Testing (Black-Box \& Fail-Soft) & Isolated T1 (\texttt{:5185}/\texttt{:18025}) and T2 (\texttt{:5184}/\texttt{:18024}) audit stacks & T1 35/36 permission cases (\texttt{C01}--\texttt{C35}); T2 84 unique business cases across 97 log entries (\texttt{PR~\#150}), including \texttt{C56} semantic degradation banner. \\
+    User \& Acceptance Testing & Non-author U1 student walkthroughs (\texttt{PR~\#170}) \& T3 audit (\texttt{PR~\#157}) & 12 structured desktop/mobile walkthrough records surfacing real defects \texttt{B2} and \texttt{C1} (both fixed and regression-guarded); T3 deterministic baseline reproduced; clean-machine \texttt{C06} tracked open. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Equivalence Partitioning and Boundary Value Analysis}
+\label{sec:ep-bva}
+
+To eliminate defect clustering around input boundaries, CampusLoop applies black-box \emph{Equivalence Partitioning} and \emph{Boundary Value Analysis (BVA)} \cite{sommerville2015} across every security-critical API surface. Table~\ref{tab:ep-bva} details the six high-risk parameter domains whose boundary invariants are continuously verified by automated tests and T1/T2 release checks.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Equivalence partitioning and boundary value analysis (BVA) matrix across critical CampusLoop input domains.}
+  \label{tab:ep-bva}
+  \renewcommand{\arraystretch}{1.18}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[0.9pt]
+    \cltblhdr \textbf{\color{clNavy}Input Domain} & \textbf{\color{clNavy}Valid Partition} & \textbf{\color{clNavy}Boundary / Invalid Values} & \textbf{\color{clNavy}Verified Server Response} \\
+    \midrule
+    Entity Path ID (\texttt{BIGINT}) & $1 \le \text{id} \le 2^{63}-1$ & \texttt{0}, \texttt{-1}, $2^{63}$ (\texttt{9223372036\allowbreak 854775808}), non-numeric strings & Clean \texttt{404 NOT\_FOUND} or \texttt{422}; zero unhandled database driver overflow exceptions. \\
+    Image Size \& Resolution & JPEG/PNG, $\le 5\,\text{MiB}$, $\le 25\times 10^6\,\text{px}$ & $5\,\text{MiB} + 1\,\text{B}$ (\texttt{413}), corrupted PNG CRC / polyglot / renamed EXE (\texttt{415}) & Rejected prior to MinIO write; zero unvalidated bytes persisted. \\
+    Asking-Price Sample Size ($n$) & $n \ge 3$ active peer listings (90-day window) & $n \in \{0, 1, 2\}$ (below quartile floor); caller's own active items excluded & Emits discrete $Q_1$--$Q_3$ band iff $n \ge 3$; cleanly suppresses fabricated quartiles otherwise. \\
+    Meetup Optimistic Version ($v$) & Matching current \texttt{version} prior to completion & Stale $v-1$ (\texttt{409 MEETUP\_VERSION\_\allowbreak CONFLICT}); edit after 1-of-2 confirm (\texttt{409}) & Prevents blind overwrite of agreed handover terms and guarantees atomic confirmation. \\
+    Authentication Rate Window & Below configured IP/email threshold in Redis Lua window & Burst logins exceeding fixed-window cap on \texttt{/auth/login} or \texttt{/auth/register} & Returns \texttt{429 TOO\_MANY\_REQUESTS} with retry semantics; preserves valid sessions. \\
+    Payload Schema Rigidity & Defined OpenAPI~3.1 request fields within bounds & Unknown extra JSON keys (\texttt{extra="forbid"}), negative prices, empty message body & Immediate Pydantic~V2 \texttt{422 UNPROCESSABLE\_ENTITY} before service execution. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\section{Automated Maintainer Verification, CI Gates, and Runtime Health}
+\label{sec:test-automated}
+
+Every pull request targeting \texttt{main} passes through reproducible static and dynamic verification gates before integration. Crucially, write-heavy backend and browser test suites execute against dedicated audit PostgreSQL databases and isolated Redis logical databases (\texttt{DB 14}/\texttt{DB 15}), strictly preserving daily demonstration accounts and media volumes.
+
+\begin{itemize}
+  \item \textbf{Backend Automated Verification (\texttt{342} Automated Tests, incl.\ \texttt{M5} \texttt{38} Security Checks):} The core \texttt{pytest} suite exercises authentication lifecycle flows (Argon2id hashing, refresh-token rotation, reuse revocation, and disabled-account \texttt{423 LOCKED} rejection), five-tier concurrency locks (concurrent offers, single active order enforcement, stale meetup \texttt{409} conflicts, and terminal review unlocking), PostgreSQL transactional outbox job deduplication, private media stream authorization, and deterministic M7/M8/BGE timeout fallbacks. Expanded from 319 baseline checks to 342/342 passing checks after pre-release QA hardening (Section~\ref{sec:test-deep-qa}). Earlier in Phase~5, the dedicated M5 security regression package (\texttt{PR~\#135}) independently documented 177 baseline backend checks plus 38 targeted security assertions covering credential handling, RBAC isolation, rate-limiting, sensitive log scrubbing, and audit-log consistency on its isolated candidate.
+  \item \textbf{Frontend Type-Safety, Linting, and OpenAPI SDK Parity:} Static gates enforce \texttt{Ruff} linting on Python services, \texttt{ESLint} and strict \texttt{TypeScript} compilation (\texttt{tsc -b}) across React~19 components, and generated Hey~API SDK parity (\texttt{npm run sdk:generate}) against the backend's exported OpenAPI~3.1 schema, eliminating hand-coded client/server contract drift.
+  \item \textbf{Playwright Browser End-to-End Suites \cite{playwrightDocs}:} Browser automation verifies real multi-page DOM behavior across desktop and mobile viewports:
+  \begin{enumerate}
+    \item \texttt{bilingual.spec.ts} (\texttt{12/12} passing): verifies live Chinese/English switching, zero untranslated key leaks across public and authenticated pages, Light/Dark theme consistency, and the specific regression assertion confirming that completed orders render all four milestone steps---including Step~4 (\emph{Order Completed})---in \texttt{finish} status (closing U1 Defect \texttt{C1}).
+    \item \texttt{display-boundaries} (\texttt{6/6} passing): verifies bounded public-display translation caching, graceful fallback when \texttt{HY-MT1.5} is unreachable, and strict separation of private chat/report content from translation pipelines.
+    \item Live workflow specs (\texttt{journey}, \texttt{m2-notification-\allowbreak sync}, \texttt{m3-phase5}, \texttt{m4-report-\allowbreak pagination}, and \texttt{interface-\allowbreak restoration}): exercise multi-account offer acceptance, meetup synchronization, notification read-state propagation, paginated admin moderation queues, and visual layout preservation.
+  \end{enumerate}
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/screenshots/tr08a_runtime_health_ready.png}
+  \caption[Sanitized local runtime health and readiness diagnostics]{Sanitized local runtime verification on the synchronized PoC~v1.0 deployment: all six core containers report healthy status alongside live \texttt{/ready}, worker \texttt{/healthz}, \texttt{HY-MT1.5}, and \texttt{BGE} readiness diagnostics.}
+  \label{fig:runtime-health}
+\end{figure}
+
+Figure~\ref{fig:runtime-health} confirms the runtime baseline after synchronizing the daily, T1, and T2 environments onto the unified release. All six containerized services (API, matching worker, PostgreSQL~16 + pgvector, Redis, MinIO, and optional semantic/translation adapters) expose machine-readable readiness probes (\texttt{/ready} and worker \texttt{/healthz}) so deployment scripts detect misconfigured credentials or unreachable datastores before user traffic arrives.
+
+% -----------------------------------------------------------------------------
+\section{Isolated Security, Business-Journey, and Fail-Soft Release Audits}
+\label{sec:test-release}
+
+To counter author blind spots, release-level black-box audits were executed by dedicated test roles (\texttt{T1}, \texttt{T2}, and \texttt{T3}) against isolated environments running dedicated ports, PostgreSQL schemas, and Redis databases (\texttt{DB 14}/\texttt{DB 15}).
+
+\subsection{T1 Permission, Role Isolation, and Negative Boundary Audit}
+\label{sec:test-t1}
+
+Executed against the isolated T1 stack (\texttt{:5185}/\texttt{:18025}), the T1 security and data-isolation suite evaluated 36 planned RBAC and negative-boundary test cases (\texttt{C01}--\texttt{C36}). Across the executed matrix, \textbf{35 of 36 cases passed} (\texttt{C01}--\texttt{C35}), confirming that unauthenticated guests receive deterministic \texttt{401} responses on protected routes, standard students are blocked with \texttt{403 FORBIDDEN} on \texttt{/admin/*} endpoints and third-party private orders/evidence streams, disabled accounts receive \texttt{423 LOCKED} across write endpoints while retaining appeal access, and stale meetup mutations trigger \texttt{409 MEETUP\_VERSION\_CONFLICT}. Figure~\ref{fig:security-negative} captures representative live client/API responses across \texttt{403}, \texttt{409}, and \texttt{415} negative boundaries.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/screenshots/tr06a_security_403_409_415.png}
+  \caption[Negative-boundary security verification (403, 409, and 415)]{Negative-boundary verification (\texttt{T1}/\texttt{M5}): deterministic server-side rejection of unauthorized student access to \texttt{/admin} (\texttt{403}), concurrent stale meetup submission (\texttt{409}), and malformed polyglot image upload (\texttt{415}).}
+  \label{fig:security-negative}
+\end{figure}
+
+\subsection{T2 Isolated End-to-End Business Journeys and Fail-Soft Degradation}
+\label{sec:test-t2}
+
+Executed independently in the isolated T2 environment (\texttt{:5184}/\texttt{:18024}) (\texttt{PR~\#150}), the T2 release audit tested the complete multi-actor business catalog across \textbf{84 unique business cases} (recorded across 97 timestamped CSV execution rows including targeted retests). To maintain strict accounting transparency:
+
+\begin{itemize}
+  \item In the initial execution sweep, \textbf{83 cases passed and 1 case was initially blocked} pending targeted defect resolution and environment synchronization.
+  \item Following targeted fixes, all \textbf{13 targeted retest rows passed}, bringing the final reconciled T2 execution matrix to \textbf{84/84 passing}, covering dual-account offer negotiation, atomic single-order locking, meetup rescheduling, mutual review locking, wanted-item background matching, report triage, account disablement with appeal recovery, and administrative CSV/analytics exports.
+  \item Crucially, Case~\texttt{C56} explicitly injected an upstream semantic-scorer outage to verify fail-soft resilience: rather than crashing marketplace search with HTTP~\texttt{500}, the backend fell back cleanly to SQL/BM25 lexical retrieval while returning \texttt{degraded\_mode=true} and rendering a clear non-blocking user banner.
+\end{itemize}
+
+Figure~\ref{fig:search-degrade-pair} contrasts healthy live hybrid retrieval (left) against the verified \texttt{C56} degraded fallback state (right), demonstrating that core campus discovery remains fully operational even when neural embedding services are offline.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.485\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/screenshots/um03a_market_search_filters.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.485\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/screenshots/tr04c_search_semantic_degraded.png}
+  \end{minipage}
+  \caption[Fail-soft search verification (live hybrid vs.\ T2 C56 fallback)]{Fail-soft search verification (\texttt{T2 Case~C56}): healthy live hybrid search with active category, condition, and price filters (left) versus verified lexical-only fallback displaying the non-blocking degraded-mode indicator when the \texttt{BGE} semantic service is unavailable (right).}
+  \label{fig:search-degrade-pair}
+\end{figure}
+
+\subsection{T3 Advisory Baseline Reproduction and Clean-Environment Audit}
+\label{sec:test-t3}
+
+The independent T3 audit (\texttt{PR~\#157}) verified two distinct acceptance concerns: deterministic reproducibility of the M7/M8 advisory baselines and clean-environment installation readiness.
+
+\begin{enumerate}
+  \item \textbf{Deterministic Advisory Reproducibility:} T3 independently reproduced the deterministic M7 weighted ranking formula, M8 condition-age depreciation bounds, asking-price $Q_1$--$Q_3$ minimum sample guard ($n \ge 3$), and fail-closed RPC timeout handling.
+  \item \textbf{Learned-Model Governance Gate (\texttt{NO-GO}):} T3 corroborated that because the repository currently holds fewer than 200 audited completed transactions (\texttt{NO\_ELIGIBLE\_L3\_LABELS}), learned pricing and learned ranking accuracy remain explicitly \texttt{NOT\_EVALUATED / NO-GO}. No synthetic evaluation scores were fabricated to bypass this gate.
+  \item \textbf{Open Clean-Machine Acceptance Item (\texttt{C06}):} Local Docker Compose bootstrap and database migration execution succeeded on the primary integration host; however, independent second-machine cold installation (\texttt{T3 Case~C06}) remains explicitly tracked as an open pre-submission release check rather than claimed complete.
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+\section{Non-Author Usability Evaluation and Closed-Loop Defect Resolution}
+\label{sec:test-usability}
+
+Automated browser checks confirm DOM presence, but cannot evaluate visual clarity, mobile ergonomics, or workflow intuitiveness. Independent student usability testing (\texttt{U1}, \texttt{PR~\#170}) was therefore conducted by a non-author team member across \textbf{6 core student tasks} executed on both desktop (\texttt{1440x900}) and mobile (\texttt{390x844}) viewports---producing \textbf{12 structured task records} and 69 timestamped evidence screenshots against the pre-fix student release candidate.
+
+Rigorous engineering triage separated transient browser-chrome artifacts from genuine application defects, surfacing two actionable product bugs and one minor narrow-viewport layout observation:
+
+\begin{itemize}
+  \item \textbf{Defect \texttt{B2} (Resolved):} Navigation and state-synchronization inconsistency across order-flow transitions was diagnosed from U1 screenshot timestamps, patched, and verified across desktop and mobile journeys.
+  \item \textbf{Defect \texttt{C1} (Resolved and Regression-Guarded):} During mobile task walkthroughs, U1 discovered that once both buyer and seller confirmed handover and the order transitioned to \texttt{COMPLETED}, the frontend Ant Design \texttt{Steps} progress indicator displayed Steps~1--3 with finished checkmarks while erroneously leaving Step~4 (\emph{Order Completed}) rendered in an active/unfinished style. The root cause lay in mapping the terminal status index without overriding Ant Design's default current-step styling. The subsequent fix corrected the terminal step mapping so all four steps render in \texttt{finish} state, and added an explicit assertion in \texttt{bilingual.spec.ts} (\texttt{12/12} passing) to prevent regression. Figure~\ref{fig:u1-defect-closure} documents the complete discovery-to-closure visual chain on mobile viewports.
+  \item \textbf{Observation \texttt{A1} (Tracked Open for Final Recheck):} On narrow mobile screens (\texttt{390x844}), U1 noted slight action-bar crowding near the bottom of the product detail panel requiring vertical scrolling. Final non-author visual sign-off on both \texttt{A1} and \texttt{C1} on the frozen demonstration build is tracked transparently in our closeout checklist.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/screenshots/tr09a_nonauthor_u1_defect_closure.png}
+  \caption[Closed-loop usability defect resolution (U1 Defect C1 on mobile)]{Closed-loop usability defect resolution (\texttt{U1 PR~\#170}): mobile Defect~\texttt{C1} captured during walkthrough showing an unfinished Step~4 indicator on a completed order, alongside the post-fix verification rendering all four finished checkmarks and enabling mutual buyer--seller review submission.}
+  \label{fig:u1-defect-closure}
+\end{figure}
+
+% -----------------------------------------------------------------------------
+\section{Formal Test Cases, 10-Phase Acceptance Protocol, and Pre-Submission Deep QA Audit}
+\label{sec:test-deep-qa}
+
+To provide evaluators with an inspectable test-case matrix and close residual security, boundary, navigation, and cross-platform risks before final submission, CampusLoop formalizes a \textbf{10-phase, 74-step deep acceptance protocol} spanning environment baseline checks (Phase~0), RBAC isolation (Phase~1), the 17-step two-account trading journey (Phase~2), outbox wanted matching (Phase~3), fail-closed AI degradation (Phase~4), moderation and appeals (Phase~5), notification polling isolation (Phase~6), bilingual/theme parity (Phase~7), \texttt{390x844} mobile emulation (Phase~8), Redis/MinIO/WS fault recovery (Phase~9), and CI/clean-machine release gates (Phase~10). Table~\ref{tab:formal-test-cases} summarizes the 14 canonical executable test cases backing that protocol.
+
+{\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.50cm}>{\raggedright\arraybackslash}p{3.25cm}>{\raggedright\arraybackslash}p{4.25cm}>{\raggedright\arraybackslash}p{4.85cm}>{\raggedright\arraybackslash}p{1.22cm}@{}}
+  \caption[Formal executable test case summary matrix (TC-001 through TC-014)]{Formal executable test case matrix (\texttt{TC-001}--\texttt{TC-014}) mapping preconditions, executed inputs, expected invariants, and observed verdicts.}
+  \label{tab:formal-test-cases} \\
+  \toprule[0.9pt]
+  \cltblhdr \textbf{\color{clNavy}Case ID} & \textbf{\color{clNavy}Suite / Target} & \textbf{\color{clNavy}Preconditions \& Input} & \textbf{\color{clNavy}Expected \& Observed Verdict} & \textbf{\color{clNavy}Status} \\
+  \midrule
+  \endfirsthead
+  \toprule[0.9pt]
+  \cltblhdr \textbf{\color{clNavy}Case ID} & \textbf{\color{clNavy}Suite / Target} & \textbf{\color{clNavy}Preconditions \& Input} & \textbf{\color{clNavy}Expected \& Observed Verdict} & \textbf{\color{clNavy}Status} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \texttt{TC-001} & \texttt{journey.spec.ts} & Dual seeded accounts; publish, offer, accept, meetup v1/v2, complete, review & Single-winner lock, \texttt{409} stale meetup, \texttt{COMPLETED+SOLD}, 4/4 steps & PASS \\
+  \texttt{TC-002} & \texttt{m2-notification-\allowbreak sync.spec.ts} & Authenticated student on \texttt{/notifications} vs.\ \texttt{/report} & Date-grouped badges persist across reload; \texttt{/notifications} never polls reports & PASS \\
+  \texttt{TC-003} & \texttt{m3-phase5} / \texttt{auth-search} & Guest + student filtering 10 categories, condition, sort, favourites & URL state restored on Back; hidden/deleted listings excluded from catalog & PASS \\
+  \texttt{TC-004} & \texttt{m4-report-\allowbreak pagination.spec.ts} & Paginated student reports and admin triage queue & Deterministic page boundaries, rationale synced across roles, zero duplicate opens & PASS \\
+  \texttt{TC-005} & \texttt{catalog-display} / UI checks & Live API responses (no Mock stores) across 6 display boundaries & Zero hardcoded fallback products or mock identities; private text un-translated & PASS \\
+  \texttt{TC-006} & \texttt{bilingual.spec.ts} & EN/ZH toggle + Light/Dark switch across 11 pages + completed order & 12/12 passing; zero raw translation keys; U1 Defect~\texttt{C1} 4/4 checkmarks verified & PASS \\
+  \texttt{TC-007} & \texttt{ui-interaction-\allowbreak polish.spec.ts} & Desktop + mobile student cards, modals, and form feedback states & 6/6 layout and interaction polish checks pass without overflow or stale errors & PASS \\
+  \texttt{TC-008} & \texttt{admin-account-\allowbreak protection} / T1 & Guest, student, and admin tokens hitting \texttt{/admin/*} and peer records & Deterministic \texttt{401}/\texttt{403}/\texttt{423}; student \texttt{/admin} login redirects safely to \texttt{/market} & PASS \\
+  \texttt{TC-009} & \texttt{T2 C56} / AI fallback tests & Semantic scorer \texttt{:18789} unavailable or timed out (\texttt{>3.0~s}) & Automatic M7 keyword fallback with visible degraded banner; zero \texttt{5xx} & PASS \\
+  \texttt{TC-010} & \texttt{product-\allowbreak governance} / appeals & Report $\to$ hold / disable $\to$ \texttt{423} 15-min appeal $\to$ dual admin review & Enforces \texttt{actor\_id != reviewer\_id}; append-only \texttt{AuditLog}; session revoked & PASS \\
+  \texttt{TC-011} & \texttt{media-privacy} / \texttt{admin-products-\allowbreak mobile} & \texttt{390x844} viewport + EXIF/polyglot upload + private evidence fetch & EXIF stripped, \texttt{413}/\texttt{415} rejected, private bucket gated; mobile drawer works & PASS \\
+  \texttt{TC-012} & \texttt{pytest backend/\allowbreak tests} & Isolated PG (\texttt{campusloop\_audit\_\allowbreak deepqa2}) + Redis \texttt{DB 14} + MinIO & \textbf{342/342} passing (197 unit + 145 integration; expanded from 319) & PASS \\
+  \texttt{TC-013} & \texttt{test\_deep\_qa\_\allowbreak boundaries.py} & 19 live boundary probes (\texttt{id > 2\textsuperscript{63}-1}, \texttt{page=10\textsuperscript{23}}, \texttt{\textbackslash} LIKE, mixed-case JSON) & Eliminated 16 \texttt{503} crashes + 1 \texttt{415}; \textbf{0 \texttt{5xx}}, 19/19 deterministic responses & PASS \\
+  \texttt{TC-014} & \texttt{return-navigation.\allowbreak spec.ts} & Deep return chains (\texttt{/orders/:id}, meetup/edit/wanted saves, chat context) & \textbf{16/16} passing; \texttt{replace: true} prevents back-button form loops; budget guard & PASS \\
+\end{longtable}
+}
+
+During the pre-submission deep QA audit (2026-12-03, documented in \path{docs/collaboration/phase-5/testing/deep-qa-audit-20261203.md} against an isolated ephemeral stack so daily/T1/T2 databases stayed untouched), live probing uncovered and resolved four defect clusters: (1)~13 API routes bypassing \texttt{load()} previously crashed PostgreSQL with \texttt{NumericValueOutOfRange} (\texttt{503}) on \texttt{>64-bit} IDs or giant pagination offsets, alongside an unescaped backslash in SQL \texttt{LIKE}, unbounded price-advice payloads, case-sensitive JSON \texttt{Content-Type} rejection (\texttt{415}), a Redis client pool leak in \texttt{/health}, and generic \texttt{/orders} fallback links on seeded notifications; (2)~frontend return-navigation gaps dropped \texttt{/orders/:id} origins, allowed Back-button form loops after meetup/listing/wanted saves, reset return state on chat context switches, and sent students from \texttt{/admin} login back into \texttt{403}; (3)~wanted-ad budget forms lacked an upper cap and \texttt{budgetMax >= budgetMin} cross-field validation; and (4)~macOS/Linux launch scripts needed dual-secret generation, POSIX \texttt{.env} loading (replacing GNU-only \texttt{xargs -d}), same-origin \texttt{127.0.0.1} Vite API binding, and LF protection. Post-fix verification passed \textbf{342/342} backend tests, \textbf{207/207} repository-wide Python tests (including T1 \texttt{verify\_data.py}), \textbf{0} Ruff/ESLint/TypeScript warnings, and \textbf{87/87} Playwright executions (64 mocked + 23 live full-stack; 3 opt-in audit-container specs skipped by design); Figure~\ref{fig:eval-metrics-nature} synthesizes these stratified verification totals, boundary probe improvements, fail-closed timeout envelopes, and M8 depreciation curves.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{\designfig{eval-metrics-nature}}
+  \caption[Multi-layer verification, boundary hardening, and M8 depreciation profile]{\textbf{Quantitative verification, boundary hardening, fail-closed latency bounds, and M8 rule profile.} (a)~Stratified pass counts across automated and isolated release audits (T1 \texttt{C36} open); (b)~pre- vs.\ post-fix live boundary probes ($n=19$) eliminating all 16 \texttt{503} server crashes; (c)~enforced runtime timeout/backoff bounds; (d)~exact M8 condition-age retention envelopes (Equation~\ref{eq:price-bounds}) under the explicit \texttt{NO-GO} learned-model gate.}
+  \label{fig:eval-metrics-nature}
+\end{figure}
+
+% -----------------------------------------------------------------------------
+\section{Requirements Traceability and Non-Functional Evaluation Summary}
+\label{sec:test-traceability}
+
+To synthesize Chapters~\ref{ch:requirements}--\ref{ch:testing} for course assessment, Table~\ref{tab:eval-traceability} evaluates satisfaction across all six functional requirement domains (30 traceable REQs) and Sommerville's three non-functional requirement branches, binding every claim strictly to its verified software revision and explicitly surfacing remaining scope boundaries.
+
+\begin{table}[htbp]
+  \centering
+  \caption{End-to-end verification and evaluation summary mapped to functional domains, NFR branches, and audit cycles.}
+  \label{tab:eval-traceability}
+  \renewcommand{\arraystretch}{1.18}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[0.9pt]
+    \cltblhdr \textbf{\color{clNavy}Requirement Group} & \textbf{\color{clNavy}Status} & \textbf{\color{clNavy}Audit Cycle} & \textbf{\color{clNavy}Supporting Evidence \& Honest Boundary} \\
+    \midrule
+    \texttt{AUTH-001}--\texttt{005} (Identity \& RBAC) & Satisfied & v1.0 / \texttt{PR~\#135} & 38 M5 security tests + T1 35/36 RBAC cases; university SSO intentionally out of PoC scope. \\
+    \texttt{MARKET-001}--\texttt{005} (Catalog \& Search) & 4 Full, 1 Partial & v1.0 / T2 Audit & T2 \texttt{C56} fail-soft verified; keyword, category, condition, price, and sort complete; dedicated brand-field filter (\texttt{MARKET-004}) partial. \\
+    \texttt{TRADE-001}--\texttt{006} (Chat, Order, Review) & Satisfied & v1.0 / T2 Audit & 5-tier row locks + Migration \texttt{0003} verified; T2 84/84 final pass; U1 \texttt{C1} fixed and guarded in \texttt{bilingual.spec.ts}. \\
+    \texttt{WANTED-001}--\texttt{004} (Outbox Matching) & Satisfied & v1.0 / T2 Audit & Transactional outbox + \texttt{SKIP LOCKED} worker verified in backend pytest and T2 journeys. \\
+    \texttt{GOV-001}--\texttt{005} (Moderation \& Audit) & Satisfied & v1.0 / \texttt{PR~\#135} & Report triage, \texttt{423 LOCKED} appeal loop, dispute cancellation, and audit logging verified across T1/T2/M5. \\
+    \texttt{AI-001}--\texttt{005} (Advisory Intelligence) & Satisfied (Rule/Fallback) & v1.0 / \texttt{PR~\#157} & Deterministic M7/M8, hybrid BGE+RRF, HY-MT1.5 cache, and fail-closed timeouts verified; learned accuracy explicitly \texttt{NO-GO} ($<200$ L3 trades). \\
+    Product NFRs (Security, Usability, Reliability) & Satisfied (with noted gates) & v1.0 / U1 Audit & Bilingual/Light-Dark parity (\texttt{12/12}), \texttt{403}/\texttt{409}/\texttt{415}/\texttt{429} controls, and DB isolation verified; U1 \texttt{A1} mobile scroll note queued for recheck. \\
+    Organisational \& External NFRs & Satisfied (with open C06) & v1.0 / \texttt{PR~\#157} & Docker Compose reproducibility, OpenAPI SDK parity, and PII log hygiene verified; second-machine clean install (\texttt{T3 C06}) tracked open. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{clbox}{Evaluation Integrity Principle}
+No planned test count is reported as an executed pass count, and no automated fallback check is portrayed as statistical machine-learning accuracy. By preserving original audit traceability (\texttt{PR~\#135}, T2 \texttt{PR~\#150}, T3 \texttt{PR~\#157}, U1 \texttt{PR~\#170}) alongside PoC~v1.0 verification and explicitly surfacing open gates (\texttt{NO-GO} L3 gate, \texttt{T3 C06}, \texttt{U1 A1}), CampusLoop's evaluation provides an auditable, scientifically defensible engineering record.
+\end{clbox}

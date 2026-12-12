@@ -3,6 +3,8 @@
 \ProvidesPackage{manual-style}[2026/11/28 CampusLoop Publication-Grade Manual Style]
 
 \RequirePackage{fontspec}
+% Emit PDF /ActualText so Windows Times New Roman's shared glyph index maps ASCII ';' (U+003B) accurately instead of Greek U+037E
+\XeTeXgenerateactualtext=1
 \setmainfont{Times New Roman}
 \IfFontExistsTF{Segoe UI}{\setsansfont{Segoe UI}}{\setsansfont{Arial}}
 \IfFontExistsTF{Consolas}{\setmonofont[Scale=0.86]{Consolas}}{\setmonofont[Scale=0.86]{Courier New}}
@@ -54,7 +56,7 @@
 \makeatletter
 \def\ps@clmanual{%
   \def\@oddhead{\vbox{\hbox to \textwidth{%
-    {\footnotesize\sffamily\color{clSlate}CampusLoop PoC User Manual \quad$\cdot$\quad \texttt{main@e947573}}\hfill
+    {\footnotesize\sffamily\color{clSlate}CampusLoop User Manual \quad$\cdot$\quad Group~5}\hfill
     {\footnotesize\sffamily\color{clSlate}\leftmark}%
   }\vspace{3pt}{\color{clRule}\hrule height 0.45pt}}}%
   \def\@evenhead{\@oddhead}%
@@ -135,7 +137,7 @@
 \newcommand{\umslot}[6]{%
   \IfFileExists{figures/screenshots/#1}{%
     \begin{tcolorbox}[colback=white,colframe=clRule,boxrule=0.6pt,arc=2pt,left=2pt,right=2pt,top=1.5pt,bottom=1.5pt,before skip=1pt,after skip=1pt]
-      \centering\includegraphics[width=\linewidth,height=3.25cm,keepaspectratio]{figures/screenshots/#1}
+      \centering\includegraphics[width=\linewidth,height=3.95cm,keepaspectratio]{figures/screenshots/#1}
     \end{tcolorbox}%
   }{%
     \begin{tcolorbox}[
@@ -158,7 +160,7 @@
 \newcommand{\umslotcompact}[6]{%
   \IfFileExists{figures/screenshots/#1}{%
     \begin{tcolorbox}[colback=white,colframe=clRule,boxrule=0.6pt,arc=2pt,left=2pt,right=2pt,top=2pt,bottom=2pt,before skip=1pt,after skip=1pt]
-      \centering\includegraphics[width=\linewidth,height=3.55cm,keepaspectratio]{figures/screenshots/#1}
+      \centering\includegraphics[width=\linewidth,height=4.25cm,keepaspectratio]{figures/screenshots/#1}
     \end{tcolorbox}%
   }{%
     \begin{tcolorbox}[

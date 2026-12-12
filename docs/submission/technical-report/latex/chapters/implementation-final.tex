@@ -1,0 +1,273 @@
+\chapter{Implementation and Advisory Intelligence}
+\label{ch:implementation}
+
+This chapter explains how CampusLoop's Proof-of-Concept translates Chapter~\ref{ch:design}'s architecture into modular frontend, backend, database, worker, media, and advisory intelligence subsystems---without pasting raw source code, in accordance with JC2001 guidelines. All module paths, routes, contracts, and algorithms reflect the verified PoC~v1.0 codebase.
+
+\section{Technology Stack, Page Routes, and Software Reuse}
+\label{sec:impl-stack}
+
+CampusLoop adopts a modern typed stack chosen for rapid contract verification and single-command local reproducibility:
+\begin{itemize}
+  \item \textbf{Backend:} Python~3.12, FastAPI \cite{fastapiDocs}, SQLAlchemy~2.0 \cite{sqlalchemy20} (PostgreSQL~16 + \texttt{pgvector} \cite{pgvectorDocs}, 13 Alembic migrations), Pydantic~V2 \cite{pydanticDocs} (\texttt{StrictInput} with \texttt{extra="forbid"}), Redis~7.4 \cite{redisDocs}, MinIO S3 \cite{minioDocs}, Pillow media sanitizer, and \texttt{pytest}/\texttt{httpx}.
+  \item \textbf{Frontend:} React~19 \cite{reactDocs}, TypeScript, React Router~7, Ant Design~6 \cite{antdDocs}, Zustand session store, Vite bundler, custom bilingual \texttt{localize()} i18n module, OpenAPI~3.1 SDK generated via \texttt{@hey-api} \cite{heyapiDocs}, and Playwright E2E tests \cite{playwrightDocs}.
+\end{itemize}
+
+Table~\ref{tab:routes} maps all 11 primary application routes to their role guards and user capabilities, while Table~\ref{tab:design-patterns} traces five classical GoF design patterns \cite{gamma1994} and four Sommerville reuse tiers \cite{sommerville2015} across production modules.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.06}
+  \caption{Primary frontend route map, authorization guards, and functional scope (\texttt{frontend/src/}).}
+  \label{tab:routes}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Route} & \textbf{\color{clNavy}Access Role} & \textbf{\color{clNavy}Implemented UI Capabilities} \\
+    \midrule
+    \texttt{/market} & Guest / Student & Paginated public catalog, keyword/hybrid/semantic search, category/condition/price filters, sort, and favourites. \\
+    \texttt{/product/:id} & Guest / Student & Sanitized multi-image gallery, seller trust summary, favourite toggle, contact seller, and violation report entry. \\
+    \texttt{/wanted} & Guest / Student & Public wanted-post discovery; authenticated posting, editing, closing, and async worker match inspection. \\
+    \texttt{/price-advice} & Authenticated & Live 90-day same-category asking-price Q1--Q3 reference ($n\ge 3$) and optional M8 condition-age depreciation rule. \\
+    \texttt{/chat}, \texttt{/chat/:id} & Authenticated & Peer-grouped real-time WebSocket timeline, \texttt{Discussing} listing switcher, image attachment, and formal offer cards. \\
+    \texttt{/transactions}, \texttt{/:id} & Authenticated & Buyer/seller order center, 4-stage progress stepper, versioned meetup editor/confirmer, dual completion, and 4-dimension reviews. \\
+    \texttt{/notifications} & Authenticated & Date-grouped, categorized trade/governance alerts with synchronized unread badges and mark-read actions. \\
+    \texttt{/report} & Authenticated & Violation submission with private evidence upload and reporter-facing status/rationale tracking. \\
+    \texttt{/account/decisions} & Student (incl.\ \texttt{423}) & Displays account warnings/suspensions and scoped 15-minute appeal submission workflow. \\
+    \texttt{/admin/*} & \texttt{ADMIN} only & Operational 30-day ECharts dashboard with Excel export, report triage, listing holds, user sanctions, dispute resolution, appeal review, and audit log viewer. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.06}
+  \caption{Concrete GoF design patterns implemented across CampusLoop \cite{gamma1994,sommerville2015}.}
+  \label{tab:design-patterns}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Pattern} & \textbf{\color{clNavy}CampusLoop Modules} & \textbf{\color{clNavy}Architectural Decoupling Achieved} \\
+    \midrule
+    Strategy & \texttt{catalog\_\allowbreak semantic.py}, \texttt{listing\_price\_\allowbreak reference.py}, \texttt{m8\_baseline/\allowbreak engine.py} & Switches among \texttt{keyword}, \texttt{semantic}, and \texttt{hybrid} RRF ranking and separates asking quartiles from depreciation rules without route branching. \\
+    Adapter & \texttt{services/\allowbreak ai\_adapters.py}, \texttt{catalog\_translation\_\allowbreak server.py} & Wraps external M7/M8 RPC, BGE \texttt{/score}, and \texttt{HY-MT1.5} endpoints in uniform timeout-bounded, fail-closed internal DTOs. \\
+    Observer & \texttt{services/\allowbreak matching\_jobs.py}, \texttt{routes/\allowbreak realtime.py} & SQLAlchemy \texttt{before\_flush}/\texttt{after\_flush\_\allowbreak postexec} hooks stage outbox jobs; \texttt{/ws} cursor polling pushes live \texttt{MESSAGE\_CREATED} frames. \\
+    Fa\c{c}ade & \texttt{frontend/src/sdk/\allowbreak index.ts} & Exposes typed SDK methods while encapsulating cookie refresh retries, CSRF headers, \texttt{AbortController} cancellation, and \texttt{Idempotency-Key} retries. \\
+    Command / Audit & \texttt{services/\allowbreak moderation.py}, \texttt{order\_events}, \texttt{auth\_audits} & Captures sanctions, overrides, and order transitions as immutable records with actor, rationale, policy basis, and appeal linkage. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Frontend SDK, GUI Design, and Bilingual/Theme Parity}
+\label{sec:impl-frontend}
+
+UI pages under \texttt{frontend/src/} never assemble raw \texttt{fetch} requests or handwritten DTO interfaces. FastAPI exports OpenAPI~3.1 \cite{openapi31} into \texttt{frontend/src/sdk/generated/sdk.gen.ts}, over which \texttt{sdk/index.ts} layers four client reliability mechanisms: (1)~in-memory session restoration via \texttt{restoreBrowser\allowbreak Session} using the \texttt{HttpOnly} cookie and \texttt{X-CampusLoop-Browser} header; (2)~scoped \texttt{401}/\texttt{423} cleanup preventing public fetches from clearing active sessions; (3)~per-query \texttt{AbortController} cancellation in \texttt{useRemote} and retry-safe \texttt{useAttemptKey()} idempotency headers; and (4)~cycle-free return navigation in \texttt{BackLink.tsx} (capped at depth~8, rejecting external origins).
+
+Visually, the interface implements CampusLoop's Aurora-Porcelain design system (\texttt{frontend/src/theme/aurora.css}) targeting WCAG~2.1~AA contrast \cite{wcag21}, synchronized Light/Dark modes persisted via \texttt{themeStore.ts}, responsive desktop (\texttt{1440$\times$900}) and mobile (\texttt{390$\times$844}) layouts, and Chinese/English switching via \texttt{language.ts} paired with optional local \texttt{HY-MT1.5-1.8B} catalog translation (\texttt{:18790}). The translation server enforces strict \texttt{ALLOWED\_ORIGINS} CORS, JSON-only requests, 10-second socket timeouts, deterministic span masking (preserving currency figures and model codes), per-item failure isolation, and a strict public-catalog-only boundary so private chats, reports, and appeals never leave PostgreSQL. Figures~\ref{fig:impl-themes} and~\ref{fig:impl-bilingual-mobile} verify live Light/Dark parity and responsive bilingual rendering on the daily stack (\texttt{:5174}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/screenshots/tr07b_theme_light_dark_pair.png}
+  \caption[Verified Light and Dark theme parity across student and admin views]{\textbf{Verified Light and Dark theme parity across student and administrator views (\texttt{TR-01A/B}, \texttt{TR-07B}; daily \texttt{:5174}).} (a--b)~Student Marketplace (\texttt{/market}) in English Light and Dark modes showing 403 active listings and preserved seller nicknames; (c--d)~Administrator Console (\texttt{/admin}, 30-day window) showing ECharts analytics and Excel export.}
+  \label{fig:impl-themes}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/screenshots/tr07a_responsive_bilingual_pair.png}
+  \caption[Live bilingual display translation and mobile responsive layout]{\textbf{Live bilingual display translation and mobile responsive verification (\texttt{TR-07A}; daily \texttt{:5174}).} (a--b)~Listing~\texttt{\#2059} toggled between English (via local \texttt{HY-MT1.5-1.8B}) and Chinese while leaving PostgreSQL records and prices untouched; (c)~Mobile \texttt{390$\times$844} layout with sticky 5-tab navigation and zero horizontal overflow.}
+  \label{fig:impl-bilingual-mobile}
+\end{figure}
+
+\section{Authoritative Backend Chains, Concurrency, Worker, and Media Pipelines}
+\label{sec:impl-backend}
+
+Modular FastAPI routers (\texttt{auth.py}, \texttt{market.py}, \texttt{transactions.py}, \texttt{governance.py}, \texttt{moderation.py}, \texttt{admin\_console.py}, \texttt{intelligence.py}, \texttt{realtime.py}) validate all JSON payloads through Pydantic~V2 \texttt{StrictInput} (\texttt{extra="forbid"}) in line with OWASP Top~Ten input-validation and access-control guidance \cite{owaspTopTen2021}, enforce signed 64-bit \texttt{BIGINT} path bounds ($1 \le \text{id} \le 2^{63}-1 \to \texttt{404}$), and normalize domain errors through \texttt{BusinessError}. Table~\ref{tab:source-chains} traces all six authoritative end-to-end source chains across UI, SDK, backend handlers, PostgreSQL tables, and failure guards.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.2pt}
+  \renewcommand{\arraystretch}{1.06}
+  \caption{Six verified end-to-end implementation chains.}
+  \label{tab:source-chains}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{4.85cm}>{\raggedright\arraybackslash}p{3.10cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Workflow} & \textbf{\color{clNavy}UI $\to$ SDK $\to$ Backend Handler} & \textbf{\color{clNavy}Persisted Tables} & \textbf{\color{clNavy}Enforced Failure / Auth Guard} \\
+    \midrule
+    1. Browser Session & \texttt{Account\allowbreak Pages.tsx}, \texttt{sdk/index.ts} $\to$ \texttt{login}, \texttt{refresh\allowbreak Session}, \texttt{restoreBrowser\allowbreak Session} $\to$ \texttt{auth.py} & \texttt{users}, \texttt{auth\_session\_\allowbreak families}, \texttt{refresh\_\allowbreak sessions}, \texttt{auth\_audits} & Rejects untrusted \texttt{Origin} / missing CSRF header; revokes family on replay; \texttt{401} precedes \texttt{423}. \\
+    2. Listing Publish & \texttt{Market\allowbreak Pages.tsx}, \texttt{ImageQueue.tsx} $\to$ \texttt{uploadImage}, \texttt{create\allowbreak Product} $\to$ \texttt{market.py}, \texttt{storage.py} & \texttt{uploaded\_\allowbreak objects}, \texttt{products}, \texttt{product\_\allowbreak images}, \texttt{idempotency\_\allowbreak records} & Pillow MIME/pixel/EXIF checks; \texttt{owned\_keys()} ownership/purpose guard; \texttt{409} on mutated replay. \\
+    3. Chat \& Offer & \texttt{ChatPages.tsx} $\to$ \texttt{createChat\allowbreak Session}, \texttt{sendMessage}, \texttt{createOffer} $\to$ \texttt{transactions.py} & \texttt{chat\_sessions}, \texttt{chat\_\allowbreak messages}, \texttt{offers}, \texttt{notifications} & Blocks self-contact; checks participant; enforces \texttt{MESSAGE\_ID\_\allowbreak CONFLICT}; dynamic \texttt{EXPIRED} projection. \\
+    4. Unique Reserve & \texttt{ChatPages.tsx} $\to$ \texttt{acceptOffer} $\to$ \texttt{transactions.py::\allowbreak accept\_offer} & \texttt{offers}, \texttt{products}, \texttt{orders}, \texttt{order\_events}, \texttt{idempotency\_\allowbreak records} & Blocks self-accept; locks \texttt{product $\to$ offer}; Migration~\texttt{0003} unique \texttt{offer\_id} \& partial active \texttt{product\_id}. \\
+    5. Meetup \& Review & \texttt{Transaction\allowbreak Pages.tsx} $\to$ \texttt{saveMeetup}, \texttt{confirm\allowbreak Meetup}, \texttt{confirmOrder\allowbreak Complete}, \texttt{createReview} & \texttt{meetups}, \texttt{orders}, \texttt{order\_events}, \texttt{products}, \texttt{reviews} & Rejects post-completion meetup edits (\texttt{409}); stale version confirm (\texttt{409}); dual flags for \texttt{COMPLETED}; allows review if peer disabled. \\
+    6. Governance & \texttt{AdminPages.tsx}, \texttt{AppealsPage.tsx} $\to$ \texttt{resolveReport}, \texttt{adminCreate\allowbreak Account\allowbreak Decision}, \texttt{adminReview\allowbreak Account\allowbreak Appeal} & \texttt{reports}, \texttt{account\_\allowbreak decisions}, \texttt{account\_\allowbreak appeals}, \texttt{auth\_audits}, \texttt{notifications} & Blocks self-report; decouples triage from bans; revokes sessions \& protects orders; dual-admin appeal check. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Three core backend engineering mechanisms uphold reliability across those chains:
+\begin{enumerate}
+  \item \textbf{Deterministic Five-Tier Row-Locking and Idempotency:} Grounded in classical serializable transaction-processing lock hierarchies \cite{gray1992transaction} and modern data-intensive reliability patterns \cite{kleppmann2017ddia}, all multi-row mutations lock strictly in \texttt{auth/user $\to$ product $\to$ offer $\to$ order $\to$ meetup} order \cite{postgresExplicitLocking} (including \texttt{protect\_disabled\_orders} sorted by \texttt{(product\_id, order\_id)}), backed by Migration~\texttt{0003} uniqueness constraints and \texttt{idempotency\_records} SHA-256 payload hashing (\texttt{409 IDEMPOTENCY\_CONFLICT} on mutated key reuse).
+  \item \textbf{Transactional PostgreSQL Outbox Worker:} SQLAlchemy \texttt{before\_flush} and \texttt{after\_flush\_postexec} listeners in \texttt{services/matching\_jobs.py} increment \texttt{matching\_revision} and insert deduplicated \texttt{matching\_jobs} rows atomically with catalog/wanted writes (cleared automatically on rollback). Standalone workers in \texttt{worker/runner.py} claim rows via \texttt{SELECT ... FOR UPDATE SKIP LOCKED}, retry failures with bounded exponential backoff $\Delta t = \min(60, 2^a)$~s up to \texttt{MAX\_ATTEMPTS = 5}, record telemetry in \texttt{ai\_task\_runs}/\texttt{worker\_heartbeats}, and serve \texttt{/healthz}.
+  \item \textbf{EXIF-Stripping Dual-Bucket Media Pipeline:} \texttt{services/storage.py} caps uploads at 5~MiB (\texttt{413}) and $25\times 10^6$~px, catches corrupted/polyglot streams via Pillow (\texttt{415}), applies \texttt{exif\_transpose}, re-encodes to clean RGB JPEG (quality~90, $512\times 512$ Lanczos for avatars), routes product images to \texttt{campusloop-public} and chat/report/appeal evidence to \texttt{campusloop-private} (served solely via authenticated streaming endpoints), enforces \texttt{owned\_keys()}, and deletes orphan objects upon SQL rollback.
+\end{enumerate}
+
+Figures~\ref{fig:impl-chat-order}--\ref{fig:impl-disable-appeal} document representative runtime executions of Chains~2--6 across student trading, async worker matching, sanitized gallery display, and separated administrative governance.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.55\linewidth}
+    \vspace{0pt}
+    \includegraphics[width=\linewidth]{figures/screenshots/um07a_chat_buyer_offer.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.43\linewidth}
+    \vspace{0pt}
+    \includegraphics[width=\linewidth]{figures/screenshots/um08a_order_meetup_version.png}
+  \end{minipage}
+  \caption[Live peer-grouped chat and versioned meetup coordination]{\textbf{Live peer-grouped chat and versioned meetup coordination (\texttt{TR-03A/B}; daily \texttt{:5174}, synthetic accounts).} Left: Buyer view grouping 25 per-listing sessions under one peer with \texttt{Discussing} switcher and accepted offer card. Right: Order~\texttt{\#6051} (\texttt{MEETUP\_ARRANGED}) showing 4-step progress, \texttt{Meetup $\cdot$ version 1}, dual confirmations, and immutable \texttt{Order history}.}
+  \label{fig:impl-chat-order}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \vspace{0pt}
+    \includegraphics[width=\linewidth]{figures/screenshots/um09a_order_completed_review.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \vspace{0pt}
+    \includegraphics[width=\linewidth]{figures/screenshots/um06b_wanted_matches_result.png}
+  \end{minipage}
+  \caption[Dual-party review persistence and async outbox matching]{\textbf{Dual-party review persistence and async outbox matching (\texttt{TR-03C}, \texttt{TR-04A}).} Left (daily \texttt{:5174}): Open 4-dimension review form (\texttt{\#6047}) and persisted mutual reviews (\texttt{\#6046}). Right (isolated T2 \texttt{:5184}): Standalone \texttt{SKIP LOCKED} worker output with hard-constraint tags, non-probability relevance label, and deterministic \texttt{Results version} SHA-256 hash.}
+  \label{fig:impl-reviews-worker}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\linewidth]{figures/screenshots/um04a_product_detail_actions.png}
+  \caption[Sanitized MinIO gallery rendering and buyer actions]{\textbf{Sanitized MinIO gallery rendering and buyer actions (\texttt{TR-02B}; daily \texttt{:5174}, Item~\texttt{\#2083}).} Multi-photo gallery served from \texttt{campusloop-public} after Pillow EXIF stripping, paired with seller trust summary, favourite toggle, scoped chat entry, and violation report control.}
+  \label{fig:impl-public-gallery}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}
+    \vspace{0pt}
+    \includegraphics[width=\linewidth]{figures/screenshots/tr05a_report_triage_loop.png}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \vspace{0pt}
+    \includegraphics[width=\linewidth]{figures/screenshots/tr05c_product_moderation_hold.png}
+  \end{minipage}
+  \caption[Same-ID report triage and separate listing moderation hold]{\textbf{Same-ID report triage and separate listing moderation hold (\texttt{TR-05A}, \texttt{TR-05C}; daily \texttt{:5174}).} Left: Admin resolution of Report~\texttt{\#11026} (with access-logged evidence) mirrored on reporter's \texttt{/report} view without auto-banning. Right: Item~\texttt{\#2089} held via separate listing moderation across admin and seller \texttt{/my-products} views.}
+  \label{fig:impl-report-hold}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/screenshots/tr05b_disable_423_appeal_loop.png}
+  \caption[Account suspension, 423 lockout, scoped appeal, and dual-admin review]{\textbf{End-to-end account suspension, \texttt{423} lockout, scoped appeal, and dual-admin review (\texttt{TR-05B}; T2 \texttt{:5184} \& daily \texttt{:5174}).} (a)~Access-logged advisory risk clues flagging missing inputs explicitly; (b)~Suspended student receives \texttt{423} modal with 15-minute scoped \texttt{appealToken}; (c)~Independent administrator appeal modal enforcing \texttt{decision.actor\_id != reviewer.id}.}
+  \label{fig:impl-disable-appeal}
+\end{figure}
+
+\section{Advisory Intelligence Methods, Algorithms, and Limitations}
+\label{sec:impl-ai}
+
+CampusLoop integrates five advisory capabilities---catalog search, wanted-post matching, price guidance, trust summaries, and admin risk clues---under a strict \emph{advisory-only, fail-closed} pipeline (Figure~\ref{fig:ai-fallback}, Table~\ref{tab:ai-contracts}). Every adapter in \texttt{services/ai\_adapters.py} and \texttt{catalog\_semantic.py} validates input locally before RPC dispatch, bounds PostgreSQL candidate snapshots to $\le 5,000$ eligible rows, enforces hard HTTP timeouts (\texttt{1.5~s} M7/M8, \texttt{3.0~s} BGE), checks returned versions/finite score bounds/ID parity, degrades deterministically on timeout/\texttt{413}/\texttt{5xx}, and rechecks live PostgreSQL visibility before responding.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth]{\designfig{ai-fallback}}
+  \caption[Fail-closed advisory intelligence pipeline and fallback architecture]{\textbf{Fail-closed advisory intelligence pipeline and fallback architecture.} Three sequential filter stages: (a)~Authoritative PG snapshot and pre-RPC hard-constraint gate; (b)~bounded M7/BGE-RRF search, M8 depreciation plus 90-day asking quartiles, and Bayesian trust plus non-enforcing risk clues; (c)~contract validator, live PG visibility recheck, and explicit \texttt{NO-GO} model gate.}
+  \label{fig:ai-fallback}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.2pt}
+  \renewcommand{\arraystretch}{1.06}
+  \caption{Contract and fallback summary for CampusLoop's five advisory intelligence capabilities.}
+  \label{tab:ai-contracts}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{3.55cm}cc>{\raggedright\arraybackslash}X@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Capability} & \textbf{\color{clNavy}Algorithm / Source} & \textbf{\color{clNavy}Timeout} & \textbf{\color{clNavy}Degraded} & \textbf{\color{clNavy}Deterministic Fallback Behaviour} \\
+    \midrule
+    Search (Keyword) & Frozen M7 \texttt{KeywordIndex} & 1.5~s & Cond. & In-process M7 lexical baseline (\texttt{degraded=true}) on timeout, \texttt{413}, or \texttt{5xx}. \\
+    Search (Hybrid) & Optional \texttt{live-bge-\allowbreak small-zh-v1} + RRF & 3.0~s & Cond. & Degrades cleanly to frozen M7 keyword ranking with visible yellow warning banner. \\
+    Wanted Matching & Async worker $\to$ M7 RPC & 1.5~s & Cond. & Checked local M7 fallback; exponential backoff retries up to 5 attempts. \\
+    Price Advice & M8 rule + 90-day asking quartiles & 1.5~s & Always \texttt{true} & \texttt{UNAVAILABLE} on outage; \texttt{INSUFFICIENT\_\allowbreak DATA} if original retail anchor absent. \\
+    Trust Summary & Frozen M8 Bayesian prior & 1.5~s & Cond. & \texttt{NEW\_USER\_\allowbreak NEUTRAL} (3.50) at $n=0$; \texttt{UNAVAILABLE} on RPC failure. \\
+    Admin Risk Clues & Frozen M8 5-threshold rules & 1.5~s & Cond. & Emits \texttt{enforcement\allowbreak Executed=false} clues only; never blocks admin triage. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Hybrid Search (M7 Lexical Baseline + BGE-small-zh RRF)}
+
+The frozen M7 lexical baseline (\texttt{services/m7\_baseline/engine.py}), inspired by classic weighted-field lexical IR principles \cite{robertson2009bm25}, applies Unicode NFKC normalization, lower-casing, Latin/numeric tokenization, and overlapping Han bigrams/unigrams over hard-constraint-eligible listings. Weighting title ($w_{\text{title}}=4$), model ($w_{\text{model}}=2$), category ($w_{\text{cat}}=2$), and description ($w_{\text{desc}}=1$) produces a normalized score bounded strictly to $[0,1]$:
+\begin{equation}
+  s_{\text{kw}}(p, Q) = \frac{1}{9\,|Q|} \sum_{t \in Q} \sum_{f \in \{\text{title}, \text{model}, \text{cat}, \text{desc}\}} w_f \cdot \mathbb{I}\!\left(t \in T_f(p)\right).
+  \label{eq:m7-score}
+\end{equation}
+When \texttt{CATALOG\_SEMANTIC\_URL} is active, \texttt{catalog\_semantic.py} scores hard-constraint-eligible candidates via a local bi-encoder dense embedding service (\texttt{live-bge-small-zh-v1}, derived from BGE C-Pack \cite{xiao2024bge} and Siamese sentence-embedding retrieval \cite{reimers2019sbert}), validates finite cosine bounds $v_p \in [-1.001, 1.001]$, applies dynamic threshold $\tau = \max(0.40,\, \max_j v_j - 0.06)$ plus \texttt{query\_scope()} domain guards, and blends lexical and semantic rankings via Reciprocal Rank Fusion (RRF, $k=60$) \cite{cormack2009rrf}:
+\begin{equation}
+  s_{\text{RRF}}(p) = \frac{1}{60 + r_{\text{vec}}(p)} + \frac{\mathbb{I}\!\left(p \in L\right)}{60 + r_{\text{kw}}(p)}.
+  \label{eq:rrf}
+\end{equation}
+
+\subsection{Price Guidance: M8 Depreciation Rules vs.\ 90-Day Asking Quartiles}
+
+CampusLoop explicitly separates rule-based depreciation from live asking-price statistics. When a seller supplies an original retail anchor $P_0$ (in integer fen), \texttt{m8\_baseline/engine.py} combines condition multipliers $(c_{\text{low}}, c_{\text{mid}}, c_{\text{high}})$ and category retention priors $(a, f_{\min})$ (Table~\ref{tab:price-multipliers}) with age factor $\alpha(m) = 1.0$ (unknown age) or $\max(f_{\min}, a^{m/12})$ for $m \in [0, 600]$~months and defect/accessory penalty $\gamma \in \{0.90, 1.0\}$:
+\begin{equation}
+  L = \text{round\_fen}\!\left(P_0 \cdot c_{\text{low}} \cdot \alpha(m) \cdot \gamma\right), \qquad
+  U = \max\!\Bigl(L,\; \text{round\_fen}\!\left(P_0 \cdot c_{\text{high}} \cdot \alpha(m)\right)\Bigr),
+  \label{eq:price-bounds}
+\end{equation}
+explicitly returning \texttt{LOW\_CONFIDENCE / degraded=true / NO\_ELIGIBLE\_L3\_LABELS}. Independently, \texttt{listing\_price\_reference.py} queries up to 100 active peer \texttt{ON\_SALE} listings in the same category/condition over the trailing 90~days (excluding the caller's own items) and, whenever $n \ge 3$, reports discrete empirical quartiles $Q_1 = p_{\lfloor(n+3)/4\rfloor}$ and $Q_3 = p_{\lfloor(3n+3)/4\rfloor}$ alongside up to five concrete comparables (Figure~\ref{fig:ai-price-ui}).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.08}
+  \caption{Deterministic condition multipliers and category retention priors in M8 price rules.}
+  \label{tab:price-multipliers}
+  \begin{tabularx}{\linewidth}{@{}lccc|>{\raggedright\arraybackslash}Xcc@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Condition} & \textbf{\color{clNavy}$c_{\text{low}}$} & \textbf{\color{clNavy}$c_{\text{mid}}$} & \textbf{\color{clNavy}$c_{\text{high}}$} & \textbf{\color{clNavy}Baseline Category} & \textbf{\color{clNavy}Retention $a$} & \textbf{\color{clNavy}Floor $f_{\min}$} \\
+    \midrule
+    \texttt{new} & 0.88 & 0.95 & 1.00 & \texttt{digital} & 0.78 & 0.25 \\
+    \texttt{like\_new} & 0.75 & 0.85 & 0.93 & \texttt{books} (\texttt{stationery}) & 0.86 & 0.30 \\
+    \texttt{good} & 0.55 & 0.68 & 0.80 & \texttt{household} (\texttt{furniture}, \texttt{bedding}) & 0.85 & 0.25 \\
+    \texttt{fair} & 0.28 & 0.45 & 0.62 & \texttt{clothing} / \texttt{sports} / \texttt{other} & 0.75 / 0.84 / 0.80 & 0.15 / 0.25 / 0.20 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\linewidth]{figures/screenshots/um11a_price_advice_reference.png}
+  \caption[Live 90-day asking-price reference UI]{\textbf{Live 90-day asking-price reference UI (\texttt{TR-04B}; daily \texttt{:5174}, Buyer Xiao Zhou).} Displays empirical asking-price quartiles (CNY~20--35 across $n=7$ active peer listings) and an explicit notice separating seller asking prices from completed L3 sales.}
+  \label{fig:ai-price-ui}
+\end{figure}
+
+\subsection{Bayesian Trust Smoothing, Risk Clues, and the \texttt{NO-GO} Model Gate}
+
+Grounded in online reputation principles \cite{resnick2000reputation}, \texttt{trust\_summary} aggregates valid completed, non-disputed ratings $r_i \in \{1,\dots,5\}$ with Bayesian smoothing around neutral prior $\mu_0 = 3.5$ and pseudo-count $w_0 = 5$:
+\begin{equation}
+  \hat{\mu}_{\text{trust}} = \text{round}\!\left(\frac{17.5 + \sum_{i=1}^{n} r_i}{5 + n},\; 2\right),
+  \label{eq:trust-bayes}
+\end{equation}
+assigning \texttt{NEW\_USER\_NEUTRAL} (\texttt{3.50}) when $n=0$ for cold-start fairness. Administrative risk screening (\texttt{m8-risk-clue-\allowbreak rule-v1}) checks five explicit thresholds (\texttt{failedPayment\allowbreak Count24h} $\ge 3$, \texttt{listingCount1h} $\ge 12$, \texttt{distinctCounterparty\allowbreak Count24h} $\ge 8$, \texttt{sameDeviceAccount\allowbreak Count7d} $\ge 4$, and non-rejected \texttt{reportCount7d} $\ge 3$), keeping uncollected payment/device fields strictly \texttt{null} in \texttt{missingInputs} and returning \texttt{enforcementExecuted=\allowbreak false}.
+
+\begin{clgate}{Explicit Model Graduation Gate: NO-GO / NOT\_EVALUATED}
+  \small
+  While schema validation, hard constraints, timeout degradation, and non-enforcement contracts are verified in PoC~v1.0, CampusLoop maintains a strict \textbf{NO-GO} gate against claiming learned-model predictive accuracy. Synthetic \texttt{L0\_SYNTHETIC} fixtures and demonstration orders never substitute for licensed completed-transaction (\texttt{L3}) labels ($\ge 200$ real orders, $\ge 30$/category), an independent non-author relevance benchmark (NDCG/recall), out-of-sample MAE/MAPE calibration, and formal stakeholder sign-off.
+\end{clgate}
+
+\section{Cross-Platform PoC Packaging and Reproducible Startup}
+\label{sec:impl-crossplatform}
+
+To fulfill the JC2001 \emph{Executable/Runnable Software} requirement across evaluator hosts without code edits, CampusLoop PoC~v1.0 pairs a native Windows one-click GUI launcher (\texttt{CampusLoop\_Launcher.exe}, backed by \texttt{scripts/start-local.ps1} with automatic \texttt{npm ci} and Docker Desktop checks) and a macOS double-click helper (\texttt{CampusLoop\_Start\_macOS.command}) with two POSIX-compliant macOS/Linux launch paths documented in \texttt{scripts/INSTALL-MACOS-LINUX.md} and protected with forced LF line endings (\texttt{scripts/*.sh text eol=lf}) in \texttt{.gitattributes}: (1)~\textbf{Option~A (Docker Compose, recommended):} \texttt{bash scripts/start-local.sh start} provisions both \texttt{AUTH\_SIGNING\_KEY} and \texttt{BASELINE\_RPC\_TOKEN} via \texttt{init\_local.py}, preserves persistent volumes, pins same-origin \texttt{VITE\_API\_BASE\_URL=http://127.0.0.1:8001} for \texttt{SameSite=Strict} cookies, and tracks Vite's PID cleanly for \texttt{stop}/\texttt{status}; (2)~\textbf{Option~B (No-Docker fallback):} \texttt{bash scripts/start-no-docker.sh install \&\& start} provisions a local Python~3.12 virtual environment, PostgreSQL~16, Redis~7, demo seeding (\texttt{seed.py --if-empty --skip-media}), and full API/M7/M8 orchestration via \texttt{serve.py}, keeping core trading, chat, moderation, and keyword search operational while transparently degrading image uploads (without MinIO) and neural search.

@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="620" viewBox="0 0 1160 620">
+<rect x="0" y="0" width="1160" height="620" fill="#FFFFFF"/>
+<rect x="8" y="8" width="1144" height="604" rx="6" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+<text x="580.0" y="34.0" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#1B4965" text-anchor="middle" font-weight="bold">End-to-End Campus Trade Business Process (UML 2.5.1 Activity Diagram)</text>
+<text x="580.0" y="54.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">Business process model (Sommerville Ch. 5 / Lecture 6) with decision guards and parallel dual-party fork/join bars</text>
+<line x1="28.0" y1="66.0" x2="1132.0" y2="66.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<circle cx="56.0" cy="170.0" r="9" fill="#1E293B"/>
+<polyline points="65.0,170.0 104.0,170.0" fill="none" stroke="#1B4965" stroke-width="1.6"/>
+<polygon points="104.0,170.0 95.0,165.0 95.0,175.0" fill="#1B4965"/>
+<rect x="104.0" y="144.0" width="134.0" height="52.0" rx="16" ry="16" fill="#F0F9FF" stroke="#1B4965" stroke-width="1.5"/>
+<text x="171.0" y="167.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Browse / Search</text>
+<text x="171.0" y="181.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Public Listings</text>
+<polyline points="238.0,170.0 272.0,170.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="272.0,170.0 263.0,165.0 263.0,175.0" fill="#1B4965"/>
+<rect x="272.0" y="144.0" width="150.0" height="52.0" rx="16" ry="16" fill="#F0F9FF" stroke="#1B4965" stroke-width="1.5"/>
+<text x="347.0" y="167.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Open Scoped Chat</text>
+<text x="347.0" y="181.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">&amp; Submit Offer</text>
+<polyline points="422.0,170.0 464.0,170.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="464.0,170.0 455.0,165.0 455.0,175.0" fill="#1B4965"/>
+<polygon points="484.0,150.0 504.0,170.0 484.0,190.0 464.0,170.0" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.6"/>
+<text x="484.0" y="138.0" font-family="Arial, Helvetica, sans-serif" font-size="9.5" fill="#1B4965" text-anchor="middle" font-weight="bold">Offer accepted?</text>
+<polyline points="484.0,190.0 484.0,250.0" fill="none" stroke="#475569" stroke-width="1.4"/>
+<polygon points="484.0,250.0 489.0,241.0 479.0,241.0" fill="#475569"/>
+<text x="492.0" y="224.0" font-family="Arial, Helvetica, sans-serif" font-size="9.5" fill="#9E2A2B" text-anchor="start" font-weight="bold">[No]</text>
+<rect x="412.0" y="250.0" width="144.0" height="42.0" rx="16" ry="16" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
+<text x="484.0" y="268.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Reject / Counter /</text>
+<text x="484.0" y="282.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Expire Offer</text>
+<polyline points="412.0,271.0 366.0,271.0" fill="none" stroke="#475569" stroke-width="1.4"/>
+<polygon points="366.0,271.0 375.0,276.0 375.0,266.0" fill="#475569"/>
+<circle cx="354.0" cy="271.0" r="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+<circle cx="354.0" cy="271.0" r="6.5" fill="#1E293B"/>
+<polyline points="504.0,170.0 566.0,170.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="566.0,170.0 557.0,165.0 557.0,175.0" fill="#1B4965"/>
+<text x="534.0" y="162.0" font-family="Arial, Helvetica, sans-serif" font-size="9.5" fill="#0F766E" text-anchor="middle" font-weight="bold">[Yes]</text>
+<rect x="566.0" y="144.0" width="166.0" height="52.0" rx="16" ry="16" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5"/>
+<text x="649.0" y="167.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Lock Product (RESERVED)</text>
+<text x="649.0" y="181.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">&amp; Create Order</text>
+<polyline points="732.0,170.0 776.0,170.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="776.0,170.0 767.0,165.0 767.0,175.0" fill="#1B4965"/>
+<rect x="776.0" y="144.0" width="168.0" height="52.0" rx="16" ry="16" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5"/>
+<text x="860.0" y="167.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Propose / Revise Meetup</text>
+<text x="860.0" y="181.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">(Version v, reset confirms)</text>
+<polyline points="944.0,170.0 1020.0,170.0 1020.0,248.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="1020.0,248.0 1025.0,239.0 1015.0,239.0" fill="#1B4965"/>
+<rect x="860.0" y="248.0" width="256.0" height="6.0" fill="#1E293B" stroke="#1E293B" stroke-width="1.5"/>
+<polyline points="918.0,254.0 918.0,286.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="918.0,286.0 923.0,277.0 913.0,277.0" fill="#1B4965"/>
+<polyline points="1062.0,254.0 1062.0,286.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="1062.0,286.0 1067.0,277.0 1057.0,277.0" fill="#1B4965"/>
+<rect x="844.0" y="286.0" width="144.0" height="46.0" rx="16" ry="16" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+<text x="916.0" y="306.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Buyer Confirms</text>
+<text x="916.0" y="320.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Meetup (v)</text>
+<rect x="998.0" y="286.0" width="134.0" height="46.0" rx="16" ry="16" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+<text x="1065.0" y="306.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Seller Confirms</text>
+<text x="1065.0" y="320.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Meetup (v)</text>
+<polyline points="918.0,332.0 918.0,362.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="918.0,362.0 923.0,353.0 913.0,353.0" fill="#1B4965"/>
+<polyline points="1062.0,332.0 1062.0,362.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="1062.0,362.0 1067.0,353.0 1057.0,353.0" fill="#1B4965"/>
+<rect x="860.0" y="362.0" width="256.0" height="6.0" fill="#1E293B" stroke="#1E293B" stroke-width="1.5"/>
+<polyline points="860.0,365.0 766.0,365.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="766.0,365.0 775.0,370.0 775.0,360.0" fill="#1B4965"/>
+<polygon points="746.0,345.0 766.0,365.0 746.0,385.0 726.0,365.0" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.6"/>
+<text x="746.0" y="400.0" font-family="Arial, Helvetica, sans-serif" font-size="9.5" fill="#1B4965" text-anchor="middle" font-weight="bold">Same version v?</text>
+<line x1="746.0" y1="345.0" x2="746.0" y2="341.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="338.0" x2="746.0" y2="334.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="331.0" x2="746.0" y2="327.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="324.0" x2="746.0" y2="320.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="317.0" x2="746.0" y2="313.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="310.0" x2="746.0" y2="306.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="303.0" x2="746.0" y2="299.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="296.0" x2="746.0" y2="292.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="289.0" x2="746.0" y2="285.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="282.0" x2="746.0" y2="278.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="275.0" x2="746.0" y2="271.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="268.0" x2="746.0" y2="264.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="261.0" x2="746.0" y2="257.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="254.0" x2="746.0" y2="250.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="247.0" x2="746.0" y2="243.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="240.0" x2="746.0" y2="236.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="233.0" x2="746.0" y2="232.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="746.0" y1="232.0" x2="750.0" y2="232.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="753.0" y1="232.0" x2="757.0" y2="232.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="760.0" y1="232.0" x2="764.0" y2="232.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="767.0" y1="232.0" x2="771.0" y2="232.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="774.0" y1="232.0" x2="778.0" y2="232.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="781.0" y1="232.0" x2="785.0" y2="232.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="788.0" y1="232.0" x2="792.0" y2="232.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="795.0" y1="232.0" x2="799.0" y2="232.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="802.0" y1="232.0" x2="806.0" y2="232.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="809.0" y1="232.0" x2="813.0" y2="232.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="816.0" y1="232.0" x2="820.0" y2="232.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="823.0" y1="232.0" x2="827.0" y2="232.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="830.0" y1="232.0" x2="832.0" y2="232.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="832.0" y1="232.0" x2="832.0" y2="228.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="832.0" y1="225.0" x2="832.0" y2="221.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="832.0" y1="218.0" x2="832.0" y2="214.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="832.0" y1="211.0" x2="832.0" y2="207.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="832.0" y1="204.0" x2="832.0" y2="200.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<line x1="832.0" y1="197.0" x2="832.0" y2="196.0" stroke="#9E2A2B" stroke-width="1.4"/>
+<polygon points="832.0,196.0 827.0,205.0 837.0,205.0" fill="#9E2A2B"/>
+<rect x="702.4" y="278.1" width="87.2" height="15.8" rx="4" ry="4" fill="#FEF2F2" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="746.0" y="289.0" font-family="Arial, Helvetica, sans-serif" font-size="8.8" fill="#9E2A2B" text-anchor="middle">[No: 409 stale]</text>
+<polyline points="726.0,365.0 656.0,365.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="656.0,365.0 665.0,370.0 665.0,360.0" fill="#1B4965"/>
+<text x="694.0" y="357.0" font-family="Arial, Helvetica, sans-serif" font-size="9.5" fill="#0F766E" text-anchor="middle" font-weight="bold">[Yes]</text>
+<rect x="474.0" y="336.0" width="182.0" height="58.0" rx="16" ry="16" fill="#FFFBEB" stroke="none"/>
+<line x1="474.0" y1="336.0" x2="479.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="482.0" y1="336.0" x2="487.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="490.0" y1="336.0" x2="495.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="498.0" y1="336.0" x2="503.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="506.0" y1="336.0" x2="511.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="514.0" y1="336.0" x2="519.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="522.0" y1="336.0" x2="527.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="530.0" y1="336.0" x2="535.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="538.0" y1="336.0" x2="543.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="546.0" y1="336.0" x2="551.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="554.0" y1="336.0" x2="559.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="562.0" y1="336.0" x2="567.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="570.0" y1="336.0" x2="575.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="578.0" y1="336.0" x2="583.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="586.0" y1="336.0" x2="591.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="594.0" y1="336.0" x2="599.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="602.0" y1="336.0" x2="607.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="610.0" y1="336.0" x2="615.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="618.0" y1="336.0" x2="623.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="626.0" y1="336.0" x2="631.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="634.0" y1="336.0" x2="639.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="642.0" y1="336.0" x2="647.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="650.0" y1="336.0" x2="655.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="656.0" y1="336.0" x2="656.0" y2="341.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="656.0" y1="344.0" x2="656.0" y2="349.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="656.0" y1="352.0" x2="656.0" y2="357.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="656.0" y1="360.0" x2="656.0" y2="365.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="656.0" y1="368.0" x2="656.0" y2="373.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="656.0" y1="376.0" x2="656.0" y2="381.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="656.0" y1="384.0" x2="656.0" y2="389.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="656.0" y1="392.0" x2="656.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="656.0" y1="394.0" x2="651.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="648.0" y1="394.0" x2="643.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="640.0" y1="394.0" x2="635.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="632.0" y1="394.0" x2="627.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="624.0" y1="394.0" x2="619.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="616.0" y1="394.0" x2="611.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="608.0" y1="394.0" x2="603.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="600.0" y1="394.0" x2="595.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="592.0" y1="394.0" x2="587.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="584.0" y1="394.0" x2="579.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="576.0" y1="394.0" x2="571.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="568.0" y1="394.0" x2="563.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="560.0" y1="394.0" x2="555.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="552.0" y1="394.0" x2="547.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="544.0" y1="394.0" x2="539.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="536.0" y1="394.0" x2="531.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="528.0" y1="394.0" x2="523.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="520.0" y1="394.0" x2="515.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="512.0" y1="394.0" x2="507.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="504.0" y1="394.0" x2="499.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="496.0" y1="394.0" x2="491.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="488.0" y1="394.0" x2="483.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="480.0" y1="394.0" x2="475.0" y2="394.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="474.0" y1="394.0" x2="474.0" y2="389.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="474.0" y1="386.0" x2="474.0" y2="381.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="474.0" y1="378.0" x2="474.0" y2="373.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="474.0" y1="370.0" x2="474.0" y2="365.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="474.0" y1="362.0" x2="474.0" y2="357.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="474.0" y1="354.0" x2="474.0" y2="349.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="474.0" y1="346.0" x2="474.0" y2="341.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="474.0" y1="338.0" x2="474.0" y2="336.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<text x="565.0" y="355.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Offline Campus Handover</text>
+<text x="565.0" y="369.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">&amp; External Settlement</text>
+<text x="565.0" y="383.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">(Outside App Boundary)</text>
+<polyline points="474.0,365.0 414.0,365.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="414.0,365.0 423.0,370.0 423.0,360.0" fill="#1B4965"/>
+<polygon points="394.0,345.0 414.0,365.0 394.0,385.0 374.0,365.0" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.6"/>
+<text x="394.0" y="334.0" font-family="Arial, Helvetica, sans-serif" font-size="9.5" fill="#1B4965" text-anchor="middle" font-weight="bold">Outcome?</text>
+<polyline points="374.0,365.0 272.0,365.0" fill="none" stroke="#9E2A2B" stroke-width="1.4"/>
+<polygon points="272.0,365.0 281.0,370.0 281.0,360.0" fill="#9E2A2B"/>
+<text x="324.0" y="357.0" font-family="Arial, Helvetica, sans-serif" font-size="8.8" fill="#9E2A2B" text-anchor="middle" font-weight="bold">[Dispute/Cancel]</text>
+<rect x="94.0" y="340.0" width="178.0" height="50.0" rx="16" ry="16" fill="#FEF2F2" stroke="#9E2A2B" stroke-width="1.5"/>
+<text x="183.0" y="362.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Escalate DISPUTED /</text>
+<text x="183.0" y="376.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Cancel &amp; Safe Relist</text>
+<polyline points="94.0,365.0 62.0,365.0" fill="none" stroke="#9E2A2B" stroke-width="1.4"/>
+<polygon points="62.0,365.0 71.0,370.0 71.0,360.0" fill="#9E2A2B"/>
+<circle cx="50.0" cy="365.0" r="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+<circle cx="50.0" cy="365.0" r="6.5" fill="#1E293B"/>
+<polyline points="394.0,385.0 394.0,444.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="394.0,444.0 399.0,435.0 389.0,435.0" fill="#1B4965"/>
+<text x="426.0" y="418.0" font-family="Arial, Helvetica, sans-serif" font-size="9.5" fill="#0F766E" text-anchor="start" font-weight="bold">[Proceed]</text>
+<rect x="390.0" y="444.0" width="6.0" height="108.0" fill="#1E293B" stroke="#1E293B" stroke-width="1.5"/>
+<polyline points="396.0,466.0 434.0,466.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="434.0,466.0 425.0,461.0 425.0,471.0" fill="#1B4965"/>
+<polyline points="396.0,526.0 434.0,526.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="434.0,526.0 425.0,521.0 425.0,531.0" fill="#1B4965"/>
+<rect x="434.0" y="446.0" width="152.0" height="40.0" rx="16" ry="16" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+<text x="510.0" y="463.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Buyer Confirms</text>
+<text x="510.0" y="477.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Completion</text>
+<rect x="434.0" y="506.0" width="152.0" height="40.0" rx="16" ry="16" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+<text x="510.0" y="523.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Seller Confirms</text>
+<text x="510.0" y="537.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Completion</text>
+<polyline points="586.0,466.0 624.0,466.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="624.0,466.0 615.0,461.0 615.0,471.0" fill="#1B4965"/>
+<polyline points="586.0,526.0 624.0,526.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="624.0,526.0 615.0,521.0 615.0,531.0" fill="#1B4965"/>
+<rect x="624.0" y="444.0" width="6.0" height="108.0" fill="#1E293B" stroke="#1E293B" stroke-width="1.5"/>
+<polyline points="630.0,498.0 668.0,498.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="668.0,498.0 659.0,493.0 659.0,503.0" fill="#1B4965"/>
+<rect x="668.0" y="472.0" width="166.0" height="52.0" rx="16" ry="16" fill="#EEF2FF" stroke="#3730A3" stroke-width="1.5"/>
+<text x="751.0" y="495.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Order COMPLETED</text>
+<text x="751.0" y="509.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">&amp; Product SOLD</text>
+<polyline points="834.0,498.0 874.0,498.0" fill="none" stroke="#1B4965" stroke-width="1.5"/>
+<polygon points="874.0,498.0 865.0,493.0 865.0,503.0" fill="#1B4965"/>
+<rect x="874.0" y="472.0" width="174.0" height="52.0" rx="16" ry="16" fill="#EEF2FF" stroke="#3730A3" stroke-width="1.5"/>
+<text x="961.0" y="495.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Unlock 4-Dimension</text>
+<text x="961.0" y="509.0" font-family="Arial, Helvetica, sans-serif" font-size="10.2" fill="#1E293B" text-anchor="middle" font-weight="bold">Mutual Reviews</text>
+<polyline points="1048.0,498.0 1094.0,498.0" fill="none" stroke="#1B4965" stroke-width="1.6"/>
+<polygon points="1094.0,498.0 1085.0,493.0 1085.0,503.0" fill="#1B4965"/>
+<circle cx="1106.0" cy="498.0" r="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+<circle cx="1106.0" cy="498.0" r="6.5" fill="#1E293B"/>
+<rect x="28.0" y="578.0" width="1104.0" height="28.0" rx="5" ry="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="580.0" y="596.0" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#475569" text-anchor="middle">● Initial Node   |   Rounded Box: Activity   |   ◇ Decision with [guard] (JC2001 Q10)   |   Heavy Black Bar: Parallel Fork / Join   |   ◉ Final Node</text>
+</svg>

@@ -1,0 +1,284 @@
+\chapter{System Design and Architecture}
+\label{ch:design}
+
+CampusLoop is architected to guarantee transactional correctness under concurrent student access, enforce explicit server-side authorization boundaries, and degrade gracefully whenever auxiliary advisory services fail. Rather than distributing authoritative state across polyglot datastores or letting automated heuristics mutate listings and accounts, the system centralizes all domain state in PostgreSQL~16 while isolating real-time messaging, object storage, asynchronous matching, and advisory ranking behind strict protocol boundaries. Following Ian Sommerville's architectural design methodology \cite{sommerville2015}, Bass et~al.'s quality-attribute reasoning \cite{bass2021architecture}, and Philippe Kruchten's 4+1 View Model \cite{kruchten1995}, this chapter details CampusLoop's architectural views, structural models, security/authorization boundaries, behavioural concurrency protocols, and twelve foundational design decisions verified in CampusLoop PoC~v1.0.
+
+\begin{clbox}{Core Architectural Invariants Verified in CampusLoop PoC~v1.0}
+  \small
+  \begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+    \item \textbf{Single ACID authority:} All 27 SQLAlchemy~2.0 ORM classes (plus the singleton \texttt{matching\_revision} sequence table from Migration~\texttt{0007}) and 13 Alembic migrations reside in PostgreSQL~16; Redis rate-limit counters and advisory RPCs remain strictly non-authoritative.
+    \item \textbf{Schema-backed concurrency:} A five-tier PostgreSQL row-lock hierarchy paired with Migration~\texttt{0003} partial unique indexes eliminates double-booking while permitting safe relisting after cancellation.
+    \item \textbf{Explicit governance separation:} Report resolution never triggers automatic account bans; manual sanctions require structured rationale, session revocation, active-order protection, and independent appeal review.
+  \end{itemize}
+\end{clbox}
+
+\section{4+1 Architectural Views, Patterns, and Runtime Topology}
+\label{sec:design-architecture}
+
+Non-functional quality attributes---chiefly security, transactional consistency, fail-soft reliability, and maintainability---drive CampusLoop's architecture \cite{sommerville2015,bass2021architecture}. Table~\ref{tab:four-plus-one} aligns our complete modeling suite to Kruchten's 4+1 View Model \cite{kruchten1995}. Rather than forcing a single monolithic paradigm, CampusLoop synthesizes four classical architectural patterns:
+\begin{itemize}
+  \item \textbf{Layered Architecture} (security and maintainability): separates presentation, typed interface/CSRF checks, domain services, and authoritative persistence into four concentric layers (Figure~\ref{fig:layered-deployment}(a)), isolating core state in Layer~4 behind strict Layer~2 validation.
+  \item \textbf{Client--Server Architecture} (distributed access): untrusted React browser clients communicate statelessly over HTTPS JSON and authenticated WebSockets (\texttt{/ws}) with FastAPI, avoiding duplicated business rules on client devices.
+  \item \textbf{Repository Architecture} (strong consistency): both synchronous API requests and the asynchronous \texttt{SKIP LOCKED} Matching Worker operate over one shared PostgreSQL~16 repository and dual-bucket MinIO store, guaranteeing atomic multi-table commits.
+  \item \textbf{Pipe-and-Filter Architecture} (media sanitization and fail-closed AI): image uploads flow sequentially through size/pixel limits, Pillow verification, EXIF stripping, JPEG re-encoding, and bucket persistence; advisory requests pass through snapshot extraction, pre-RPC validation, bounded RPC/fallback, contract verification, and live PostgreSQL visibility recheck (Section~\ref{sec:impl-ai}).
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.08}
+  \caption{Mapping CampusLoop's architectural documentation to Kruchten's 4+1 View Model \cite{kruchten1995,sommerville2015}.}
+  \label{tab:four-plus-one}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}4+1 View} & \textbf{\color{clNavy}Primary Models in Report} & \textbf{\color{clNavy}Stakeholder \& NFR Focus} \\
+    \midrule
+    Logical View & UML Class Diagram (Fig.~\ref{fig:class-diagram}), 3 Crow's Foot ERDs (Figs.~\ref{fig:data-model}--\ref{fig:erd-governance}) & Domain abstractions, entity invariants, relational integrity, and schema evolution across Migrations~\texttt{0001}--\texttt{0013}. \\
+    Process View & Activity Diagram (Fig.~\ref{fig:trade-activity}), State Machine (Fig.~\ref{fig:transaction-states}), Sequence Diagrams (Figs.~\ref{fig:session-sequence}--\ref{fig:order-meetup-sequence}) & Runtime concurrency, 5-tier row locking, optimistic meetup versioning, and async \texttt{SKIP LOCKED} outbox execution. \\
+    Development View & 4-Tier Architecture \& 4-Layer View (Figs.~\ref{fig:architecture}, \ref{fig:layered-deployment}(a)), Source Chains (Table~\ref{tab:source-chains}) & Module decomposition across React OpenAPI SDK, FastAPI routers, stateless services, ORM models, and AI adapters. \\
+    Physical View & UML Deployment Nodes (Fig.~\ref{fig:layered-deployment}(b)), Context Model (Fig.~\ref{fig:context-model}) & Container allocation across browser client, Docker Compose/local loopback host, fixed ports, and isolated audit DBs. \\
+    +1 Scenarios & Use Case Model (Fig.~\ref{fig:use-case-diagram}), Live Verification Panels (Ch.~\ref{ch:implementation}--\ref{ch:testing}) & Connects all four views across Guest, Buyer, Seller, Administrator, and Async Worker journeys. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Figure~\ref{fig:architecture} illustrates the four-tier runtime topology and authority boundaries, Figure~\ref{fig:layered-deployment} pairs Sommerville's four-layer pattern with UML~2.5.1 physical deployment nodes, and Table~\ref{tab:runtime-components} summarizes each runtime component's role, protocol, and trust level.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth]{\designfig{architecture}}
+  \caption[Four-tier runtime architecture and authority boundaries]{\textbf{CampusLoop four-tier runtime architecture and authority boundaries.} (a)~Untrusted React SPA client and \texttt{HttpOnly}/CSRF credential gate; (b)~authoritative FastAPI core paired with volatile Redis rate-limit counters; (c)~PostgreSQL~16 ACID primary store, dual-bucket MinIO storage, and \texttt{SKIP LOCKED} worker; (d)~non-authoritative frozen M7/M8 RPCs, optional live BGE scorer, and public-only local display translator.}
+  \label{fig:architecture}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth]{\designfig{layered-deployment-views}}
+  \caption[Four-layer architectural pattern and UML~2.5.1 deployment view]{\textbf{Layered architectural pattern and physical deployment view (Sommerville Ch.~6).} (a)~Four-layer security and abstraction hierarchy placing authoritative storage in Layer~4 behind strict interface validation in Layer~2; (b)~UML~2.5.1 physical deployment nodes mapping browser clients, Docker Compose/local host services, and isolated optional advisory processes with explicit loopback ports.}
+  \label{fig:layered-deployment}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.08}
+  \caption{Runtime component responsibilities, protocols, and authority boundaries.}
+  \label{tab:runtime-components}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.5cm}@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Component} & \textbf{\color{clNavy}Primary Responsibilities} & \textbf{\color{clNavy}Protocol / Port} & \textbf{\color{clNavy}Authority} \\
+    \midrule
+    React~19 Web Client \cite{reactDocs} & Single-page student/admin UI consuming generated OpenAPI SDK \cite{heyapiDocs}; holds JWT strictly in memory. & HTTPS JSON, Cookie, WS & Untrusted client \\
+    FastAPI Core API \cite{fastapiDocs} & Enforces authentication, CSRF checks, RBAC/ownership, state guards, idempotency, and private media streaming. & HTTP/WS (\texttt{:8000}/\texttt{:8001}) & Authoritative logic \\
+    PostgreSQL~16 + pgvector \cite{pgvectorDocs} & Persists all 27 ORM tables (plus singleton \texttt{matching\_revision}); enforces row locks and partial unique indexes. & SQL / TCP (\texttt{:5432}) & Authoritative state \\
+    Redis~7.4 \cite{redisDocs} & Atomic fixed-window auth rate-limit counters (Lua \texttt{INCR}/\texttt{EXPIRE}) and readiness probes; volatile by design. & RESP (\texttt{:6379}) & Ephemeral / volatile \\
+    MinIO Storage \cite{minioDocs} & Dual-bucket S3 storage isolating public listing photos from private chat, report, and appeal evidence. & S3v4 HTTP (\texttt{:19000}) & Binary blob store \\
+    Matching Worker & Standalone process (or local thread) claiming PostgreSQL outbox jobs via \texttt{SKIP LOCKED}; serves \texttt{/healthz}. & SQL + HTTP RPC & Async consumer \\
+    Frozen M7/M8 RPC & Deterministic keyword ranking, depreciation price rules, Bayesian trust scores, and rule-based risk clues. & HTTP RPC (1.5~s) & Advisory only \\
+    Live BGE Scorer & Optional \texttt{live-bge-small-zh-v1} embedding scorer blended with M7 via Reciprocal Rank Fusion \cite{cormack2009rrf,xiao2024bge}. & HTTP JSON (3.0~s) & Advisory only \\
+    Local Translator & Optional \texttt{HY-MT1.5-1.8B} server translating public catalog display text only; never accesses private records. & Local HTTP (\texttt{:18790}) & Display aid only \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Two deployment profiles share identical code via environment-driven Pydantic~V2 settings in \texttt{backend/app/core/config.py} \cite{pydanticDocs}: (1)~a containerized multi-service Docker Compose stack (\texttt{docker-compose.yml}) isolating the API, standalone worker, baseline RPC, PostgreSQL, Redis, and MinIO on an internal bridge network; and (2)~a loopback local profile (\texttt{scripts/start-local.ps1} + \texttt{compose.local.yml}) preserving daily PostgreSQL and MinIO volumes across restarts while keeping write-heavy audit tests restricted to dedicated audit databases and Redis DB14/DB15. Critically, Redis is never treated as a durable message store: WebSocket chat (\texttt{/ws}) authenticates via an initial \texttt{AUTH} frame, persists incoming messages directly to PostgreSQL first, and polls committed \texttt{ChatMessage.id} cursors every 0.5~s with per-batch token re-validation so a Redis restart cannot drop messages or corrupt orders.
+
+\section{Structural Models: UML Class Model and Relational Schema}
+\label{sec:design-data-model}
+
+Following Sommerville's separation between object-oriented class abstractions and relational persistence design \cite{sommerville2015}, CampusLoop specifies its static structure through a strict three-compartment UML~2.5.1 Class Diagram (Figure~\ref{fig:class-diagram}) and three domain-focused Crow's Foot ERDs reconciled against all 27 SQLAlchemy~2.0 ORM classes and 13 Alembic migrations (\texttt{0001}--\texttt{0013}).
+
+\subsection{Core Domain Class Model (UML~2.5.1)}
+
+Figure~\ref{fig:class-diagram} renders all four OMG UML~2.5.1 structural relationships \cite{uml251}:
+\begin{itemize}
+  \item \textbf{Generalisation (hollow triangle):} \texttt{User}, \texttt{Product}, and \texttt{ChatSession} inherit shared audit timestamps (\texttt{createdAt}, \texttt{updatedAt}) from \texttt{<<mixin>> TimestampMixin} (\texttt{backend/app/models/\allowbreak mixins.py}); \texttt{Order}, \texttt{Offer}, and \texttt{Meetup} likewise inherit \texttt{TimestampMixin}, whereas \texttt{ProductImage} and \texttt{ChatMessage} extend \texttt{Base} directly.
+  \item \textbf{Aggregation (hollow diamond):} \texttt{Product} (\texttt{1}) aggregates \texttt{0..5} \texttt{ProductImage} records, reflecting independent object ownership tracked in \texttt{uploaded\_objects} and MinIO.
+  \item \textbf{Composition (solid diamond):} \texttt{Order} (\texttt{1}) composes \texttt{0..1} \texttt{Meetup}, capturing strict whole--part lifecycle dependence where a meetup cannot exist without its parent order.
+  \item \textbf{Associations with multiplicities:} \texttt{User} (\texttt{1}) owns \texttt{0..*} \texttt{Product}; \texttt{Product} (\texttt{0..1}) scopes \texttt{0..*} \texttt{ChatSession}; \texttt{ChatSession} (\texttt{1}) negotiates \texttt{0..*} \texttt{Offer}; \texttt{Offer} (\texttt{1}) maps to \texttt{0..1} \texttt{Order}; and \texttt{Product} (\texttt{1}) links to \texttt{0..*} historical \texttt{Order} records (at most one active under Migration~\texttt{0003}).
+\end{itemize}
+Consistent with FastAPI's layered service architecture, multi-entity domain operations shown in the lower class compartments (such as \texttt{Product.reserve()} and \texttt{Order.confirmComplete()}) are executed by stateless service functions under \texttt{backend/app/services/}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\linewidth]{\designfig{class-diagram}}
+  \caption[Core domain UML~2.5.1 Class Diagram]{\textbf{Core domain UML~2.5.1 Class Diagram (Sommerville Ch.~5).} Strict three-compartment classes showing upward \texttt{TimestampMixin} generalisation, \texttt{Product}--to--\texttt{ProductImage} hollow-diamond aggregation, \texttt{Order}--to--\texttt{Meetup} solid-diamond composition, and associations with verified multiplicities.}
+  \label{fig:class-diagram}
+\end{figure}
+
+\subsection{Relational Schema Inventory and Crow's Foot ERDs}
+
+Table~\ref{tab:schema-summary} inventories all 27 SQLAlchemy~2.0 ORM classes (28 physical tables including \texttt{matching\_revision}) across six domains \cite{sqlalchemy20}, and Figures~\ref{fig:data-model}--\ref{fig:erd-governance} detail the three relational sub-schemas:
+\begin{enumerate}
+  \item \textbf{Catalog, Wanted Posts, and Messaging (Figure~\ref{fig:data-model}):} PostgreSQL enforces unique \texttt{(product\_id, buyer\_id)} and \texttt{(wanted\_id, buyer\_id)} constraints on \texttt{chat\_sessions} so every \texttt{Offer} inherits an immutable \texttt{product\_id}, while \texttt{ChatPages.tsx} groups sessions by \texttt{peer.id} into one compact timeline. Migration~\texttt{0003} makes \texttt{chat\_messages.client\_msg\_id} \texttt{NOT NULL} and unique per \texttt{(sender\_id, client\_msg\_id)}.
+  \item \textbf{Transactions, Meetups, and Reviews (Figure~\ref{fig:erd-transactions}):} Migration~\texttt{0003} imposes a \texttt{UNIQUE} constraint on \texttt{orders.offer\_id} and a PostgreSQL partial unique index \cite{postgresPartialIndex} on \texttt{orders(product\_id)} where \texttt{status NOT IN ('CANCELLED', 'DISPUTED')}, preventing double-booking while retaining full cancelled/disputed history and permitting clean relisting.
+  \item \textbf{Governance, Appeals, and Audits (Figure~\ref{fig:erd-governance}):} \texttt{reports.target\_id} uses application-validated polymorphic targeting across \texttt{USER}, \texttt{PRODUCT}, \texttt{ORDER}, and \texttt{CHAT\_MESSAGE}; Migration~\texttt{0013} enforces active-only duplicate report prevention; and Migration~\texttt{0012} binds each \texttt{AccountAppeal} via a \texttt{NOT NULL UNIQUE} \texttt{decision\_id} while tracking distinct \texttt{actor\_id}, \texttt{revoked\_by}, and independent \texttt{reviewed\_by} administrators.
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.06}
+  \caption{Complete 27-class SQLAlchemy ORM schema across Migrations \texttt{0001}--\texttt{0013}.}
+  \label{tab:schema-summary}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Domain} & \textbf{\color{clNavy}ORM Tables (27 Classes)} & \textbf{\color{clNavy}Key Enforced Constraints} \\
+    \midrule
+    Identity \& Sessions (5) & \texttt{users}, \texttt{auth\_session\_\allowbreak families}, \texttt{refresh\_\allowbreak sessions}, \texttt{auth\_audits}, \texttt{uploaded\_\allowbreak objects} & Lower-cased unique email; SHA-256 rotating refresh tokens; family revocation; upload ownership \& purpose binding. \\
+    Catalog \& Wanted (4) & \texttt{products}, \texttt{product\_\allowbreak images}, \texttt{favorites}, \texttt{wanted\_posts} & Composite unique \texttt{(user\_id, product\_id)}; soft delete (\texttt{deleted\_at}) and \texttt{moderation\_\allowbreak blocked} flags. \\
+    Messaging (3) & \texttt{chat\_sessions}, \texttt{chat\_\allowbreak messages}, \texttt{chat\_read\_\allowbreak cursors} & Unique per-listing/wanted sessions; Migration~\texttt{0003} \texttt{NOT NULL} unique \texttt{(sender\_id, client\_msg\_id)}. \\
+    Transactions (5) & \texttt{offers}, \texttt{orders}, \texttt{order\_\allowbreak events}, \texttt{meetups}, \texttt{reviews} & Unique \texttt{orders.offer\_id}; partial unique active \texttt{orders.product\_id}; unique \texttt{meetups.order\_id} \& \texttt{(order\_id, reviewer\_id)}. \\
+    Governance \& Alerts (4) & \texttt{reports}, \texttt{account\_\allowbreak decisions}, \texttt{account\_\allowbreak appeals}, \texttt{notifications} & Migration~\texttt{0012} unique \texttt{decision\_id}; Migration~\texttt{0013} active-only report dedupe; polymorphic \texttt{target\_id}. \\
+    Async Ops (6) & \texttt{idempotency\_\allowbreak records}, \texttt{matching\_\allowbreak jobs}, \texttt{matching\_\allowbreak results}, \texttt{matching\_\allowbreak notifications}, \texttt{ai\_task\_runs}, \texttt{worker\_\allowbreak heartbeats} & Unique \texttt{(event\_key, wanted\_id)} outbox deduplication; SHA-256 request payload hashes; paired with \texttt{matching\_revision} (\texttt{0007}). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\linewidth]{\designfig{data-model}}
+  \caption[ERD Part~1: Catalog, Wanted Posts, and Peer Messaging]{\textbf{Entity-Relationship Diagram (Part~1): Catalog, Wanted Posts, and Peer Messaging.} Reconciled with Migrations~\texttt{0001} and~\texttt{0003} across identity root, catalog discovery, and per-listing \texttt{chat\_sessions} with idempotent \texttt{(sender\_id, client\_msg\_id)} delivery.}
+  \label{fig:data-model}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\linewidth]{\designfig{data-model-transactions}}
+  \caption[ERD Part~2: Negotiation, Reservation, Meetup, and Review]{\textbf{Entity-Relationship Diagram (Part~2): Negotiation, Reservation, Meetup, and Review.} Highlights Migration~\texttt{0003} invariants: unique \texttt{orders.offer\_id} and partial unique active \texttt{orders(product\_id)} supporting historical preservation and safe relisting.}
+  \label{fig:erd-transactions}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\linewidth]{\designfig{data-model-governance}}
+  \caption[ERD Part~3: Governance, Appeals, Notifications, and Audits]{\textbf{Entity-Relationship Diagram (Part~3): Governance, Appeals, Notifications, and Audits.} Reconciled with Migrations~\texttt{0011}--\texttt{0013}, showing polymorphic report targets, active-only deduplication, strict 1-to-0..1 decision-to-appeal binding, and independent reviewer separation.}
+  \label{fig:erd-governance}
+\end{figure}
+
+\section{Authentication, Session Security, and Authorization Matrix}
+\label{sec:design-security}
+
+CampusLoop minimizes credential theft exposure in browser environments following OWASP session management standards \cite{owaspSession}:
+\begin{itemize}
+  \item \textbf{Argon2id password hashing:} Passwords use Argon2id \cite{rfc9106} (\texttt{time\_cost=2}, \texttt{memory\_cost=\allowbreak 19456}~KiB, \texttt{parallelism=1}, 32-byte digest, 16-byte salt) in \texttt{backend/app/core/\allowbreak security.py}; unknown emails verify against a dummy hash to prevent timing enumeration.
+  \item \textbf{In-memory HS256 JWTs:} Access tokens \cite{rfc7519} ($\le 900$~s lifetime, verifying \texttt{iss}, \texttt{aud}, \texttt{sub}, \texttt{sid}, \texttt{jti}, \texttt{kid}, zero clock leeway) remain strictly in JavaScript memory, never in \texttt{localStorage}.
+  \item \textbf{Rotating \texttt{HttpOnly} cookies and CSRF gate:} 32-byte refresh tokens (persisted server-side only as SHA-256 digests) use \texttt{HttpOnly}, \texttt{SameSite=Lax} cookies \cite{rfc6265} (\texttt{\_\_Host-} + \texttt{Secure} in production). Renewal/logout require exact \texttt{Origin} allowlisting and \texttt{X-CampusLoop-Browser}; refresh reuse revokes the entire \texttt{AuthSessionFamily}.
+  \item \textbf{Expired-token precedence:} \texttt{services/auth.py::\allowbreak authenticate} enforces \texttt{401 AUTH\_ACCESS\_\allowbreak EXPIRED} \emph{before} \texttt{423 ACCOUNT\_\allowbreak DISABLED}, blocking expired tokens from minting fresh 15-minute scoped \texttt{appealToken}s without re-authentication.
+\end{itemize}
+
+Table~\ref{tab:auth-matrix} summarizes server-enforced permissions across all four runtime roles.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.2pt}
+  \renewcommand{\arraystretch}{1.08}
+  \caption{Role-based and ownership-based authorization matrix enforced by FastAPI.}
+  \label{tab:auth-matrix}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.85cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Capability} & \textbf{\color{clNavy}Guest} & \textbf{\color{clNavy}Active Student} & \textbf{\color{clNavy}Disabled Student} & \textbf{\color{clNavy}Administrator} \\
+    \midrule
+    Public catalog \& wanted & Read-only (\texttt{ON\_SALE}) & Read-only & Read-only (public) & Read all incl. hidden/blocked \\
+    Publish/edit/delete items & Denied (\texttt{401}) & Own items (blocked delete $\to$ \texttt{409}) & Denied (\texttt{423}) & Moderate hold/restore only \\
+    Chat, offers, orders & Denied (\texttt{401}) & Participant only & Denied (\texttt{423}) & Inspect/cancel disputed orders \\
+    Post-trade reviews & Denied (\texttt{401}) & Completed order party & Denied (\texttt{423}) & Read-only \\
+    Private evidence media & Denied (\texttt{401}) & Own chat/report/appeal media & Own appeal media (scoped) & Authorized review evidence \\
+    Reports \& appeals & Denied (\texttt{401}) & Non-self reports; own decisions & One appeal per decision & Resolve/override; independent appeal \\
+    Account sanctions & Denied (\texttt{401}) & Denied (\texttt{403}) & Denied (\texttt{423}) & Warn/disable/restore \texttt{USER} only \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Behavioural Models: Order State Machine and Sequence Protocols}
+\label{sec:design-states}
+
+Because campus trades finish offline in person, the behavioural layer must prevent double-booking and unilateral schedule tampering after partial completion. Figure~\ref{fig:transaction-states} presents the Nature-illustrated, UML~2.5.1-compliant authoritative state machine---using exclusively solid transition arrows, dual explicit bullseye final nodes for \texttt{COMPLETED} and \texttt{CANCELLED}, and clean non-crossing \texttt{adminCancelDispute} escalation---paired with exact server transition guards in Table~\ref{tab:state-guards}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth]{\designfig{transaction-states}}
+  \caption[Authoritative order and listing state machine (UML~2.5.1)]{\textbf{Authoritative order and listing state machine (Nature-illustrated UML~2.5.1).} All transitions use solid server-enforced edges under PostgreSQL row locks (\texttt{product $\to$ order $\to$ meetup}); both \texttt{COMPLETED} and \texttt{CANCELLED} reach explicit UML final nodes; \texttt{saveMeetup} edits are blocked (\texttt{409}) after any completion confirm, and dual-disabled orders escalate to \texttt{DISPUTED}.}
+  \label{fig:transaction-states}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.08}
+  \caption{Server-enforced order and listing state transition guards.}
+  \label{tab:state-guards}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.15cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Transition} & \textbf{\color{clNavy}Trigger} & \textbf{\color{clNavy}Actor} & \textbf{\color{clNavy}Database Guard \& Synchronized Side Effects} \\
+    \midrule
+    $\emptyset \to$ \texttt{PENDING\_\allowbreak CONFIRM} & \texttt{acceptOffer} & Non-proposer & Locks \texttt{product $\to$ offer}; requires unexpired \texttt{PENDING} offer; sets \texttt{Product.RESERVED}; partial unique index blocks duplicates. \\
+    \texttt{PENDING\_\allowbreak CONFIRM} $\to$ \texttt{MEETUP\_\allowbreak ARRANGED} & \texttt{confirm\allowbreak Meetup} & Buyer \& Seller & Validates matching \texttt{meetupId} and \texttt{version} (\texttt{409 MEETUP\_VERSION\_CONFLICT}); transitions once both confirm same version. \\
+    \texttt{MEETUP\_\allowbreak ARRANGED} $\to$ \texttt{PENDING\_\allowbreak CONFIRM} & \texttt{saveMeetup} & Participant & Rejects (\texttt{409 ORDER\_STATE\_CONFLICT}) if terminal or either party confirmed complete; else increments \texttt{version} and resets confirms to~0. \\
+    \texttt{MEETUP\_\allowbreak ARRANGED} $\to$ \texttt{COMPLETED} & \texttt{confirmOrder\allowbreak Complete} & Buyer \& Seller & Requires matching \texttt{meetupVersion}; transitions once both completion flags are true, setting \texttt{Product.SOLD} and unlocking mutual reviews. \\
+    Active $\to$ \texttt{DISPUTED} & \texttt{protect\_\allowbreak disabled\_\allowbreak orders} & Admin disable & Escalates \texttt{MEETUP\_ARRANGED}, partially confirmed, or dual-disabled \texttt{PENDING\_CONFIRM} orders to prevent permanent lockouts. \\
+    Active / \texttt{DISPUTED} $\to$ \texttt{CANCELLED} & Cancel / \texttt{cancel\_\allowbreak dispute} & Active party / Admin & Cancels meetup; restores \texttt{Product.ON\_SALE} solely if no active/completed/disputed order exists, item is unblocked, and seller is \texttt{ACTIVE}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Figures~\ref{fig:session-sequence} and~\ref{fig:order-meetup-sequence} detail the exact interaction sequences using UML~2.5.1 \texttt{alt} and \texttt{loop} combined fragments with strict separation between PostgreSQL row commits and FastAPI HTTP responses. In Figure~\ref{fig:session-sequence}, PostgreSQL enforces three-way idempotency on \texttt{(sender\_id, client\_msg\_id)} (\texttt{201} new, \texttt{200} identical replay, \texttt{409 MESSAGE\_ID\_CONFLICT} mutated payload), while \texttt{/ws} polls committed cursors every 0.5~s inside a \texttt{loop} fragment. In Figure~\ref{fig:order-meetup-sequence}, PostgreSQL exclusively returns row/commit results to \texttt{FastAPI API}, while \texttt{FastAPI API} exclusively emits HTTP \texttt{201}, \texttt{200}, \texttt{409 ORDER\_STATE\_CONFLICT} (\texttt{alt~\#1}), and \texttt{409 MEETUP\_VERSION\_CONFLICT} (\texttt{alt~\#2}) to Buyer and Seller UIs.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\linewidth]{\designfig{session-sequence}}
+  \caption[UML~2.5.1 sequence diagram for peer-grouped chat and idempotency]{\textbf{UML~2.5.1 sequence diagram for peer-grouped chat and idempotent messaging.} Shows per-listing \texttt{ChatSession} reuse, three-way \texttt{(sender\_id, client\_msg\_id)} \texttt{alt} idempotency guards, and a 0.5~s \texttt{loop} WebSocket cursor poll to PostgreSQL.}
+  \label{fig:session-sequence}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth]{\designfig{order-meetup-sequence}}
+  \caption[Offer reservation, versioned meetup, and completion sequence (UML~2.5.1)]{\textbf{Offer reservation, versioned meetup, and dual-party completion sequence (Nature-illustrated UML~2.5.1).} Enforces strict API/DB separation (PostgreSQL returns row state strictly to FastAPI; FastAPI emits all HTTP \texttt{200}/\texttt{201}/\texttt{409} responses) across deterministic locking, two \texttt{alt} conflict guards, and atomic \texttt{COMPLETED}/\texttt{SOLD} commit.}
+  \label{fig:order-meetup-sequence}
+\end{figure}
+
+\section{Governance Separation and Key Architectural Decisions (D1--D12)}
+\label{sec:design-decisions}
+
+A defining governance principle of CampusLoop is separating \emph{report triage} from \emph{enforcement}: resolving a report in \texttt{governance.py} never auto-suspends accounts or removes listings. Sanctions occur strictly through explicit audited commands (\texttt{POST /admin/\allowbreak products/\{id\}/moderate}, \texttt{POST /admin/\allowbreak users/\{id\}/decisions}) that record structured facts, revoke refresh families, protect in-flight orders via \texttt{protect\_\allowbreak disabled\_orders}, and enforce independent dual-admin appeal review (\texttt{decision.actor\_id != reviewer.id}).
+
+Table~\ref{tab:decisions-summary} synthesizes twelve pivotal architectural and engineering trade-off decisions (\texttt{D1}--\texttt{D12}) across CampusLoop's lifecycle, detailing the chosen mechanism, rejected alternatives, and accepted trade-offs \cite{sommerville2015,bass2021architecture}:
+\begin{itemize}
+  \item \textbf{Core Persistence, Contracts, and Sessions (\texttt{D1}--\texttt{D3}):} Centralizing all 27 ORM tables in PostgreSQL~16 avoided distributed-saga drift across polyglot stores at the accepted cost of single-primary write scaling (ample for campus traffic). Auto-generating the TypeScript SDK from FastAPI's OpenAPI~3.1 schema \cite{openapi31,heyapiDocs} shifts payload mismatches from runtime bugs to compile-time errors. Holding short-lived JWTs strictly in memory with rotating \texttt{HttpOnly} cookies and CSRF Origin/header checks mitigates XSS token theft compared with \texttt{localStorage}.
+  \item \textbf{Concurrency, Scheduling, and Media (\texttt{D4}--\texttt{D6}):} Five-tier row locks plus Migration~\texttt{0003} partial unique indexes guarantee single-winner offer acceptance without sacrificing safe relisting after cancellation. Integer meetup versioning with post-completion edit rejection prevents silent handover mismatches. Server-side Pillow decoding, EXIF stripping, and dual-bucket MinIO routing consume modest API CPU in exchange for blocking polyglot exploits and private evidence leaks.
+  \item \textbf{Async Jobs, Inbox UX, and Governance (\texttt{D7}--\texttt{D9}):} A PostgreSQL \texttt{SKIP LOCKED} outbox avoids dual-write inconsistency with external brokers such as RabbitMQ/Kafka. Keeping per-listing \texttt{ChatSession} rows while grouping by \texttt{peer.id} in the UI preserves compact student inboxes alongside immutable offer-to-product integrity. Decoupling report resolution from manual sanctions guarantees auditable due process.
+  \item \textbf{Advisory Bounds and Ops Isolation (\texttt{D10}--\texttt{D12}):} Hard RPC timeouts (1.5~s/3.0~s), contract checks, and live PostgreSQL visibility rechecks implement true fail-soft resilience. Passing \texttt{null} for uncollected payment/device signals and separating 90-day asking quartiles from L3 transaction labels preserve scientific honesty. Isolating persistent daily volumes from audit databases and restricting \texttt{HY-MT1.5} strictly to public catalog text prevent test contamination and privacy leakage.
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.06}
+  \caption{Summary of CampusLoop's twelve key architectural and technical decisions (\texttt{D1}--\texttt{D12}).}
+  \label{tab:decisions-summary}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.95cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}ID \& Decision} & \textbf{\color{clNavy}Chosen Approach} & \textbf{\color{clNavy}Rejected Alternative} & \textbf{\color{clNavy}Accepted Trade-Off} \\
+    \midrule
+    \textbf{D1.} Single Store & One PostgreSQL~16 DB for all 27 ORM tables & Polyglot microservice DBs & Vertical write scaling for ACID invariants \\
+    \textbf{D2.} Typed SDK & OpenAPI~3.1 $\to$ \texttt{@hey-api} TS SDK \cite{heyapiDocs} & Handwritten \texttt{fetch} DTOs & SDK regen step to eliminate drift \\
+    \textbf{D3.} Browser Auth & In-memory JWT + rotating \texttt{HttpOnly} cookie & \texttt{localStorage} JWT & Explicit CORS/CSRF plumbing vs.\ XSS risk \\
+    \textbf{D4.} Row Locks & 5-tier lock order + \texttt{0003} partial unique index & App-only check / 1:1 FK & Strict lock ordering for safe relisting \\
+    \textbf{D5.} Meetup Lock & Integer \texttt{version} + post-completion edit ban & Last-write-wins overwrite & Client reloads on \texttt{409} conflict \\
+    \textbf{D6.} Media Safety & Server Pillow EXIF strip + dual MinIO buckets & Direct browser S3 upload & Extra API CPU for zero polyglots/leaks \\
+    \textbf{D7.} Job Outbox & PostgreSQL \texttt{SKIP LOCKED} ORM hooks & External RabbitMQ/Kafka & Sub-second poll latency for SQL atomicity \\
+    \textbf{D8.} Chat Model & Per-listing DB rows + UI peer grouping & Mutating single peer row & Minor UI merge for strict offer integrity \\
+    \textbf{D9.} Governance & Separate report triage, sanctions \& dual-admin appeals & Auto-ban on report close & Extra admin step for auditable fairness \\
+    \textbf{D10.} Fail-Soft AI & 1.5~s/3.0~s timeouts, contract check, local fallback & Fail-hard / blind trust & Validation overhead for zero outage cascade \\
+    \textbf{D11.} Honest Data & Explicit \texttt{null} telemetry \& asking vs.\ L3 split & Zero-fill / mixed labels & Explicit caveats for scientific honesty \\
+    \textbf{D12.} Env Isolation & Persistent daily DB vs.\ audit DB14/15; public-only MT & Shared DB / raw MT proxy & Extra startup profile for data/privacy safety \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

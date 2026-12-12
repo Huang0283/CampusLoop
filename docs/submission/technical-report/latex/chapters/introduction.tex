@@ -1,0 +1,66 @@
+\chapter{Introduction and Project Context}
+\label{ch:introduction}
+
+\section{Problem Statement and Campus Background}
+\label{sec:intro-problem}
+
+University campuses experience intense, cyclical turnover of textbooks, study lamps, electronics, bicycles, and dormitory furnishings at the start and end of every academic term. Although reuse lowers student living expenses and supports a local circular economy, current student-to-student exchanges overwhelmingly occur across informal messaging groups, noticeboards, and general-purpose classified forums. Those ad-hoc channels exhibit four recurring software engineering failures:
+\begin{enumerate}
+  \item \textbf{Fragmented discovery and vocabulary mismatch}: student buyers often search by functional intent (for example, ``quiet study lamp'' or ``calculus textbook'') while sellers post brief titles mentioning model codes or colloquialisms, causing pure keyword browsing to miss relevant listings and leaving unmet demand unrecorded.
+  \item \textbf{Unstructured negotiation and double-booking}: informal chat threads interleave inquiries about multiple listings from the same graduating student without locking inventory when a price is agreed, allowing two buyers to believe they have secured the same physical item.
+  \item \textbf{Ambiguous offline handover state}: campus trades rely on face-to-face inspection and offline settlement rather than postal logistics; without a shared, versioned meetup agreement and independent dual-party completion confirmation, buyer and seller can easily disagree over whether a pickup time changed or whether an exchange finished.
+  \item \textbf{Weak accountability and opaque moderation}: informal groups lack contextual violation reporting, protected evidence storage, structured seller reputation summaries, and auditable administrative review trails separated from automated penalties.
+\end{enumerate}
+
+CampusLoop addresses these gaps through a single, browser-based Proof-of-Concept (PoC) platform engineered by Group~5 for \textit{JC2001: Introduction to Software Engineering}. Rather than building a visually polished mockup backed by hardcoded data, CampusLoop implements an authoritative relational transaction core in PostgreSQL~16 and FastAPI paired with a typed React~19 OpenAPI~3.1 client, dual-bucket EXIF-sanitized media isolation in MinIO, audited human governance, and fail-closed advisory intelligence. All technical claims, schema details, and empirical findings in this report are verified against CampusLoop PoC~v1.0 (preserving original audit traceability across earlier test cycles).
+
+\section{Intended Users, Stakeholders, and Practical Value}
+\label{sec:intro-stakeholders}
+
+Table~\ref{tab:stakeholders} identifies CampusLoop's five stakeholder groups, their primary operational roles, and the tangible campus and educational value delivered by the system.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.10}
+  \caption{CampusLoop stakeholder groups, system roles, and practical value.}
+  \label{tab:stakeholders}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Stakeholder} & \textbf{\color{clNavy}System Role} & \textbf{\color{clNavy}Practical and Operational Value} \\
+    \midrule
+    Student Buyers & \texttt{Guest} (browse) / \texttt{USER} (trade) & Faster discovery via structured filters and hybrid search, persistent wanted posts with async matching, transparent 90-day asking-price references, and synchronized order/meetup tracking. \\
+    Student Sellers & \texttt{USER} (listing owner) & Standardized multi-photo publishing with automatic EXIF privacy stripping, atomic inventory reservation on offer acceptance, controlled listing visibility, and verifiable post-trade reputation. \\
+    Campus Community & Indirect beneficiary & Reduces student living costs, extends useful product lifespan, encourages campus circular reuse, and sets explicit behavioural expectations around in-person handover. \\
+    Administrators & \texttt{ADMIN} (isolated console) & Contextual violation triage with access-logged private evidence, explicit separation between report review and account sanctions, non-enforcing risk clues, and independent dual-admin appeal governance. \\
+    Project Team & Engineering \& QA roles & End-to-end software engineering experience spanning UML modelling, OpenAPI contract-first delivery, PostgreSQL concurrency control, fail-soft AI boundaries, and independent verification. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Project Objectives and Core Capabilities}
+\label{sec:intro-objectives}
+
+Aligned with our submitted Project Proposal, CampusLoop is governed by six specific, measurable objectives (\texttt{O1}--\texttt{O6}):
+\begin{itemize}
+  \item \textbf{O1 (Identity, Sessions, and Authorization):} Define and implement registration, Argon2id password authentication, rotating \texttt{HttpOnly} browser sessions, CSRF checks, and server-enforced role/ownership boundaries with explicit authorized and unauthorized HTTP responses.
+  \item \textbf{O2 (Discovery and Catalog Lifecycle):} Provide responsive, bilingual (English/Chinese) public browsing, structured filtering, listing publishing/editing/hiding/deletion, favourites, and persistent wanted-post lifecycle management.
+  \item \textbf{O3 (Two-Account Authoritative Trade Loop):} Demonstrate a synchronized buyer--seller transaction spanning listing-scoped chat, structured offers/counter-offers, atomic single-winner order creation, optimistic versioned meetup coordination, dual-party completion confirmation, and 4-dimension mutual reviews.
+  \item \textbf{O4 (Explainable, Fail-Closed Advisory Assistance):} Integrate justified intelligent capabilities---hybrid keyword/semantic search, hard-constrained wanted matching, transparent asking-price and depreciation guidance, Bayesian reputation smoothing, and rule-based risk clues---each backed by deterministic baselines, explicit versioned contracts, and safe degradation when auxiliary services are offline.
+  \item \textbf{O5 (Audited Human Governance):} Provide contextual violation reporting with private evidence isolation, explicit listing moderation, manual account warnings/disables with active-order protection, and independent administrator appeal reviews while forbidding automatic sanctions.
+  \item \textbf{O6 (Reproducible Engineering Delivery):} Deliver a verifiable engineering package comprising OpenAPI~3.1 contracts, generated TypeScript SDK, 13 Alembic migrations, deterministic demonstration seed data, automated regression suites, isolated test environments, a 12-page User Manual, and this Technical Report.
+\end{itemize}
+
+\section{Explicit Scope Boundaries and Non-Goals}
+\label{sec:intro-scope}
+
+Clear scope boundaries prevent unrealistic prototype claims and keep engineering effort focused on high-integrity software behaviour \cite{sommerville2015}. CampusLoop explicitly \emph{excludes} four external capabilities from this Proof-of-Concept:
+\begin{enumerate}
+  \item \textbf{No online payment or automated escrow/refunds:} Students inspect physical secondhand goods face-to-face on campus and settle payment directly offline; CampusLoop records mutual handover confirmations rather than simulating insecure payment gateways.
+  \item \textbf{No postal logistics or third-party courier integration:} Campus exchanges take place at agreed campus pickup points recorded inside versioned \texttt{Meetup} entities.
+  \item \textbf{No live university SSO or external SMTP server:} Campus identity is represented using local demonstration domains (\texttt{@example.com}, \texttt{@example.invalid}) without external institutional identity-provider integration.
+  \item \textbf{No autonomous punitive AI or unverified accuracy claims:} Administrative risk clues strictly emit \texttt{enforcementExecuted=false} signals requiring human judgement, and learned ranking/pricing models remain explicitly held behind a \textbf{NO-GO} empirical graduation gate until sufficient licensed completed-transaction (\texttt{L3}) data and independent relevance annotations are gathered.
+\end{enumerate}
+
+The remainder of this report follows the JC2001 engineering lifecycle: Chapter~\ref{ch:requirements} specifies functional and non-functional requirements; Chapter~\ref{ch:use-cases} models system context, use cases, and business processes; Chapter~\ref{ch:design} details architecture, domain structure, behavioural concurrency, and key engineering decisions; Chapter~\ref{ch:implementation} presents implementation chains, GUI design, and advisory intelligence algorithms; Chapter~\ref{ch:testing} evaluates automated, isolated, and non-author verification evidence; and Chapter~\ref{ch:conclusions} synthesizes project management, outcomes, limitations, and future work.

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620">
+<rect x="0" y="0" width="1120" height="620" fill="#FFFFFF"/>
+<rect x="8" y="8" width="1104" height="604" rx="6" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+<text x="560.0" y="34.0" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#1B4965" text-anchor="middle" font-weight="bold">Authoritative Order &amp; Listing State Machine (UML 2.5.1)</text>
+<text x="560.0" y="54.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">Server-enforced transitions under 5-tier row locks (product -&gt; order -&gt; meetup); both terminal states end at UML final node</text>
+<line x1="28.0" y1="66.0" x2="1092.0" y2="66.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<rect x="28.0" y="82.0" width="1064.0" height="134.0" rx="6" ry="6" fill="#FEF6F6" stroke="#FECACA" stroke-width="1.2"/>
+<text x="44.0" y="102.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#9E2A2B" text-anchor="start" font-weight="bold">Governance Escalation</text>
+<rect x="28.0" y="226.0" width="1064.0" height="174.0" rx="6" ry="6" fill="#F4F9FF" stroke="#BAE6FD" stroke-width="1.2"/>
+<text x="44.0" y="246.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#0284C7" text-anchor="start" font-weight="bold">Active Student Trading Lifecycle</text>
+<rect x="28.0" y="410.0" width="1064.0" height="120.0" rx="6" ry="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="44.0" y="430.0" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#475569" text-anchor="start" font-weight="bold">Cancellation &amp; Safe Relisting</text>
+<circle cx="64.0" cy="308.0" r="10" fill="#1E293B"/>
+<text x="64.0" y="334.0" font-family="Arial, Helvetica, sans-serif" font-size="9.5" fill="#1E293B" text-anchor="middle" font-weight="bold">Start</text>
+<rect x="164.0" y="270.0" width="198.0" height="76.0" rx="12" ry="12" fill="#FFFBEB" stroke="#B45309" stroke-width="1.6"/>
+<text x="263.0" y="290.0" font-family="Consolas, Courier New, monospace" font-size="11.5" fill="#1B4965" text-anchor="middle" font-weight="bold">PENDING_CONFIRM</text>
+<line x1="164.0" y1="298.0" x2="362.0" y2="298.0" stroke="#B45309" stroke-width="1.0"/>
+<text x="263.0" y="314.0" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#1E293B" text-anchor="middle">do: Product = RESERVED</text>
+<text x="263.0" y="328.0" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#1E293B" text-anchor="middle">await mutual meetup v</text>
+<rect x="462.0" y="270.0" width="212.0" height="76.0" rx="12" ry="12" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.6"/>
+<text x="568.0" y="290.0" font-family="Consolas, Courier New, monospace" font-size="11.5" fill="#1B4965" text-anchor="middle" font-weight="bold">MEETUP_ARRANGED</text>
+<line x1="462.0" y1="298.0" x2="674.0" y2="298.0" stroke="#0284C7" stroke-width="1.0"/>
+<text x="568.0" y="314.0" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#1E293B" text-anchor="middle">do: Meetup = CONFIRMED</text>
+<text x="568.0" y="328.0" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#1E293B" text-anchor="middle">await dual completion</text>
+<rect x="780.0" y="270.0" width="206.0" height="76.0" rx="12" ry="12" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6"/>
+<text x="883.0" y="290.0" font-family="Consolas, Courier New, monospace" font-size="11.5" fill="#1B4965" text-anchor="middle" font-weight="bold">COMPLETED</text>
+<line x1="780.0" y1="298.0" x2="986.0" y2="298.0" stroke="#0F766E" stroke-width="1.0"/>
+<text x="883.0" y="314.0" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#1E293B" text-anchor="middle">do: Product = SOLD</text>
+<text x="883.0" y="328.0" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#1E293B" text-anchor="middle">unlock 4D mutual reviews</text>
+<rect x="454.0" y="118.0" width="228.0" height="76.0" rx="12" ry="12" fill="#FEF2F2" stroke="#9E2A2B" stroke-width="1.6"/>
+<text x="568.0" y="138.0" font-family="Consolas, Courier New, monospace" font-size="11.5" fill="#1B4965" text-anchor="middle" font-weight="bold">DISPUTED</text>
+<line x1="454.0" y1="146.0" x2="682.0" y2="146.0" stroke="#9E2A2B" stroke-width="1.0"/>
+<text x="568.0" y="162.0" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#1E293B" text-anchor="middle">do: Freeze order for</text>
+<text x="568.0" y="176.0" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#1E293B" text-anchor="middle">admin verification</text>
+<rect x="454.0" y="436.0" width="228.0" height="76.0" rx="12" ry="12" fill="#F1F5F9" stroke="#334155" stroke-width="1.6"/>
+<text x="568.0" y="456.0" font-family="Consolas, Courier New, monospace" font-size="11.5" fill="#1B4965" text-anchor="middle" font-weight="bold">CANCELLED</text>
+<line x1="454.0" y1="464.0" x2="682.0" y2="464.0" stroke="#334155" stroke-width="1.0"/>
+<text x="568.0" y="480.0" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#1E293B" text-anchor="middle">do: Meetup CANCELLED</text>
+<text x="568.0" y="494.0" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#1E293B" text-anchor="middle">re-evaluate Product ON_SALE</text>
+<circle cx="1046.0" cy="308.0" r="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+<circle cx="1046.0" cy="308.0" r="7.5" fill="#1E293B"/>
+<circle cx="762.0" cy="474.0" r="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+<circle cx="762.0" cy="474.0" r="7.5" fill="#1E293B"/>
+<polyline points="74.0,308.0 164.0,308.0" fill="none" stroke="#1B4965" stroke-width="1.7"/>
+<polygon points="164.0,308.0 155.0,303.0 155.0,313.0" fill="#1B4965"/>
+<text x="119.0" y="298.0" font-family="Arial, Helvetica, sans-serif" font-size="9.8" fill="#1B4965" text-anchor="middle" font-weight="bold">acceptOffer</text>
+<polyline points="362.0,294.0 462.0,294.0" fill="none" stroke="#1B4965" stroke-width="1.7"/>
+<polygon points="462.0,294.0 453.0,289.0 453.0,299.0" fill="#1B4965"/>
+<text x="412.0" y="274.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#1B4965" text-anchor="middle" font-weight="bold">confirmMeetup</text>
+<text x="412.0" y="286.0" font-family="Arial, Helvetica, sans-serif" font-size="8.6" fill="#1B4965" text-anchor="middle">[both confirm v]</text>
+<polyline points="462.0,328.0 362.0,328.0" fill="none" stroke="#B45309" stroke-width="1.7"/>
+<polygon points="362.0,328.0 371.0,333.0 371.0,323.0" fill="#B45309"/>
+<rect x="348.5" y="347.3" width="126.9" height="15.4" rx="4" ry="4" fill="#FFFFFF" stroke="#FCD34D" stroke-width="0.8"/>
+<text x="412.0" y="357.9" font-family="Arial, Helvetica, sans-serif" font-size="8.4" fill="#B45309" text-anchor="middle" font-weight="bold">saveMeetup [no complete]</text>
+<text x="412.0" y="372.0" font-family="Arial, Helvetica, sans-serif" font-size="8.4" fill="#B45309" text-anchor="middle">/ v++, reset confirms</text>
+<polyline points="674.0,308.0 780.0,308.0" fill="none" stroke="#0F766E" stroke-width="1.8"/>
+<polygon points="780.0,308.0 771.0,303.0 771.0,313.0" fill="#0F766E"/>
+<text x="727.0" y="288.0" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#0F766E" text-anchor="middle" font-weight="bold">confirmComplete</text>
+<text x="727.0" y="300.0" font-family="Arial, Helvetica, sans-serif" font-size="8.6" fill="#0F766E" text-anchor="middle">[both confirm]</text>
+<polyline points="986.0,308.0 1034.0,308.0" fill="none" stroke="#0F766E" stroke-width="1.8"/>
+<polygon points="1034.0,308.0 1025.0,303.0 1025.0,313.0" fill="#0F766E"/>
+<polyline points="263.0,270.0 263.0,156.0 454.0,156.0" fill="none" stroke="#9E2A2B" stroke-width="1.5"/>
+<polygon points="454.0,156.0 445.0,151.0 445.0,161.0" fill="#9E2A2B"/>
+<rect x="260.5" y="148.0" width="171.0" height="16.0" rx="4" ry="4" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="0.8"/>
+<text x="346.0" y="159.1" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#9E2A2B" text-anchor="middle">accountDisabled [both disabled]</text>
+<polyline points="568.0,270.0 568.0,194.0" fill="none" stroke="#9E2A2B" stroke-width="1.5"/>
+<polygon points="568.0,194.0 563.0,203.0 573.0,203.0" fill="#9E2A2B"/>
+<rect x="559.6" y="224.1" width="272.8" height="15.8" rx="4" ry="4" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="0.8"/>
+<text x="696.0" y="235.0" font-family="Arial, Helvetica, sans-serif" font-size="8.8" fill="#9E2A2B" text-anchor="middle">accountDisabled [meetup arranged or partial confirm]</text>
+<polyline points="263.0,346.0 263.0,474.0 454.0,474.0" fill="none" stroke="#334155" stroke-width="1.5"/>
+<polygon points="454.0,474.0 445.0,469.0 445.0,479.0" fill="#334155"/>
+<rect x="270.7" y="466.0" width="150.5" height="16.0" rx="4" ry="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="346.0" y="477.1" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#1E293B" text-anchor="middle">cancel [active participant]</text>
+<polyline points="568.0,346.0 568.0,436.0" fill="none" stroke="#334155" stroke-width="1.5"/>
+<polygon points="568.0,436.0 573.0,427.0 563.0,427.0" fill="#334155"/>
+<rect x="593.0" y="384.0" width="130.0" height="16.0" rx="4" ry="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="658.0" y="395.1" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#1E293B" text-anchor="middle">cancel [pre-completion]</text>
+<polyline points="682.0,156.0 1076.0,156.0 1076.0,522.0 568.0,522.0 568.0,512.0" fill="none" stroke="#9E2A2B" stroke-width="1.5"/>
+<polygon points="568.0,512.0 563.0,521.0 573.0,521.0" fill="#9E2A2B"/>
+<rect x="842.8" y="147.9" width="106.4" height="16.2" rx="4" ry="4" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="0.8"/>
+<text x="896.0" y="159.1" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#9E2A2B" text-anchor="middle" font-weight="bold">adminCancelDispute</text>
+<polyline points="682.0,474.0 750.0,474.0" fill="none" stroke="#334155" stroke-width="1.8"/>
+<polygon points="750.0,474.0 741.0,469.0 741.0,479.0" fill="#334155"/>
+<rect x="28.0" y="542.0" width="1064.0" height="58.0" rx="6" ry="6" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.2"/>
+<text x="46.0" y="562.0" font-family="Arial, Helvetica, sans-serif" font-size="10.3" fill="#B45309" text-anchor="start" font-weight="bold">Model Scope &amp; Hardened Invariants (main@f5a5e29):</text>
+<text x="46.0" y="582.0" font-family="Arial, Helvetica, sans-serif" font-size="9.4" fill="#1E293B" text-anchor="start">Rounded boxes model Order.status (do: shows synchronized Product/Meetup effects) · All arrows are solid UML state transitions · Both terminal states end at ◉</text>
+</svg>

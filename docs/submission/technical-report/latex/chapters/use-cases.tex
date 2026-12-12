@@ -1,0 +1,121 @@
+\chapter{Use Cases and Requirements Modelling}
+\label{ch:use-cases}
+
+\section{System Context Model and Operational Boundaries}
+\label{sec:uc-context}
+
+As emphasized in Sommerville's system modelling methodology (JC2001 Lecture~6) \cite{sommerville2015}, requirements modelling begins by establishing an unambiguous \emph{context model} separating automated software responsibilities from external human actors and out-of-scope organisational processes. Figure~\ref{fig:context-model} illustrates CampusLoop's operational context. Inside the deployed Docker Compose / local loopback boundary, \texttt{CampusLoop Core} orchestrates authoritative persistence (\texttt{PostgreSQL~16 + pgvector} via \texttt{psycopg} and dual-bucket \texttt{MinIO} object storage), volatile authentication rate limiting (\texttt{Redis}), and optional fail-closed advisory services (\texttt{Frozen M7/M8 RPC}, \texttt{BGE Semantic Scorer}, and \texttt{HY-MT1.5} public display translator). Outside the software boundary sit the browser actors (\texttt{Guests}, \texttt{Students}, and \texttt{Administrators}) together with two explicitly out-of-scope real-world environments: (1)~\emph{offline campus inspection and payment settlement}, which CampusLoop tracks strictly via manual dual-party confirmations; and (2)~\emph{external university SSO and mail servers}, which are intentionally excluded from this Proof-of-Concept.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{\designfig{context-model}}
+  \caption[CampusLoop system context model and operational boundaries]{\textbf{CampusLoop system context model and operational boundaries (Sommerville Ch.~5).} Separates the deployed runtime boundary (authoritative PostgreSQL/MinIO core, volatile Redis, and optional fail-closed advisory services) from external browser actors and explicitly out-of-scope offline settlement and institutional SSO/email environments.}
+  \label{fig:context-model}
+\end{figure}
+
+\section{Composite UML~2.5.1 Use Case Diagram}
+\label{sec:uc-diagram}
+
+To model external interactions cleanly without conflating internal infrastructure containers with actors, Figure~\ref{fig:use-case-diagram} presents CampusLoop's composite UML~2.5.1 Use Case Diagram \cite{uml251}. Four external actors interact with 15 cohesive use cases inside the rectangular \texttt{CampusLoop System} boundary:
+\begin{itemize}
+  \item \textbf{Guest:} Unauthenticated campus visitor permitted strictly read-only access to public \texttt{ON\_SALE} listings and keyword/semantic search.
+  \item \textbf{Student (Buyer / Seller):} Generalizes \texttt{Guest} (upward hollow triangle) so authenticated students inherit public browsing while gaining listing publishing, wanted-post management, scoped chat/offers, atomic order/meetup coordination, mutual reviews, and contextual reporting/appeals.
+  \item \textbf{Administrator:} Isolated governance actor who triages user reports, moderates listings, issues manual warnings/suspensions, and conducts independent dual-admin appeal reviews, while being forbidden from placing student orders.
+  \item \textbf{Async Matching Worker (Scheduler):} Background runtime actor that consumes PostgreSQL transactional outbox jobs to recompute wanted-to-listing matches asynchronously.
+\end{itemize}
+
+Mandatory shared sub-behaviours are factored via dashed \texttt{<<include>>} arrows pointing \emph{base $\to$ included} (\texttt{Publish \& Manage Listing} $\to$ \texttt{Sanitize \& Store Media}, \texttt{Accept Offer \& Manage Order} $\to$ \texttt{Reserve Listing Atomically}, and \texttt{Issue Sanction \& Review Appeal} $\to$ \texttt{Record Immutable Audit Log}). Conditional or optional extensions use dashed \texttt{<<extend>>} arrows pointing \emph{extension $\to$ base} (\texttt{View Price Advice} $\to$ \texttt{Publish \& Manage Listing}, and \texttt{Escalate to Dispute} $\to$ \texttt{Accept Offer \& Manage Order}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{\designfig{use-case-diagram}}
+  \caption[Composite UML~2.5.1 Use Case Model]{\textbf{CampusLoop composite UML~2.5.1 Use Case Model.} Models four external actors (\texttt{Guest}, \texttt{Student} generalizing \texttt{Guest}, \texttt{Administrator}, and \texttt{Async Matching Worker}) interacting with 15 use cases inside the \texttt{CampusLoop System} boundary using strict OMG UML~2.5.1 \texttt{<<include>>} and \texttt{<<extend>>} arrow directions \cite{uml251}.}
+  \label{fig:use-case-diagram}
+\end{figure}
+
+\section{Detailed Textual Use Case Specifications}
+\label{sec:uc-specs}
+
+In accordance with JC2001 Practical~5 (Structured Use Case Descriptions) \cite{sommerville2015}, Tables~\ref{tab:uc-01-03} and~\ref{tab:uc-04-06} document six core use cases (\texttt{UC-01}--\texttt{UC-06}) spanning discovery, publishing, negotiation, atomic handover, advisory pricing/fallback, and audited governance.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.08}
+  \caption{Structured use case specifications for discovery, publishing, and negotiation (\texttt{UC-01}--\texttt{UC-03}).}
+  \label{tab:uc-01-03}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.85cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Use Case} & \textbf{\color{clNavy}Structured Specification (Actors, Preconditions, Main Flow, Exceptions, Postconditions)} \\
+    \midrule
+    \textbf{UC-01: Browse \& Hybrid Search} \newline (\texttt{MARKET-003/004}, \texttt{AI-001}) &
+      \textbf{Actors:} Guest, Student. \textbf{Trigger:} User opens \texttt{/market} or submits query/filters. \newline
+      \textbf{Preconditions:} Public catalog contains active \texttt{ON\_SALE}, non-blocked listings. \newline
+      \textbf{Main Flow:} (1)~User selects search mode (\texttt{Keyword}/\texttt{Hybrid}/\texttt{Semantic}) and category/condition/price filters; (2)~API loads bounded PG snapshot ($\le 5,000$ rows) and applies hard constraints; (3)~In Hybrid mode, API invokes BGE \texttt{/score} (3.0~s timeout) and blends with M7 via RRF ($k=60$); (4)~API rechecks live visibility in PostgreSQL and returns paginated cards. \newline
+      \textbf{Exceptions:} Semantic timeout/\texttt{5xx}/unconfigured $\to$ automatic M7 keyword fallback with \texttt{degraded=true} banner; invalid filter $\to$ HTTP~\texttt{422}. \newline
+      \textbf{Postconditions:} Visible listings rendered without exposing hidden, deleted, or private data. \\
+    \midrule
+    \textbf{UC-02: Publish Listing \& Sanitize Media} \newline (\texttt{MARKET-001}, \texttt{AI-003}) &
+      \textbf{Actors:} Student (Seller). \textbf{Trigger:} Seller submits new listing form with 1--5 photos. \newline
+      \textbf{Preconditions:} Active authenticated session; optional \texttt{<<extend>>} price-advice lookup completed. \newline
+      \textbf{Main Flow:} (1)~Client uploads each image via \texttt{uploadImage} (\texttt{<<include>>} media pipeline); (2)~Server enforces $\le 5$~MiB, $\le 25\times 10^6$~px, strips EXIF, re-encodes RGB JPEG into \texttt{campusloop-public}, and logs \texttt{UploadedObject}; (3)~Client posts \texttt{createProduct} with \texttt{Idempotency-Key}; (4)~Backend validates \texttt{owned\_keys()}, inserts \texttt{Product} (\texttt{ON\_SALE}), and stages an async outbox job. \newline
+      \textbf{Exceptions:} Oversized (\texttt{413}), corrupted/polyglot (\texttt{415}), foreign key (\texttt{403}), mutated idempotency replay (\texttt{409}); DB failure deletes orphan MinIO object. \newline
+      \textbf{Postconditions:} Listing visible in public catalog; matching worker queued via outbox. \\
+    \midrule
+    \textbf{UC-03: Scoped Chat \& Formal Offer} \newline (\texttt{TRADE-001/002}) &
+      \textbf{Actors:} Student (Buyer), Student (Seller). \textbf{Trigger:} Buyer contacts seller from \texttt{/product/\{id\}}. \newline
+      \textbf{Preconditions:} Both accounts \texttt{ACTIVE}; listing is \texttt{ON\_SALE}; buyer is not seller. \newline
+      \textbf{Main Flow:} (1)~Buyer calls idempotent \texttt{POST /chat/sessions(productId)} (UI merges peer sessions by \texttt{peer.id}); (2)~Participants exchange messages with \texttt{clientMsgId} over REST/WebSocket; (3)~Buyer submits structured offer (\texttt{amount}, \texttt{expiresAt}); (4)~Seller inspects offer card and counters, rejects, or proceeds to \texttt{UC-04}. \newline
+      \textbf{Exceptions:} Self-contact or third-party read (\texttt{403}); identical \texttt{clientMsgId} retry returns cached \texttt{200}; mutated payload returns \texttt{409 MESSAGE\_ID\_CONFLICT}; past-deadline offers dynamically serialize as \texttt{EXPIRED}. \newline
+      \textbf{Postconditions:} Persisted conversation history and formal offer bound immutably to \texttt{product\_id}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.08}
+  \caption{Structured use case specifications for order handover, pricing advice, and governance (\texttt{UC-04}--\texttt{UC-06}).}
+  \label{tab:uc-04-06}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.85cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Use Case} & \textbf{\color{clNavy}Structured Specification (Actors, Preconditions, Main Flow, Exceptions, Postconditions)} \\
+    \midrule
+    \textbf{UC-04: Accept Offer, Meetup \& Dual Completion} \newline (\texttt{TRADE-003..008}) &
+      \textbf{Actors:} Student (Buyer), Student (Seller). \textbf{Trigger:} Non-proposer clicks \emph{Accept Offer}. \newline
+      \textbf{Preconditions:} Offer is \texttt{PENDING} and unexpired; listing is \texttt{ON\_SALE}. \newline
+      \textbf{Main Flow:} (1)~Server locks \texttt{product $\to$ offer}, marks listing \texttt{RESERVED}, and creates one \texttt{Order} (\texttt{PENDING\_CONFIRM}); (2)~Participant saves campus meetup (Version~1); (3)~Both accounts confirm Version~1 $\to$ \texttt{MEETUP\_ARRANGED}; (4)~Students inspect item and settle offline; (5)~Both accounts confirm completion $\to$ \texttt{COMPLETED} and \texttt{Product.SOLD}; (6)~Both unlock one 4-dimension review each. \newline
+      \textbf{Exceptions:} Competing accept (\texttt{409}); stale meetup confirm (\texttt{409 MEETUP\_VERSION\_CONFLICT}); post-completion meetup edit (\texttt{409 ORDER\_STATE\_CONFLICT}); disabled participant escalates active order to \texttt{DISPUTED} (\texttt{<<extend>>}). \newline
+      \textbf{Postconditions:} Atomic \texttt{COMPLETED}/\texttt{SOLD} state, immutable \texttt{OrderEvent} audit trail, and persisted mutual reviews. \\
+    \midrule
+    \textbf{UC-05: Advisory Price Reference} \newline (\texttt{AI-003}) &
+      \textbf{Actors:} Student (Seller or Buyer). \textbf{Trigger:} User opens \texttt{/price-advice} or clicks guidance inside listing editor. \newline
+      \textbf{Preconditions:} Valid category and condition selected; optional keyword ($\ge 2$ chars) or original retail price. \newline
+      \textbf{Main Flow:} (1)~Backend queries up to 100 active same-category/condition peer listings from past 90 days (excluding caller's own items); (2)~If $n \ge 3$, returns discrete Q1--Q3 asking-price quartiles plus up to 5 comparable listings; (3)~If original price supplied, M8 RPC computes condition-age depreciation bounds tagged \texttt{LOW\_CONFIDENCE / degraded=true}. \newline
+      \textbf{Exceptions:} $n < 3$ omits quartiles honestly without inventing figures; missing original price returns \texttt{INSUFFICIENT\_DATA}; RPC outage returns \texttt{UNAVAILABLE}. \newline
+      \textbf{Postconditions:} Advisory range displayed clearly separated from L3 completed sales. \\
+    \midrule
+    \textbf{UC-06: Contextual Report, Moderation \& Appeal} \newline (\texttt{ADMIN-001/002}, \texttt{AI-004}) &
+      \textbf{Actors:} Student, Administrator (Primary), Independent Administrator (Reviewer). \newline
+      \textbf{Preconditions:} Reporter is authenticated and not targeting own content; admin holds \texttt{ADMIN} role. \newline
+      \textbf{Main Flow:} (1)~Student uploads private evidence to \texttt{campusloop-private} and files report; (2)~Admin views report and access-logged evidence, resolves report with rationale (no auto-ban); (3)~If warranted, admin separately moderates listing or issues account warning/disable (\texttt{<<include>>} immutable \texttt{AuthAudit}, session revocation, and active-order protection); (4)~Disabled student receives \texttt{423} modal with 15-minute scoped \texttt{appealToken} and submits one appeal; (5)~A second independent admin (\texttt{reviewer != actor}) reviews and upholds or revokes sanction. \newline
+      \textbf{Exceptions:} Duplicate active report (\texttt{409} Migration~\texttt{0013}); same-admin appeal review (\texttt{403 INDEPENDENT\_REVIEW\_REQUIRED}); student accessing admin route (\texttt{403}). \newline
+      \textbf{Postconditions:} Full auditable chain linking report, sanction decision, appeal disposition, and user notifications. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{End-to-End Trade Business Process Model}
+\label{sec:uc-activity}
+
+To bridge textual use cases with Chapter~\ref{ch:design}'s concurrency architecture, Figure~\ref{fig:trade-activity} models the end-to-end human-and-software campus exchange as a UML~2.5.1 Activity Diagram (Sommerville Ch.~5) \cite{sommerville2015,uml251}. Four colour-coded stages trace the flow from initial discovery through dual-party meetup synchronization (\texttt{Fork/Join~\#1} with \texttt{409} stale-version loop-back), the explicitly boxed \textit{Outside App Boundary} offline physical inspection and settlement, dual-party handover confirmation (\texttt{Fork/Join~\#2}), and terminal review unlocking, alongside explicit \texttt{[No]} and \texttt{[Dispute / Disabled]} decision exits.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth]{\designfig{trade-activity-diagram}}
+  \caption[End-to-end campus trade business process (UML~2.5.1 Activity)]{\textbf{End-to-end campus trade business process (UML~2.5.1 Activity Diagram).} Captures discovery, offer reservation, parallel buyer/seller meetup synchronization (\texttt{Fork/Join~\#1}) with \texttt{409} rollback, the explicit \textit{Outside App Boundary} offline campus handover, parallel dual completion (\texttt{Fork/Join~\#2}), dispute escalation, and mutual review unlocking.}
+  \label{fig:trade-activity}
+\end{figure}

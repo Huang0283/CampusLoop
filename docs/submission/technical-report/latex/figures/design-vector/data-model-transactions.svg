@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620">
+<rect x="0" y="0" width="1120" height="620" fill="#FFFFFF"/>
+<rect x="8" y="8" width="1104" height="604" rx="6" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+<text x="560.0" y="34.0" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#1B4965" text-anchor="middle" font-weight="bold">Entity-Relationship Diagram (Part 2): Negotiation, Reservation, Meetup &amp; Review</text>
+<text x="560.0" y="54.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">High-contention trading domain backed by Migration 0003 partial unique indexes and five-tier row locking</text>
+<line x1="28.0" y1="66.0" x2="1092.0" y2="66.0" stroke="#E2E8F0" stroke-width="1.2"/>
+<rect x="42.0" y="108.0" width="220.0" height="77.0" rx="3" ry="3" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.4"/>
+<rect x="42.0" y="108.0" width="220.0" height="24.0" rx="3" ry="3" fill="#0284C7" stroke="#1B4965" stroke-width="1.4"/>
+<text x="152.0" y="124.0" font-family="Consolas, Courier New, monospace" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">products (ref)</text>
+<rect x="48.0" y="136.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DCFCE7" stroke="none" stroke-width="1.5"/>
+<text x="61.0" y="145.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#166534" text-anchor="middle" font-weight="bold">PK</text>
+<text x="78.0" y="146.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">id: bigint</text>
+<rect x="48.0" y="151.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="61.0" y="160.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="78.0" y="161.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">owner_id: bigint</text>
+<text x="52.0" y="176.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">status: ON_SALE|RES|SOLD</text>
+<rect x="42.0" y="260.0" width="220.0" height="77.0" rx="3" ry="3" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.4"/>
+<rect x="42.0" y="260.0" width="220.0" height="24.0" rx="3" ry="3" fill="#0F766E" stroke="#1B4965" stroke-width="1.4"/>
+<text x="152.0" y="276.0" font-family="Consolas, Courier New, monospace" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">chat_sessions (ref)</text>
+<rect x="48.0" y="288.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DCFCE7" stroke="none" stroke-width="1.5"/>
+<text x="61.0" y="297.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#166534" text-anchor="middle" font-weight="bold">PK</text>
+<text x="78.0" y="298.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">id: bigint</text>
+<rect x="48.0" y="303.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="61.0" y="312.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="78.0" y="313.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">product_id: bigint</text>
+<rect x="48.0" y="318.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="61.0" y="327.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="78.0" y="328.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">buyer_id / seller_id</text>
+<rect x="42.0" y="420.0" width="220.0" height="92.0" rx="3" ry="3" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.4"/>
+<rect x="42.0" y="420.0" width="220.0" height="24.0" rx="3" ry="3" fill="#475569" stroke="#1B4965" stroke-width="1.4"/>
+<text x="152.0" y="436.0" font-family="Consolas, Courier New, monospace" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">idempotency_records</text>
+<rect x="48.0" y="448.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DCFCE7" stroke="none" stroke-width="1.5"/>
+<text x="61.0" y="457.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#166534" text-anchor="middle" font-weight="bold">PK</text>
+<text x="78.0" y="458.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">id: bigint</text>
+<rect x="48.0" y="463.0" width="26.0" height="12.0" rx="2" ry="2" fill="#F3E8FF" stroke="none" stroke-width="1.5"/>
+<text x="61.0" y="472.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#6B21A8" text-anchor="middle" font-weight="bold">UK</text>
+<text x="78.0" y="473.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">(actor, route, key)</text>
+<text x="52.0" y="488.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">request_hash: sha256</text>
+<text x="52.0" y="503.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">response_json: jsonb</text>
+<rect x="356.0" y="226.0" width="232.0" height="137.0" rx="3" ry="3" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.4"/>
+<rect x="356.0" y="226.0" width="232.0" height="24.0" rx="3" ry="3" fill="#B45309" stroke="#1B4965" stroke-width="1.4"/>
+<text x="472.0" y="242.0" font-family="Consolas, Courier New, monospace" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">offers</text>
+<rect x="362.0" y="254.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DCFCE7" stroke="none" stroke-width="1.5"/>
+<text x="375.0" y="263.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#166534" text-anchor="middle" font-weight="bold">PK</text>
+<text x="392.0" y="264.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">id: bigint</text>
+<rect x="362.0" y="269.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="375.0" y="278.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="392.0" y="279.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">session_id: bigint</text>
+<rect x="362.0" y="284.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="375.0" y="293.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="392.0" y="294.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">buyer_id / seller_id</text>
+<rect x="362.0" y="299.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="375.0" y="308.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="392.0" y="309.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">proposer_id: bigint</text>
+<text x="366.0" y="324.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">amount: numeric(10,2)</text>
+<text x="366.0" y="339.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">status: PENDING|ACCEPTED</text>
+<text x="366.0" y="354.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">expires_at: timestamp</text>
+<rect x="684.0" y="114.0" width="276.0" height="137.0" rx="3" ry="3" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.4"/>
+<rect x="684.0" y="114.0" width="276.0" height="24.0" rx="3" ry="3" fill="#1B4965" stroke="#1B4965" stroke-width="1.4"/>
+<text x="822.0" y="130.0" font-family="Consolas, Courier New, monospace" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">orders</text>
+<rect x="690.0" y="142.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DCFCE7" stroke="none" stroke-width="1.5"/>
+<text x="703.0" y="151.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#166534" text-anchor="middle" font-weight="bold">PK</text>
+<text x="720.0" y="152.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">id: bigint</text>
+<rect x="690.0" y="157.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="703.0" y="166.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="720.0" y="167.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">product_id [PARTIAL UK*]</text>
+<rect x="690.0" y="172.0" width="26.0" height="12.0" rx="2" ry="2" fill="#F3E8FF" stroke="none" stroke-width="1.5"/>
+<text x="703.0" y="181.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#6B21A8" text-anchor="middle" font-weight="bold">UK</text>
+<text x="720.0" y="182.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">offer_id: bigint</text>
+<rect x="690.0" y="187.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="703.0" y="196.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="720.0" y="197.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">buyer_id / seller_id</text>
+<text x="694.0" y="212.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">status: PENDING_CONFIRM|...</text>
+<text x="694.0" y="227.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">buyer_confirmed_complete</text>
+<text x="694.0" y="242.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">seller_confirmed_complete</text>
+<rect x="356.0" y="422.0" width="246.0" height="122.0" rx="3" ry="3" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.4"/>
+<rect x="356.0" y="422.0" width="246.0" height="24.0" rx="3" ry="3" fill="#9E2A2B" stroke="#1B4965" stroke-width="1.4"/>
+<text x="479.0" y="438.0" font-family="Consolas, Courier New, monospace" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">meetups</text>
+<rect x="362.0" y="450.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DCFCE7" stroke="none" stroke-width="1.5"/>
+<text x="375.0" y="459.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#166534" text-anchor="middle" font-weight="bold">PK</text>
+<text x="392.0" y="460.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">id: bigint</text>
+<rect x="362.0" y="465.0" width="26.0" height="12.0" rx="2" ry="2" fill="#F3E8FF" stroke="none" stroke-width="1.5"/>
+<text x="375.0" y="474.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#6B21A8" text-anchor="middle" font-weight="bold">UK</text>
+<text x="392.0" y="475.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">order_id: bigint</text>
+<text x="366.0" y="490.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">place / slot_start / end</text>
+<text x="366.0" y="505.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">version: int (optimistic)</text>
+<text x="366.0" y="520.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">buyer_confirmed_version</text>
+<text x="366.0" y="535.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">seller_confirmed_version</text>
+<rect x="684.0" y="344.0" width="276.0" height="107.0" rx="3" ry="3" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.4"/>
+<rect x="684.0" y="344.0" width="276.0" height="24.0" rx="3" ry="3" fill="#3730A3" stroke="#1B4965" stroke-width="1.4"/>
+<text x="822.0" y="360.0" font-family="Consolas, Courier New, monospace" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">order_events (append-only)</text>
+<rect x="690.0" y="372.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DCFCE7" stroke="none" stroke-width="1.5"/>
+<text x="703.0" y="381.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#166534" text-anchor="middle" font-weight="bold">PK</text>
+<text x="720.0" y="382.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">id: bigint</text>
+<rect x="690.0" y="387.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="703.0" y="396.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="720.0" y="397.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">order_id: bigint</text>
+<rect x="690.0" y="402.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DBEAFE" stroke="none" stroke-width="1.5"/>
+<text x="703.0" y="411.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#1E40AF" text-anchor="middle" font-weight="bold">FK</text>
+<text x="720.0" y="412.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">operator_id: bigint</text>
+<text x="694.0" y="427.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">event_type / from-&gt;to</text>
+<text x="694.0" y="442.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">reason / created_at</text>
+<rect x="684.0" y="470.0" width="276.0" height="92.0" rx="3" ry="3" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.4"/>
+<rect x="684.0" y="470.0" width="276.0" height="24.0" rx="3" ry="3" fill="#0F766E" stroke="#1B4965" stroke-width="1.4"/>
+<text x="822.0" y="486.0" font-family="Consolas, Courier New, monospace" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold">reviews</text>
+<rect x="690.0" y="498.0" width="26.0" height="12.0" rx="2" ry="2" fill="#DCFCE7" stroke="none" stroke-width="1.5"/>
+<text x="703.0" y="507.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#166534" text-anchor="middle" font-weight="bold">PK</text>
+<text x="720.0" y="508.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">id: bigint</text>
+<rect x="690.0" y="513.0" width="26.0" height="12.0" rx="2" ry="2" fill="#F3E8FF" stroke="none" stroke-width="1.5"/>
+<text x="703.0" y="522.0" font-family="Consolas, Courier New, monospace" font-size="8" fill="#6B21A8" text-anchor="middle" font-weight="bold">UK</text>
+<text x="720.0" y="523.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">(order_id, reviewer_id)</text>
+<text x="694.0" y="538.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">overall/accuracy/comm/punct</text>
+<text x="694.0" y="553.0" font-family="Consolas, Courier New, monospace" font-size="9.5" fill="#1E293B" text-anchor="start">comment: text</text>
+<line x1="262.0" y1="304.0" x2="356.0" y2="304.0" stroke="#1B4965" stroke-width="1.5"/>
+<line x1="268.0" y1="298.0" x2="268.0" y2="310.0" stroke="#1B4965" stroke-width="1.5"/>
+<line x1="273.0" y1="298.0" x2="273.0" y2="310.0" stroke="#1B4965" stroke-width="1.5"/>
+<line x1="345.0" y1="304.0" x2="356.0" y2="311.0" stroke="#1B4965" stroke-width="1.5"/>
+<line x1="345.0" y1="304.0" x2="356.0" y2="297.0" stroke="#1B4965" stroke-width="1.5"/>
+<circle cx="340.0" cy="304.0" r="4" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.5"/>
+<polyline points="588.0,286.0 636.0,286.0 636.0,174.0 684.0,174.0" fill="none" stroke="#1B4965" stroke-width="1.6"/>
+<line x1="594.0" y1="280.0" x2="594.0" y2="292.0" stroke="#1B4965" stroke-width="1.5"/>
+<line x1="599.0" y1="280.0" x2="599.0" y2="292.0" stroke="#1B4965" stroke-width="1.5"/>
+<line x1="678.0" y1="180.0" x2="678.0" y2="168.0" stroke="#1B4965" stroke-width="1.5"/>
+<circle cx="670.0" cy="174.0" r="4" fill="#FFFFFF" stroke="#1B4965" stroke-width="1.5"/>
+<line x1="262.0" y1="146.0" x2="684.0" y2="146.0" stroke="#0284C7" stroke-width="1.6"/>
+<line x1="268.0" y1="140.0" x2="268.0" y2="152.0" stroke="#0284C7" stroke-width="1.5"/>
+<line x1="273.0" y1="140.0" x2="273.0" y2="152.0" stroke="#0284C7" stroke-width="1.5"/>
+<line x1="673.0" y1="146.0" x2="684.0" y2="153.0" stroke="#0284C7" stroke-width="1.5"/>
+<line x1="673.0" y1="146.0" x2="684.0" y2="139.0" stroke="#0284C7" stroke-width="1.5"/>
+<circle cx="668.0" cy="146.0" r="4" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5"/>
+<rect x="342.1" y="123.9" width="263.7" height="16.2" rx="4" ry="4" fill="#FFFBEB" stroke="#FCD34D" stroke-width="0.8"/>
+<text x="474.0" y="135.1" font-family="Arial, Helvetica, sans-serif" font-size="9.2" fill="#B45309" text-anchor="middle" font-weight="bold">*Migration 0003: &lt;=1 active order per product_id</text>
+<polyline points="684.0,224.0 648.0,224.0 648.0,484.0 602.0,484.0" fill="none" stroke="#9E2A2B" stroke-width="1.6"/>
+<line x1="678.0" y1="230.0" x2="678.0" y2="218.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="673.0" y1="230.0" x2="673.0" y2="218.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="608.0" y1="478.0" x2="608.0" y2="490.0" stroke="#9E2A2B" stroke-width="1.5"/>
+<circle cx="616.0" cy="484.0" r="4" fill="#FFFFFF" stroke="#9E2A2B" stroke-width="1.5"/>
+<line x1="822.0" y1="251.0" x2="822.0" y2="344.0" stroke="#3730A3" stroke-width="1.5"/>
+<line x1="828.0" y1="257.0" x2="816.0" y2="257.0" stroke="#3730A3" stroke-width="1.5"/>
+<line x1="828.0" y1="262.0" x2="816.0" y2="262.0" stroke="#3730A3" stroke-width="1.5"/>
+<line x1="822.0" y1="333.0" x2="815.0" y2="344.0" stroke="#3730A3" stroke-width="1.5"/>
+<line x1="822.0" y1="333.0" x2="829.0" y2="344.0" stroke="#3730A3" stroke-width="1.5"/>
+<line x1="816.0" y1="331.0" x2="828.0" y2="331.0" stroke="#3730A3" stroke-width="1.5"/>
+<polyline points="960.0,200.0 1046.0,200.0 1046.0,514.0 960.0,514.0" fill="none" stroke="#0F766E" stroke-width="1.5"/>
+<line x1="966.0" y1="194.0" x2="966.0" y2="206.0" stroke="#0F766E" stroke-width="1.5"/>
+<line x1="971.0" y1="194.0" x2="971.0" y2="206.0" stroke="#0F766E" stroke-width="1.5"/>
+<line x1="971.0" y1="514.0" x2="960.0" y2="507.0" stroke="#0F766E" stroke-width="1.5"/>
+<line x1="971.0" y1="514.0" x2="960.0" y2="521.0" stroke="#0F766E" stroke-width="1.5"/>
+<circle cx="976.0" cy="514.0" r="4" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<rect x="1027.2" y="352.0" width="37.6" height="16.0" rx="4" ry="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1046.0" y="363.1" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#0F766E" text-anchor="middle">max 2</text>
+<rect x="28.0" y="578.0" width="1064.0" height="28.0" rx="5" ry="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.0"/>
+<text x="560.0" y="596.0" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#475569" text-anchor="middle">Crow&#x27;s Foot: || 1 · |o 0..1 · o&lt; 0..* · |&lt; 1..*   |   orders.offer_id UNIQUE (1:0..1)   |   Partial UK: orders(product_id) active only   |   reviews UNIQUE(order_id, reviewer_id)</text>
+</svg>

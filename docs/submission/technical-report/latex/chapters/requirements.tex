@@ -1,0 +1,135 @@
+\chapter{Functional and Non-Functional Requirements}
+\label{ch:requirements}
+
+\section{Requirements Engineering Methodology and Specification Standards}
+\label{sec:req-method}
+
+Following Sommerville's requirements engineering framework (JC2001 Lecture~5) \cite{sommerville2015}, CampusLoop's requirements were elicited from campus trading pain points, refined iteratively across five integration phases, and validated against OpenAPI~3.1 contracts and executable acceptance suites. Requirements are structured at two complementary abstraction levels using standard modal verbs---\textbf{shall} denotes mandatory system obligations and \textbf{should} denotes desirable advisory enhancements:
+\begin{itemize}
+  \item \textbf{User Requirements (UR):} High-level statements understandable by students, administrators, and academic supervisors without implementation jargon. For example:
+  \begin{itemize}
+    \item \textbf{UR-01 (Exclusive Reservation):} CampusLoop \textbf{shall} guarantee that once a buyer or seller accepts a formal price offer, the item is reserved exclusively for that single order and both accounts coordinate meetup schedules and handover completion against one authoritative record.
+    \item \textbf{UR-02 (Fail-Soft Advisory Guidance):} CampusLoop \textbf{should} offer semantic retrieval and asking-price reference guidance, and \textbf{shall} fall back deterministically to lexical rules without interrupting core trading when optional advisory services are unavailable.
+  \end{itemize}
+  \item \textbf{System Requirements (SR):} Detailed, testable obligations decomposed directly from user requirements. For instance, UR-01 decomposes into \textbf{SR-01.1} (\texttt{POST /offers/\{id\}/accept} \textbf{shall} acquire PostgreSQL row locks in \texttt{product $\to$ offer} order, set \texttt{Product.status = RESERVED}, open one \texttt{Order} in \texttt{PENDING\_CONFIRM}, and reject competing accepts with HTTP~\texttt{409}) and \textbf{SR-01.2} (Migration~\texttt{0003} \textbf{shall} enforce a partial unique index on active \texttt{orders(product\_id)}).
+\end{itemize}
+
+\section{Functional Requirements Specification (30 Core Requirements)}
+\label{sec:req-functional}
+
+CampusLoop defines 30 traceable functional requirements grouped into six domains: Account \& Authentication (\texttt{AUTH-001}--\texttt{006}), Marketplace \& Catalog (\texttt{MARKET-001}--\texttt{006}), Transactions \& Messaging (\texttt{TRADE-001}--\texttt{008}), Advisory Intelligence (\texttt{AI-001}--\texttt{004}), Administration \& Governance (\texttt{ADMIN-001}--\texttt{004}), and Engineering Quality (\texttt{QUALITY-001}--\texttt{002}). Every requirement pairs a normal success obligation with an explicit failure or authorization boundary so that negative paths remain verifiable. Table~\ref{tab:func-reqs} summarizes the complete 30-requirement specification verified in CampusLoop PoC~v1.0 (cross-referenced with \texttt{requirements-traceability.csv}).
+
+{\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.30cm}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{4.80cm}>{\raggedright\arraybackslash}p{4.80cm}>{\raggedright\arraybackslash}p{1.62cm}@{}}
+  \caption[30-requirement functional specification for CampusLoop]{Complete 30-requirement functional specification for CampusLoop (PoC~v1.0).}
+  \label{tab:func-reqs} \\
+  \toprule[1pt]
+  \cltblhdr \textbf{\color{clNavy}ID} & \textbf{\color{clNavy}Priority} & \textbf{\color{clNavy}Normal Behaviour (\emph{shall})} & \textbf{\color{clNavy}Failure / Permission Boundary} & \textbf{\color{clNavy}Status} \\
+  \midrule
+  \endfirsthead
+  \toprule[1pt]
+  \cltblhdr \textbf{\color{clNavy}ID} & \textbf{\color{clNavy}Priority} & \textbf{\color{clNavy}Normal Behaviour (\emph{shall})} & \textbf{\color{clNavy}Failure / Permission Boundary} & \textbf{\color{clNavy}Status} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \texttt{AUTH-001} & P0/MVP & Student registers account with validated email and Argon2id password. & Duplicate email or malformed payload rejected (\texttt{409}/\texttt{422}). & Verified \\
+  \texttt{AUTH-002} & P0/MVP & Valid credentials issue in-memory JWT and rotating \texttt{HttpOnly} cookie. & Invalid password runs constant-work hash without leaking existence (\texttt{401}). & Verified \\
+  \texttt{AUTH-003} & P0/MVP & Logout revokes active session family and clears browser cookie. & Reusing revoked refresh token fails (\texttt{401}) and revokes family. & Verified \\
+  \texttt{AUTH-004} & P0/MVP & Valid cookie rotates refresh token under CSRF Origin/header guard. & Replay or untrusted Origin rejected; expired JWT returns \texttt{401} before \texttt{423}. & Verified \\
+  \texttt{AUTH-005} & P0/MVP & Authenticated user edits permitted profile fields and avatar. & Private email, tokens, and private activity hidden from public views. & Verified \\
+  \texttt{AUTH-006} & P0/MVP & Server enforces \texttt{USER}/\texttt{ADMIN} role and resource ownership on all routes. & Student accessing \texttt{/admin} or foreign resource denied (\texttt{403}). & Verified \\
+  \midrule
+  \texttt{MARKET-001} & P0/MVP & Seller uploads EXIF-sanitized photos and publishes valid listing. & Oversized (\texttt{413}), malformed (\texttt{415}), or foreign media key (\texttt{403}) rejected. & Verified \\
+  \texttt{MARKET-002} & P0/MVP & Owner edits, hides, reopens, or soft-deletes own listing. & Non-owner mutation denied (\texttt{403}); admin-blocked delete denied (\texttt{409}). & Verified \\
+  \texttt{MARKET-003} & P0/MVP & Guest and student browse paginated public \texttt{ON\_SALE} listings and detail views. & Hidden, soft-deleted, blocked, or disabled-owner listings never leak. & Verified \\
+  \texttt{MARKET-004} & P0/MVP & Keyword query and structured category/condition/price/sort filters narrow items. & Invalid filter values return \texttt{422}; empty sets return clean empty state. & Partial\textsuperscript{a} \\
+  \texttt{MARKET-005} & P1/MVP & Authenticated student toggles favourites and sees synchronized item status. & Unauthenticated favourite attempt rejected (\texttt{401}); self-buy blocked. & Verified \\
+  \texttt{MARKET-006} & P2/Core & Student creates, edits, closes, and expires structured wanted requests. & Closed or elapsed-expiry wanted items cannot be mutated as active. & Verified \\
+  \midrule
+  \texttt{TRADE-001} & P0/MVP & Buyer and seller exchange persisted messages in listing-scoped threads. & Third parties cannot read/send (\texttt{403}); duplicate \texttt{clientMsgId} idempotent. & Verified \\
+  \texttt{TRADE-002} & P0/MVP & Participants create, counter, reject, cancel, or expire formal price offers. & Self-offer, wrong-role action, or expired-offer accept rejected (\texttt{409}). & Verified \\
+  \texttt{TRADE-003} & P0/MVP & Accepting one offer atomically locks listing (\texttt{RESERVED}) and opens one order. & Concurrent offer accepts blocked by row locks and Migration~\texttt{0003} (\texttt{409}). & Verified \\
+  \texttt{TRADE-004} & P0/MVP & Order progresses only along legal server states with immutable \texttt{OrderEvent} rows. & Client cannot inject arbitrary status; transitions checked server-side. & Verified \\
+  \texttt{TRADE-005} & P0/MVP & Participants propose/revise versioned campus meetup time and location. & Revision resets confirms; post-completion meetup edits rejected (\texttt{409}). & Verified \\
+  \texttt{TRADE-006} & P0/MVP & Both buyer and seller independently confirm meetup and handover completion. & Stale version rejected (\texttt{409}); single-sided confirm never completes order. & Verified \\
+  \texttt{TRADE-007} & P0/MVP & Each participant submits one 4-dimension mutual review on completed orders. & Incomplete, cancelled, duplicate, or third-party reviews rejected (\texttt{403}/\texttt{409}). & Verified \\
+  \texttt{TRADE-008} & P1/MVP & Allowed cancellation records reason/event and safely evaluates relisting. & Disabled-account active orders escalate to \texttt{DISPUTED} for admin review. & Verified \\
+  \midrule
+  \texttt{AI-001} & P2/Core & Hybrid BGE/M7 semantic search ranks eligible listings within 3.0~s timeout. & Service outage falls back cleanly to M7 keywords with \texttt{degraded=true}. & Verified \\
+  \texttt{AI-002} & P2/Core & Async \texttt{SKIP LOCKED} worker matches wanted posts after hard-constraint filter. & Stale/deleted items rechecked live; scores labelled non-probability. & Verified \\
+  \texttt{AI-003} & P2/Core & Price advice returns 90-day Q1--Q3 asking quartiles ($n\ge 3$) or M8 decay rule. & Sparse data returns \texttt{INSUFFICIENT\_DATA}; asking prices separated from L3. & Verified \\
+  \texttt{AI-004} & P2/Stretch & Bayesian trust summary shown to users; 5-threshold risk clues to admins only. & Missing inputs kept \texttt{null}; \texttt{enforcementExecuted=false} (no auto-ban). & Verified \\
+  \midrule
+  \texttt{ADMIN-001} & P1/MVP & Student files contextual report with private evidence and tracks disposition. & Self-reporting blocked; unrelated students cannot access private evidence. & Verified \\
+  \texttt{ADMIN-002} & P1/MVP & Admin moderates listings, issues warnings/disables, and records rationale. & Report triage never auto-bans; appeal review enforces independent admin. & Verified \\
+  \texttt{ADMIN-003} & P1/MVP & Trade, moderation, and appeal events emit deduplicated in-app notifications. & Unread badges sync cleanly across tabs; duplicate triggers suppressed. & Verified \\
+  \texttt{ADMIN-004} & P2/Core & Authorized admin inspects 30-day dashboard charts, audit logs, and Excel export. & Non-admin access rejected (\texttt{403}); sensitive credentials never logged. & Verified \\
+  \midrule
+  \texttt{QUALITY-001} & P0/MVP & Non-author configures and starts stack via Docker Compose / \texttt{start-local.ps1}. & Missing secret or unhealthy DB/Redis stops with explicit readiness status. & Partial\textsuperscript{b} \\
+  \texttt{QUALITY-002} & P1/MVP & CI enforces Ruff, ESLint, \texttt{tsc}, pytest (342), Playwright (12), and SDK sync. & Failing checks block merge; historical test SHAs preserved without backfill. & Verified \\
+\end{longtable}
+\vspace{-4pt}
+\noindent\textsuperscript{a}\textit{\texttt{MARKET-004} implements keyword, category, condition, price, and sort filters completely; dedicated structured brand-attribute filtering remains an acknowledged PoC limitation.}
+\par\noindent\textsuperscript{b}\textit{\texttt{QUALITY-001} is verified on maintainer Windows hosts; independent clean-machine PoC installation (\texttt{T3 C06}) remains tracked as an open acceptance gate in Chapter~\ref{ch:testing}.}
+}
+
+\section{Structured Functional Specification Example}
+\label{sec:req-structured}
+
+To illustrate how prose requirements translate into unambiguous implementation contracts per Sommerville's structured specification format (JC2001 Lecture~5) \cite{sommerville2015}, Table~\ref{tab:structured-spec} specifies CampusLoop's most concurrency-sensitive workflow: versioned meetup confirmation and dual-party completion (\texttt{TRADE-005} / \texttt{TRADE-006}).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.10}
+  \caption{Structured functional specification for \texttt{TRADE-005 / TRADE-006} (Sommerville Lecture~5 template).}
+  \label{tab:structured-spec}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Specification Field} & \textbf{\color{clNavy}Contract Definition} \\
+    \midrule
+    \textbf{Function} & Versioned meetup confirmation and dual-party handover completion (\texttt{confirmMeetup} / \texttt{confirmOrderComplete}). \\
+    \textbf{Description} & Records each participant's explicit agreement on the current meetup \texttt{version} and advances the shared \texttt{Order} to \texttt{MEETUP\_ARRANGED} and subsequently \texttt{COMPLETED} only once both accounts confirm. \\
+    \textbf{Inputs \& Source} & \texttt{orderId}, \texttt{meetupId}, integer \texttt{version} / \texttt{meetupVersion}, and authenticated \texttt{userId} supplied by the React Order Detail UI via the generated OpenAPI~3.1 TypeScript SDK. \\
+    \textbf{Outputs \& Destination} & Updated \texttt{Order}/\texttt{Meetup} DTO (\texttt{200 OK}) or deterministic conflict envelope (\texttt{409 MEETUP\_VERSION\_CONFLICT} / \texttt{409 ORDER\_STATE\_CONFLICT}) returned to the caller, plus a persisted \texttt{Notification} to the counterparty. \\
+    \textbf{Action} & Acquire PostgreSQL row locks in \texttt{product $\to$ order $\to$ meetup} order; verify participant membership and version equality; update \texttt{buyer\_}/\texttt{seller\_confirmed\_version} or completion flags; append immutable \texttt{OrderEvent}. \\
+    \textbf{Precondition} & Order exists in \texttt{PENDING\_CONFIRM} (for meetup confirmation) or \texttt{MEETUP\_ARRANGED} (for completion); caller is an \texttt{ACTIVE} buyer or seller on that order. \\
+    \textbf{Postcondition} & Mutual version match transitions order to \texttt{MEETUP\_ARRANGED}; mutual completion transitions order to \texttt{COMPLETED}, updates \texttt{Product.status = SOLD}, and unlocks 4-dimension mutual reviews. \\
+    \textbf{Side Effects} & After either participant confirms completion, \texttt{saveMeetup} permanently rejects edits (\texttt{409 ORDER\_STATE\_CONFLICT}); \texttt{REVIEW\_REQUEST} notifications enqueue upon \texttt{COMPLETED}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Non-Functional Requirements Taxonomy}
+\label{sec:req-nfr}
+
+Non-functional requirements (NFRs) often shape system architecture more strongly than individual user features \cite{sommerville2015,bass2021architecture}. Table~\ref{tab:nfr-matrix} organizes CampusLoop's quality constraints using Sommerville's three-branch taxonomy---\emph{Product}, \emph{Organisational}, and \emph{External} requirements---pairing each constraint with a measurable criterion and concrete verification mechanism.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.10}
+  \caption{CampusLoop non-functional requirements mapped to Sommerville's three-branch taxonomy \cite{sommerville2015}.}
+  \label{tab:nfr-matrix}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.65cm}>{\raggedright\arraybackslash}p{2.45cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.50cm}@{}}
+    \toprule[1pt]
+    \cltblhdr \textbf{\color{clNavy}Branch} & \textbf{\color{clNavy}Quality Attribute} & \textbf{\color{clNavy}Verifiable Requirement Statement (\emph{shall})} & \textbf{\color{clNavy}Verification Mechanism} \\
+    \midrule
+    \textbf{Product} & Security & Hash passwords with Argon2id \cite{rfc9106}; keep HS256 JWTs ($\le 900$~s) \cite{rfc7519} in memory only; rotate \texttt{HttpOnly}/\texttt{SameSite=Lax} cookies \cite{rfc6265} with CSRF checks; enforce server RBAC and EXIF stripping on all uploads. & M5 38 security tests, T1 35/36 RBAC checks, and \texttt{401/403/415/423} negative checks. \\
+    \textbf{Product} & Performance & Paginated catalog queries and core API writes \textbf{shall} complete interactively ($<500$~ms local P95); bounded advisory RPCs \textbf{shall} cap search timeouts at $1.5$~s (M7/M8) and $3.0$~s (BGE). & PostgreSQL indexes, bounded 5,000-row snapshots, and hard HTTP timeouts. \\
+    \textbf{Product} & Reliability \& Fail-Soft & Outages or \texttt{413}/\texttt{5xx} responses in Redis, BGE, M7/M8 RPC, or local translation \textbf{shall} degrade deterministically (\texttt{degraded=true}) without failing core trading or losing persisted rows. & T2 \texttt{C56} fallback check, live degraded search test, and PG-first outbox recovery. \\
+    \textbf{Product} & Usability \& Accessibility & Web client \textbf{shall} provide English/Chinese switching, Light/Dark mode parity, keyboard-accessible Ant Design controls targeting WCAG~2.1~AA contrast \cite{wcag21}, and zero horizontal overflow on \texttt{1440$\times$900} and \texttt{390$\times$844}. & 12 Playwright bilingual checks and U1 12 desktop/mobile walkthroughs. \\
+    \midrule
+    \textbf{Organisational} & Maintainability & Backend OpenAPI~3.1 schema \textbf{shall} auto-generate typed frontend SDK clients \cite{openapi31,heyapiDocs}; CI \textbf{shall} gate merges on Ruff, ESLint, \texttt{tsc}, pytest, and Playwright. & Automated GitHub Actions workflow and generated \texttt{sdk.gen.ts}. \\
+    \textbf{Organisational} & Portability \& Isolation & Full stack \textbf{shall} launch reproducibly via Docker Compose / \texttt{start-local.ps1} while isolating daily volumes from write-heavy audit databases and Redis DB14/DB15. & Daily/T1/T2 revision parity checks and T3 \texttt{C06} clean-host procedure. \\
+    \midrule
+    \textbf{External} & Privacy \& Offline Scope & Platform \textbf{shall} strip photo EXIF GPS metadata, isolate private evidence in \texttt{campusloop-private}, restrict \texttt{HY-MT1.5} translation to public catalog fields only, and keep settlement offline. & Media sanitizer unit tests, dual-bucket route guards, and code audit. \\
+    \textbf{External} & AI Honesty \& Ethics & System \textbf{shall} never auto-ban accounts from risk scores, never impute zeroes for missing signals, and hold learned accuracy behind an explicit \texttt{NO-GO} gate until $\ge 200$ real L3 orders are audited. & Governance code audit, \texttt{enforcementExecuted=\allowbreak false} checks, and T3 baseline review. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

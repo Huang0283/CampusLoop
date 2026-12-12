@@ -1,8 +1,6 @@
 ﻿% CampusLoop Formal Course User Manual (8-12 Pages A4, XeLaTeX / Overleaf)
-% Delivered software baseline: main@e947573053e6675974a69e5a051b58f9b1370409
-% Test/source evidence baseline: main@ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6
-% Screenshots: captured 2026-11-29 on live local instances (ecc22d2 application code;
-%   12 English screenshots refreshed after the f721fb4 bilingual UI polish in 64aa6ff, 409 panel in c253d4f)
+% Release: PoC v1.0 (December 2026) — Group 5 (submission tag v1.0-poc / main@9745d3d; application code unchanged since main@e947573)
+% Screenshots: captured 2026-11-29 on live local instances (git commits 9482882 / 64aa6ff / c253d4f after f721fb4 bilingual UI polish)
 % Auto-embeds real PNG screenshots placed under figures/screenshots/<filename>.png;
 % displays clearly labeled role/route/annotation placeholders until screenshots are dropped in.
 \documentclass[10pt,a4paper]{article}
@@ -11,52 +9,65 @@
 \begin{document}
 
 % =========================================================================
-% PAGE 1: TITLE BANNER, THREE-ACCOUNT DIRECTORY & FULL FEATURE COVERAGE MAP
+% PAGE 1: TITLE BANNER, QUICK-START RIBBON, ROLE DIRECTORY & COVERAGE MAP
 % =========================================================================
 \thispagestyle{empty}
-\begin{tcolorbox}[colback=clNavy,colframe=clNavy,arc=4pt,left=10pt,right=10pt,top=8pt,bottom=8pt,before skip=0pt,after skip=5pt]
-  {\sffamily\footnotesize\bfseries\color{clHeaderBg}JC2001 INTRODUCTION TO SOFTWARE ENGINEERING \quad$\cdot$\quad PROOF-OF-CONCEPT USER MANUAL}\par
-  \vspace{2pt}
-  {\sffamily\Large\bfseries\color{white}CampusLoop Second-Hand Campus Trading Platform}\par
-  \vspace{2pt}
-  {\sffamily\footnotesize\color{clHeaderBg}Installation, Configuration, Startup, and Complete End-to-End Operation Guide across Guest, Seller, Buyer, and Administrator Roles}
+\begin{tcolorbox}[colback=clNavy,colframe=clNavy,arc=4pt,left=9pt,right=9pt,top=6pt,bottom=6pt,before skip=0pt,after skip=4pt]
+  \begin{minipage}[c]{0.62\linewidth}
+    {\sffamily\scriptsize\bfseries\color{clHeaderBg}JC2001 INTRODUCTION TO SOFTWARE ENGINEERING \quad$\cdot$\quad GROUP~5 (BSc AI)}\par
+    \vspace{1.5pt}
+    {\sffamily\Large\bfseries\color{white}CampusLoop User Manual}\par
+    \vspace{1.5pt}
+    {\sffamily\scriptsize\color{clHeaderBg}Installation (Windows / macOS / Linux), Startup Checks, and End-to-End Operation across Guest, Seller, Buyer, and Admin Roles}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.36\linewidth}
+    \raggedleft
+    \colorbox{white}{\includegraphics[height=0.76cm]{figures/brand/scnu_aberdeen_crest.png}}\hspace{3pt}%
+    \colorbox{white}{\includegraphics[height=0.76cm]{figures/brand/campusloop_logo.png}}
+  \end{minipage}
 \end{tcolorbox}
 
-\begin{cltip}{Document Scope, Software Baseline, and Live Verified Screenshots}
+\begin{cltip}{Document Scope, Single Evaluator Stack, and Live English-UI Evidence}
   \scriptsize
-  \textbf{Delivered Software Baseline:} \texttt{main@e947573} (screenshots captured on \texttt{main@ecc22d2} with the \texttt{f721fb4} UI polish; 27 SQLAlchemy~2.0 ORM tables + singleton \texttt{matching\_revision}, 13 Alembic migrations, 87 REST/WebSocket routes). \quad
-  \textbf{How to Use:} Follow \S1 to install and launch CampusLoop, then follow \S2--\S11 by role badge. All 21 embedded English-UI figures were captured from live local instances (\texttt{:5174} read-only; \texttt{:5184}/\texttt{:5196} isolated audits) with zero credentials exposed; extended deployment logs and admin SOPs remain in U2's separate supplements.
+  \textbf{Release:} CampusLoop PoC~v1.0 (27 ORM tables, 13 migrations, 87 routes; Windows 1-click \texttt{.exe} + PowerShell / macOS / Linux scripts). \quad
+  \textbf{Single Evaluator Stack:} Evaluators only need to run \textbf{one} local environment (\route{127.0.0.1:5174}, API \route{:8001}), which auto-seeds \textbf{Buyer Xiao Zhou}, \textbf{Seller Xiao Lin} (15 shared trades), and \textbf{Platform Admin} (\texttt{admin.demo@example.com}) together. Follow by role: \textbf{Buyer} (\S2--\S3, \S5--\S8) $\cdot$ \textbf{Seller} (\S2, \S4, \S6--\S8) $\cdot$ \textbf{Admin} (\S9--\S10). All 21 screenshots carry zero credentials.
 \end{cltip}
 
-\subsection*{Role Directory and Environment Separation (Three Demo Accounts + Guest)}
-{\footnotesize Normal read-only walkthroughs and English-UI screenshots use the daily stack (\route{http://127.0.0.1:5174}, API \route{:8001}) seeded with \textbf{Xiao Lin} (Seller) and \textbf{Xiao Zhou} (Buyer, sharing 15 synthetic trades, 25 listings, 81 photos, chat, reports, and appeals) plus the local admin. Destructive writes (new bans, disputes, resets) run in the isolated T2 audit stack (\route{:5184} / \route{:18024}).}
+\vspace{-2pt}
+\begin{center}
+  \includegraphics[width=0.98\linewidth,height=3.45cm,keepaspectratio]{figures/um_quickstart_journey.png}
+\end{center}
+\vspace{-6pt}
 
-\begin{table}[htbp]
+\subsection*{Role Directory (Three Demo Accounts + Guest) and Dual-Browser Rule}
+\begin{table}[!htbp]
   \centering\scriptsize
-  \setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.06}
-  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}X@{}}
+  \setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{0.96}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.65cm}>{\raggedright\arraybackslash}p{3.65cm}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}X@{}}
     \toprule[0.8pt]
     \cltblhdr \textbf{\color{clNavy}Role Badge} & \textbf{\color{clNavy}Demo Email (Daily \texttt{:5174})} & \textbf{\color{clNavy}Init Password} & \textbf{\color{clNavy}Primary Capabilities \& Seeded Scope} \\
     \midrule
     \roleGuest & \textit{No sign-in required} & \textit{N/A} & Browse \route{/market}, search/filter, view \route{/product/:id} and \route{/wanted}; blocked from chat, offers, and \route{/admin}. \\
-    \roleSeller & \texttt{demo.seller@example.invalid} & \texttt{CampusDemo@2026} & Publish/edit/hide/delete listings, negotiate offers, confirm meetups/trades, view warning \& revoked-ban appeals. \\
-    \roleBuyer & \texttt{demo.buyer@example.invalid} & \texttt{CampusDemo@2026} & Search, save items, post wanted ads \& view matches, chat/offer, confirm meetups/trades, review, report, test price advice. \\
+    \roleSeller & \texttt{demo.seller@example.invalid} & \texttt{CampusDemo@2026} & Publish/edit/hide/delete listings, negotiate offers, confirm meetups/trades, view warnings \& revoked-ban appeals. \\
+    \roleBuyer & \texttt{demo.buyer@example.invalid} & \texttt{CampusDemo@2026} & Search, save items, post wanted ads \& view matches, chat/offer, confirm meetups/trades, review, report, price advice. \\
     \roleAdmin & Fresh DB: \texttt{admin.demo@example.com} & Fresh DB: \texttt{Demo@12345} & Full \route{/admin} console (existing DB uses private handoff): dashboard, reports, appeals, listings, disputes, users, risk, audit. \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
+\vspace{-5pt}
 \begin{clwarn}{Dual-Account Browser Rule and Synthetic Data Disclosure}
   \scriptsize
-  \textbf{(1)~Separate Browser Windows:} Sessions rely on an \texttt{HttpOnly} cookie; never sign into Seller and Buyer in two normal tabs of the same browser---use a Normal window + an Incognito window (or two browsers). \quad
-  \textbf{(2)~Synthetic Scope:} The 15 seeded trades appear identically in Seller and Buyer histories (15 shared trades, \emph{not} 30) and are synthetic fixtures---never real user studies or L3 pricing ground truth. No online payment or auto-refund exists.
+  \textbf{(1)~Separate Windows:} Sessions use an \texttt{HttpOnly} cookie---use Normal + Incognito windows for Seller and Buyer simultaneously. \quad
+  \textbf{(2)~Synthetic Scope:} The 15 seeded trades are shared synthetic fixtures (excluded from L3 training); zero online payments or auto-refunds exist.
 \end{clwarn}
 
+\vspace{-4pt}
 \subsection*{Complete Feature-to-Section Coverage Map}
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering\scriptsize
-  \setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.02}
-  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.65cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.15cm}@{}}
+  \setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{0.90}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.55cm}>{\raggedright\arraybackslash}p{2.90cm}>{\raggedright\arraybackslash}p{2.95cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.05cm}@{}}
     \toprule[0.8pt]
     \cltblhdr \textbf{\color{clNavy}Sec.} & \textbf{\color{clNavy}Workflow Domain} & \textbf{\color{clNavy}Roles Covered} & \textbf{\color{clNavy}Routes \& Core Capabilities Verified} & \textbf{\color{clNavy}Screenshot IDs} \\
     \midrule
@@ -87,37 +98,27 @@
 
 \subsection{System Prerequisites and Ports}
 \begin{itemize}
-  \item \textbf{Supported OS \& Tools:} Windows~10/11 (PowerShell~5.1+, primary script target) or Linux/macOS (Docker Compose + Node + Python). Required versions: \textbf{Docker Engine~24+ / Docker Desktop} with Compose~v2, \textbf{Python~3.12}, and \textbf{Node.js~20+ (npm)}.
-  \item \textbf{Network \& Optional AI Models:} Initial Docker image pull/build (PostgreSQL~16 + \texttt{pgvector:0.8.6-pg16}, \texttt{redis:7.4-alpine}, MinIO built from \texttt{Dockerfile.minio}) and \texttt{npm ci} require internet access. Optional local bilingual catalog translation (\texttt{tencent/HY-MT1.5-1.8B}, $\approx$4.1~GB download, $\approx$8~GB RAM in FP32) and optional Chinese semantic search (\texttt{bge-small-zh-v1.5}) run locally offline once prepared; if omitted, CampusLoop degrades deterministically to original text and frozen M7 keyword search.
-  \item \textbf{Default Daily Ports:} Frontend UI \route{127.0.0.1:5174}, FastAPI Core \route{:8001}, Matching Worker \route{:8002}, PostgreSQL \route{:15432}, Redis \route{:16379}, MinIO S3/Console \route{:19000/:19001}, optional Semantic Scorer \route{:18789}, optional Translator \route{:18790}.
+  \item \textbf{Supported OS \& Tools:} Windows~10/11 (PowerShell~5.1+) or macOS/Linux. Requires \textbf{Docker Engine~24+ / Docker Desktop} (Compose~v2), \textbf{Python~3.12}, and \textbf{Node.js~20+}. Optional local AI models (\texttt{HY-MT1.5-1.8B} translator, $\approx$4.1~GB; \texttt{bge-small-zh-v1.5} semantic scorer) degrade deterministically to original text and frozen M7 keyword search if omitted.
+  \item \textbf{Default Daily Ports:} UI \route{127.0.0.1:5174}, API \route{:8001}, Worker \route{:8002}, PostgreSQL \route{:15432}, Redis \route{:16379}, MinIO \route{:19000/:19001}, optional Semantic \route{:18789} \& Translator \route{:18790}.
 \end{itemize}
 
 \subsection{Step-by-Step Setup and Launch}
 \begin{enumerate}
-  \item \textbf{Extract the PoC package (or clone the repository)} into a clean directory and confirm the folder contains \texttt{docker-compose.yml}, \texttt{compose.local.yml}, \texttt{backend/}, \texttt{frontend/}, \texttt{services/}, and \texttt{scripts/}.
-  \item \textbf{Install frontend packages and prepare local secrets:} run the following commands from the repository root. \texttt{init\_local.py} copies \texttt{.env.example} to \texttt{.env} and generates random \texttt{AUTH\_SIGNING\_KEY} and 32-byte \texttt{BASELINE\_RPC\_TOKEN} values automatically (never commit \texttt{.env}).
+  \item \textbf{Extract the PoC ZIP (or clone repo):} one-click launchers (\texttt{CampusLoop\_Launcher.exe}, \texttt{CampusLoop\_Start\_macOS.command}, \texttt{CampusLoop\_Start\_Linux.sh}) sit in the PoC root; for CLI steps below, \texttt{cd CampusLoop} where \texttt{docker-compose.yml}, \texttt{backend/}, \texttt{frontend/}, and \texttt{scripts/} reside.
+  \item \textbf{Install frontend packages \& initialize secrets} (copies \texttt{.env.example} $\to$ \texttt{.env} and generates random signing/RPC tokens):
 \begin{clcmd}
-npm ci --prefix frontend\\
-python backend/scripts/init\_local.py
+npm ci --prefix frontend \quad\&\&\quad python backend/scripts/init\_local.py
 \end{clcmd}
-  \item \textbf{(Optional) Prepare local catalog translator once} (downloads \texttt{HY-MT1.5-1.8B} into \texttt{\%LOCALAPPDATA\%\textbackslash\allowbreak CampusLoop\textbackslash\allowbreak translation}; skip if testing with original catalog titles):
+  \item \textbf{(Optional) Prepare local translator once:} \texttt{powershell -File scripts/start-translation.ps1 -Prepare} (skip to keep original catalog text).
+  \item \textbf{Launch daily stack (Option~A --- One-Click GUI or Docker CLI, recommended):} on Windows, double-click \texttt{CampusLoop\_Launcher.exe} in the PoC root (auto-checks Docker, installs \texttt{frontend} packages, verifies 6 live health checks, opens homepage \route{http://127.0.0.1:5174/}, and copies demo accounts; on macOS, double-click \texttt{CampusLoop\_Start\_macOS.command}). Or run via terminal:
 \begin{clcmd}
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-translation.ps1 -Prepare
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-local.ps1 -NoBrowser \quad\# Windows\\
+bash scripts/start-local.sh start \quad\# macOS / Linux (safe stop: bash scripts/start-local.sh stop)
 \end{clcmd}
-  \item \textbf{Start Docker Desktop, then launch the daily stack:} \texttt{start-local.ps1} builds any updated API/MinIO images by source fingerprint, applies all 13 Alembic migrations, runs idempotent base + demo seeding (\texttt{seed.py --if-empty} and \texttt{seed\_demo.py --into-local}), verifies fixed volume \texttt{campusloop-local-db}, and starts the Vite UI on \route{:5174}.
+  \textit{Option~B --- No-Docker fallback (Windows / macOS / Linux; needs Python~3.12+, Node~20+, local PG~16):} on Windows, click \textbf{Start Without Docker} inside \texttt{CampusLoop\_Launcher.exe} (or run \texttt{scripts/start-no-docker.ps1} with built-in local Redis rate-limiter); on macOS/Linux run \texttt{bash scripts/start-no-docker.sh install \&\& start} (core trading/demo/M7/M8 work; image upload needs MinIO).
+  \item \textbf{Verify health \& open English UI:} confirm HTTP~\texttt{200} on \route{127.0.0.1:8001/ready} (\texttt{database: ok, redis: ok}), \route{:8002/healthz}, and optional \route{:18790/health}, then open the animated homepage \route{http://127.0.0.1:5174/} (or \route{/market}) and switch top-right to \uibtn{English}.
+  \item \textbf{Safe stop (preserve data volumes):} verify Guest \route{/market}, Student \texttt{403} on \route{/admin}, and shared orders (\S7); never run \texttt{docker compose down -v}. Stop cleanly via:
 \begin{clcmd}
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-local.ps1 -NoBrowser
-\end{clcmd}
-  \textit{Cross-platform Docker Compose fallback (Linux/macOS):} copy \texttt{.env.example} to \texttt{.env}, populate secrets via \texttt{python backend/scripts/init\_local.py}, run \texttt{docker compose up -d --build}, then launch the UI with \texttt{VITE\_API\_BASE\_URL=\allowbreak http://127.0.0.1:8001} \texttt{npm --prefix frontend run dev -- --host 127.0.0.1 --port 5174}.
-  \item \textbf{Verify readiness and open the website:} confirm HTTP~\texttt{200} from the API, worker, and (if enabled) translator before signing in, then open \route{http://127.0.0.1:5174/market} and switch the top-right selector to \uibtn{English}.
-\begin{clcmd}
-Invoke-RestMethod http://127.0.0.1:8001/ready \quad\# Expect database: ok, redis: ok\\
-Invoke-RestMethod http://127.0.0.1:8002/healthz \quad\# Expect worker heartbeat \& queue status\\
-Invoke-RestMethod http://127.0.0.1:18790/health \quad\# Optional translator service check
-\end{clcmd}
-  \item \textbf{Check status or stop cleanly without losing data:} never run \texttt{docker compose down -v}, which destroys accounts and uploaded images. Always use:
-\begin{clcmd}
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-local.ps1 -Action Status\\
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-local.ps1 -Action Stop
 \end{clcmd}
 \end{enumerate}
@@ -377,7 +378,7 @@ CampusLoop trades settle offline in person on campus. Optimistic meetup versioni
 
 \subsection{Dual-Party Completion, Cancellation, and 4-Dimension Reviews}
 \begin{itemize}
-  \item \textbf{Dual completion (\texttt{MEETUP\_ARRANGED $\to$ COMPLETED}):} after inspecting the item and completing offline payment in person, both \roleBuyer\ and \roleSeller\ click \uibtn{I have completed the trade} and confirm the dialog. A single confirmation displays \textit{1 of 2 confirmed} and immediately \textbf{locks meetup edits and cancellation} (\texttt{409 ORDER\_STATE\_CONFLICT}) so neither side can alter terms mid-handover. Once both confirm, the order becomes \texttt{COMPLETED}, the listing becomes \texttt{SOLD}, and both receive \texttt{REVIEW\_REQUEST} notifications.
+  \item \textbf{Dual completion (\texttt{MEETUP\_ARRANGED $\to$ COMPLETED}):} after inspecting the item and completing offline payment in person, both \roleBuyer\ and \roleSeller\ click \uibtn{I have completed the trade} and confirm the dialog. A single confirmation displays \textit{1 of 2 confirmed} and immediately \textbf{locks meetup edits and cancellation} (\texttt{409 ORDER\_STATE\_CONFLICT}) so neither side can alter terms mid-handover. Once both confirm, the order becomes \texttt{COMPLETED} (all \textbf{4 of 4 progress steps checked}), the listing becomes \texttt{SOLD}, and both receive \texttt{REVIEW\_REQUEST} notifications.
   \item \textbf{Cancellation (pre-completion only):} before either party confirms completion, either active participant can enter a \textbf{Cancellation reason} ($\le$200 chars) and click \uibtn{Cancel order}. The listing reopens to \texttt{ON\_SALE} \emph{only} if it is not deleted, hidden, or moderation-blocked and the seller is \texttt{ACTIVE}. If an order enters \texttt{DISPUTED} (e.g., an account is suspended after meetup confirmation or both sides are disabled), students see a warning banner awaiting administrator review.
   \item \textbf{Post-trade reviews (\route{/transactions/:id/review}):} once \texttt{COMPLETED}, click \uibtn{Review trade} (works even if the counterparty was later disabled). Rate 1--5 stars across \textbf{Overall}, \textbf{Description accuracy}, \textbf{Communication}, and \textbf{Punctuality}, add an optional comment ($\le$1000 chars), and click \uibtn{Submit review}. Each party may submit exactly one review per order; submitted reviews appear permanently on the order page and update user profiles.
 \end{itemize}
@@ -516,7 +517,7 @@ Filter appeals by \texttt{Pending}, \texttt{Upheld}, or \texttt{Revoked} and cli
   \begin{minipage}[c]{0.49\linewidth}
     \umslotcompact{ad05a_admin_orders_audit.png}{AD-05A}{\roleAdmin}{1440x900}{/admin/orders + /admin/audit}{Admin \textbf{Orders} dispute verification modal (with timeline \& \textbf{Export Excel}) paired with read-only \textbf{Audit log} (\textit{Decisions only} / \textit{Last 7 days} filters).}
   \end{minipage}
-  \caption{\textbf{User governance, risk clues, independent appeal review, disputes, and audit trail (\texttt{AD-03A}, \texttt{AD-05A}).} Perform live suspension/appeal tests in the isolated T2 environment (\route{:5184}) to preserve daily demo state.}
+  \caption{\textbf{User governance, risk clues, independent appeal review, disputes, and audit trail (\texttt{AD-03A}, \texttt{AD-05A}).} To keep seeded Xiao Lin / Xiao Zhou intact on the single \route{:5174} stack, test suspension/appeal on a freshly registered student account.}
 \end{figure}
 
 \clearpage
@@ -557,14 +558,14 @@ Filter appeals by \texttt{Pending}, \texttt{Upheld}, or \texttt{Revoked} and cli
   \end{tabularx}
 \end{table}
 
-\subsection{Known PoC Scope Boundaries and Supplementary Guides}
-\begin{clgate}{Explicit PoC Limitations and Model Gate}
-  \footnotesize
-  \textbf{(1)~Offline Settlement Only:} CampusLoop does not integrate online payment gateways, escrow, or automated refunds; payment occurs in person during campus meetups. \quad
-  \textbf{(2)~No External Campus SSO / Email Reset:} Registration uses demo domains without real email delivery or self-service password reset. \quad
-  \textbf{(3)~Advisory-Only AI (\texttt{NO-GO} Gate):} Deterministic M7/M8 rules and optional local BGE/HY-MT services never auto-ban users or mutate orders; learned predictive accuracy remains explicitly \texttt{NOT\_EVALUATED / NO-GO} until licensed L3 transaction labels and independent relevance annotations are collected. \quad
-  \textbf{(4)~No-Docker Plain PG~16 Fallback:} Running without Docker against a plain PostgreSQL~16 instance lacking the \texttt{pgvector} extension safely skips the vector index during migrations and degrades search automatically to keyword matching without affecting core trading. \quad
-  \textbf{(5)~Supplements:} Extended administrator SOPs, clean-VM deployment logs, and full troubleshooting transcripts are maintained separately by U2 under \texttt{docs/submission/manuals/}.
+\subsection{Known PoC Scope Boundaries, Fault Tracking, and Supplements}
+\begin{clgate}{Explicit System Boundary, Model Gate, and User-Side Fault Reporting}
+  \scriptsize
+  \textbf{(1)~Offline Settlement Boundary:} CampusLoop performs no online payments, escrow, or auto-refunds; inspection and payment occur in person on campus. \quad
+  \textbf{(2)~No External SSO / Email Reset:} Registration uses demo domains without external SMTP delivery or password reset. \quad
+  \textbf{(3)~Advisory-Only AI (\texttt{NO-GO} Gate):} M7/M8 rules and optional BGE/HY-MT services never auto-ban users or mutate orders; learned predictive accuracy remains explicitly \texttt{NOT\_EVALUATED / NO-GO} until licensed L3 transaction labels and independent relevance annotations are audited. \quad
+  \textbf{(4)~No-Docker Plain PG~16 Fallback:} Without Docker or \texttt{pgvector}, migrations skip the optional vector index cleanly and search degrades automatically to keyword matching (core trading unaffected). \quad
+  \textbf{(5)~Fault Tracking \& Supplements:} Record the toast \texttt{Reference ID}, route, role, viewport, release (PoC~v1.0), and \route{/ready} output in the issue tracker; extended notes live under \texttt{docs/development/}.
 \end{clgate}
 
 \begin{figure}[htbp]
