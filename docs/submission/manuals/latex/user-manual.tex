@@ -104,7 +104,7 @@
 
 \subsection{Step-by-Step Setup and Launch}
 \begin{enumerate}
-  \item \textbf{Extract the PoC ZIP (or clone repo):} one-click launchers (\texttt{CampusLoop\_Launcher.exe}, \texttt{CampusLoop\_\allowbreak Start\_macOS.command}, \texttt{CampusLoop\_\allowbreak Start\_Linux.sh}) sit in the PoC root; for CLI steps below, \texttt{cd CampusLoop} where \texttt{docker-compose.yml}, \texttt{backend/}, \texttt{frontend/}, and \texttt{scripts/} reside.
+  \item \textbf{Extract the PoC ZIP (or clone repo):} one-click launchers (\texttt{CampusLoop\_Launcher.exe}, \texttt{CampusLoop\_\allowbreak Start\_\allowbreak macOS.command}, \texttt{CampusLoop\_\allowbreak Start\_\allowbreak Linux.sh}) sit in the PoC root; for CLI steps below, \texttt{cd CampusLoop} where \texttt{docker-compose.yml}, \texttt{backend/}, \texttt{frontend/}, and \texttt{scripts/} reside.
   \item \textbf{Install frontend packages \& initialize secrets} (copies \texttt{.env.example} $\to$ \texttt{.env} and generates random signing/RPC tokens):
 \begin{clcmd}
 npm ci --prefix frontend \quad\&\&\quad python backend/scripts/init\_local.py
