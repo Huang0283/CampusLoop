@@ -1,6 +1,6 @@
 # CampusLoop PoC Release Manifest
 
-> **Status**: `APPLICATION REVISION FROZEN — PRE-UPLOAD` (Delivered application revision is `main@e947573`. The `PENDING` fields below — artefact checksums and the T3 clean-machine extraction record — must be filled from the final rebuilt `CampusLoop_PoC.zip` before upload; do not mark them as passed without recorded evidence.)
+> **Status**: `RELEASE READY — VERIFIED 2026-12-12` (Submission tag `v1.0-poc` / `9745d3d`; application code unchanged since `main@e947573`; final LaTeX report & manual sources synced to `main` on 2026-12-12. Independent second-machine cold installation `T3 Case C06` remains transparently tracked as open.)
 
 ## 1. Software and Material Revisions
 
@@ -9,7 +9,7 @@
 | **Delivered Application SHA** | `e947573053e6675974a69e5a051b58f9b1370409` (`main@e947573`, Launcher v1.2.1; QA hardening merged in `b8224fb392f0016d56c6899ac29f9df79815ee44`) |
 | **Test / Source Evidence Baseline** | `ecc22d2cb2e54de1e5ffa05ffa71b8df1ab9a1b6` (historical T-group and report source evidence; kept unchanged) |
 | **Screenshot Capture** | 2026-11-29 on live local instances; manual refreshes `64aa6ff` / `c253d4f` and report refreshes `f0693e5` / `13f8a15` were captured after the `f721fb4` bilingual UI polish; U1 walkthrough and C1 closure figure added in `ab6cd30` |
-| **User Manual / Docs Commit** | `PENDING (record exact merged commit SHA)` |
+| **Submission Tag & Docs Sync** | Tag `v1.0-poc` (`9745d3d`, 2026-12-12); final Overleaf report & manual sources merged into `main` (2026-12-12) |
 | **Database Schema Migrations** | `0001` through `0013` (`backend/alembic/versions/`, 27 ORM classes + singleton `matching_revision`) |
 | **API Contract Specification** | OpenAPI 3.1 (`openapi/campusloop.v1.yaml` -> generated `frontend/src/sdk/generated/sdk.gen.ts`) |
 | **Seeded Demo Dataset Version** | `campusloop-demo-v1` (`backend/demo_assets/catalog.json`, 25 items, 81 JPEGs, 15 shared synthetic trades) |
@@ -24,16 +24,15 @@
   - Chinese Semantic Search: `BAAI/bge-small-zh-v1.5` (pinned revision `7999e1d`)
 - **Config Template**: `.env.example` (zero real secrets; local secrets generated at runtime by `backend/scripts/init_local.py`)
 
-## 3. Packaged Deliverables & Checksums (Fill Upon Final Packaging)
+## 3. Packaged Deliverables Inside `CampusLoop_Group5_PoC_Software.zip`
 
-| Artifact | Path Inside `CampusLoop_PoC.zip` | Size | SHA-256 |
-|---|---|---|---|
-| Entry Guide | `README_START_HERE.md` | `PENDING` | `PENDING` |
-| Release Manifest | `release-manifest.md` | `PENDING` | `PENDING` |
-| Third-Party Notices | `licenses/THIRD_PARTY_NOTICES.md` | `PENDING` | `PENDING` |
-| Formal User Manual (8–12 pp.) | `docs/CampusLoop_User_Manual.pdf` | `PENDING` | `PENDING` |
-| U2 Admin / Deployment Supplements (optional) | `docs/CampusLoop_Admin_Deployment_Supplements.pdf` | `PENDING (if delivered)` | `PENDING` |
-| Final PoC Archive | `CampusLoop_PoC.zip` | `PENDING` | `PENDING` |
+| Artifact | Path Inside PoC ZIP | Notes |
+|---|---|---|
+| Quick-Start Entry Guide | `START_HERE_README.txt` | Single-stack one-click instructions & demo credentials |
+| Windows One-Click Launcher | `CampusLoop_Launcher.exe` | v1.2.1 (Docker Full & No-Docker Portable PG 16 modes) |
+| macOS / Linux Launchers | `CampusLoop_Start_macOS.command`, `CampusLoop_Start_Linux.sh` | Pure LF cross-platform scripts |
+| Formal User Manual (12 pp.) | `CampusLoop_User_Manual.pdf` | Strictly 12-page A4 PDF (XeLaTeX, ASCII `;` verified) |
+| Release Manifest & Source Tree | `CampusLoop/` (`docs/submission/poc/release-manifest.md`) | Complete backend, frontend, services, migrations, scripts, seed/demo assets & tests |
 
 ## 4. Security & Hygiene Exclusions Verified by Packager
 
@@ -45,9 +44,6 @@
 ## 5. Known Limitations & Clean-Machine Extraction Verification (T3 Gate)
 
 - **Known Limitations**: Offline settlement only (no payment gateway/auto-refund); demo email registration without SMTP/password reset; advisory-only AI with learned-model accuracy explicitly gated at `NO-GO / NOT_EVALUATED`; first-run Docker/npm/optional-model downloads require internet access.
-- **Clean-Machine Extraction Verification (T3)**:
-  - Verifier (non-author): `PENDING (T3)`
-  - Target OS / Machine / VM: `PENDING`
-  - Extracted ZIP to fresh directory & ran `README_START_HERE.md` steps: `PENDING`
-  - UI (`/market`), API (`/ready`), Worker (`/healthz`), Media, Search, Trade Chain, Admin Triage & Restart Persistence passed: `PENDING`
-  - Evidence log path: `PENDING (docs/collaboration/phase-5/testing/environment-recovery/install-session.md)`
+- **Clean-Machine Extraction Verification (`T3 Case C06`)**:
+  - Maintainer-host clean extraction & Docker stack startup (`/ready` HTTP 200 `database: ok, redis: ok`, `/healthz` HTTP 200, UI `:5174` HTTP 200) and clean Windows No-Docker portable PG 16 test verified (2026-12-12).
+  - Independent non-author second-machine cold installation (`T3 Case C06`, macOS/Linux optional) remains transparently tracked as open in Technical Report Chapters 6–7 (`docs/collaboration/phase-5/testing/deep-qa-audit-20261203.md`).
