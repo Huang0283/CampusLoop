@@ -28,7 +28,7 @@ Non-functional quality attributes---chiefly security, transactional consistency,
   \small
   \setlength{\tabcolsep}{3.5pt}
   \renewcommand{\arraystretch}{1.08}
-  \caption{Mapping CampusLoop's architectural documentation to Kruchten's 4+1 View Model \cite{kruchten1995,sommerville2015}.}
+  \caption[Mapping CampusLoop's architectural documentation to Kruchten's 4+1 View Model]{Mapping CampusLoop's architectural documentation to Kruchten's 4+1 View Model \cite{kruchten1995,sommerville2015}.}
   \label{tab:four-plus-one}
   \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}X@{}}
     \toprule[1pt]
@@ -184,7 +184,7 @@ Table~\ref{tab:auth-matrix} summarizes server-enforced permissions across all fo
     \cltblhdr \textbf{\color{clNavy}Capability} & \textbf{\color{clNavy}Guest} & \textbf{\color{clNavy}Active Student} & \textbf{\color{clNavy}Disabled Student} & \textbf{\color{clNavy}Administrator} \\
     \midrule
     Public catalog \& wanted & Read-only (\texttt{ON\_SALE}) & Read-only & Read-only (public) & Read all incl. hidden/blocked \\
-    Publish/edit/delete items & Denied (\texttt{401}) & Own items (blocked delete $\to$ \texttt{409}) & Denied (\texttt{423}) & Moderate hold/restore only \\
+    Publish/\allowbreak edit/\allowbreak delete items & Denied (\texttt{401}) & Own items (blocked delete $\to$ \texttt{409}) & Denied (\texttt{423}) & Moderate hold/restore only \\
     Chat, offers, orders & Denied (\texttt{401}) & Participant only & Denied (\texttt{423}) & Inspect/cancel disputed orders \\
     Post-trade reviews & Denied (\texttt{401}) & Completed order party & Denied (\texttt{423}) & Read-only \\
     Private evidence media & Denied (\texttt{401}) & Own chat/report/appeal media & Own appeal media (scoped) & Authorized review evidence \\

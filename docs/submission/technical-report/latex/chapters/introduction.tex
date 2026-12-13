@@ -5,7 +5,7 @@
 \label{sec:intro-problem}
 
 University campuses experience intense, cyclical turnover of textbooks, study lamps, electronics, bicycles, and dormitory furnishings at the start and end of every academic term. Although reuse lowers student living expenses and supports a local circular economy, current student-to-student exchanges overwhelmingly occur across informal messaging groups, noticeboards, and general-purpose classified forums. Those ad-hoc channels exhibit four recurring software engineering failures:
-\begin{enumerate}
+\begin{enumerate}[itemsep=0pt,topsep=1pt,parsep=0pt]
   \item \textbf{Fragmented discovery and vocabulary mismatch}: student buyers often search by functional intent (for example, ``quiet study lamp'' or ``calculus textbook'') while sellers post brief titles mentioning model codes or colloquialisms, causing pure keyword browsing to miss relevant listings and leaving unmet demand unrecorded.
   \item \textbf{Unstructured negotiation and double-booking}: informal chat threads interleave inquiries about multiple listings from the same graduating student without locking inventory when a price is agreed, allowing two buyers to believe they have secured the same physical item.
   \item \textbf{Ambiguous offline handover state}: campus trades rely on face-to-face inspection and offline settlement rather than postal logistics; without a shared, versioned meetup agreement and independent dual-party completion confirmation, buyer and seller can easily disagree over whether a pickup time changed or whether an exchange finished.
@@ -23,10 +23,10 @@ Table~\ref{tab:stakeholders} identifies CampusLoop's five stakeholder groups, th
   \centering
   \small
   \setlength{\tabcolsep}{3.5pt}
-  \renewcommand{\arraystretch}{1.10}
+  \renewcommand{\arraystretch}{1.06}
   \caption{CampusLoop stakeholder groups, system roles, and practical value.}
   \label{tab:stakeholders}
-  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X@{}}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}X@{}}
     \toprule[1pt]
     \cltblhdr \textbf{\color{clNavy}Stakeholder} & \textbf{\color{clNavy}System Role} & \textbf{\color{clNavy}Practical and Operational Value} \\
     \midrule
@@ -43,7 +43,7 @@ Table~\ref{tab:stakeholders} identifies CampusLoop's five stakeholder groups, th
 \label{sec:intro-objectives}
 
 Aligned with our submitted Project Proposal, CampusLoop is governed by six specific, measurable objectives (\texttt{O1}--\texttt{O6}):
-\begin{itemize}
+\begin{itemize}[itemsep=0pt,topsep=1pt,parsep=0pt]
   \item \textbf{O1 (Identity, Sessions, and Authorization):} Define and implement registration, Argon2id password authentication, rotating \texttt{HttpOnly} browser sessions, CSRF checks, and server-enforced role/ownership boundaries with explicit authorized and unauthorized HTTP responses.
   \item \textbf{O2 (Discovery and Catalog Lifecycle):} Provide responsive, bilingual (English/Chinese) public browsing, structured filtering, listing publishing/editing/hiding/deletion, favourites, and persistent wanted-post lifecycle management.
   \item \textbf{O3 (Two-Account Authoritative Trade Loop):} Demonstrate a synchronized buyer--seller transaction spanning listing-scoped chat, structured offers/counter-offers, atomic single-winner order creation, optimistic versioned meetup coordination, dual-party completion confirmation, and 4-dimension mutual reviews.
@@ -56,7 +56,7 @@ Aligned with our submitted Project Proposal, CampusLoop is governed by six speci
 \label{sec:intro-scope}
 
 Clear scope boundaries prevent unrealistic prototype claims and keep engineering effort focused on high-integrity software behaviour \cite{sommerville2015}. CampusLoop explicitly \emph{excludes} four external capabilities from this Proof-of-Concept:
-\begin{enumerate}
+\begin{enumerate}[itemsep=0pt,topsep=1pt,parsep=0pt]
   \item \textbf{No online payment or automated escrow/refunds:} Students inspect physical secondhand goods face-to-face on campus and settle payment directly offline; CampusLoop records mutual handover confirmations rather than simulating insecure payment gateways.
   \item \textbf{No postal logistics or third-party courier integration:} Campus exchanges take place at agreed campus pickup points recorded inside versioned \texttt{Meetup} entities.
   \item \textbf{No live university SSO or external SMTP server:} Campus identity is represented using local demonstration domains (\texttt{@example.com}, \texttt{@example.invalid}) without external institutional identity-provider integration.
