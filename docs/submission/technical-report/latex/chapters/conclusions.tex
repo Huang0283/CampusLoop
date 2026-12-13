@@ -37,11 +37,11 @@ Following Sommerville's project risk management taxonomy \cite{sommerville2015},
 
 \begin{table}[htbp]
   \centering
-  \caption{CampusLoop project risk register organized across Sommerville's six risk categories \cite{sommerville2015}.}
+  \caption[CampusLoop project risk register organized across Sommerville's six risk categories]{CampusLoop project risk register organized across Sommerville's six risk categories \cite{sommerville2015}.}
   \label{tab:risk-register}
   \renewcommand{\arraystretch}{1.18}
   \small
-  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}X@{}}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{1.45cm}>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}X@{}}
     \toprule[0.9pt]
     \cltblhdr \textbf{\color{clNavy}Category} & \textbf{\color{clNavy}Identified Risk} & \textbf{\color{clNavy}Prob.} & \textbf{\color{clNavy}Severity} & \textbf{\color{clNavy}Executed Mitigation Strategy} \\
     \midrule
@@ -87,7 +87,7 @@ Overall, CampusLoop delivers a cohesive, technically verified campus second-hand
 \section{Limitations and Explicit Boundaries}
 \label{sec:conclusions-limitations}
 
-In keeping with honest scientific and engineering reporting, five concrete limitations define the exact boundary of the current release:
+In keeping with honest scientific and engineering reporting, six concrete limitations define the exact boundary of the current release:
 
 \begin{enumerate}
   \item \textbf{Intentional PoC Functional Boundaries:} Offline payment settlement, physical logistics/courier tracking, and integration with real institutional Single Sign-On (CAS/LDAP/OIDC) or university SMTP mail gateways are deliberately excluded from the PoC scope.
@@ -95,6 +95,7 @@ In keeping with honest scientific and engineering reporting, five concrete limit
   \item \textbf{Empirical Data Ceiling for Learned AI Models (\texttt{NO-GO} Gate):} Because the PoC operates on controlled synthetic and test datasets containing fewer than 200 audited completed transactions (\texttt{NO\_ELIGIBLE\_L3\_LABELS}), learned price-prediction and learned ranking models remain disabled behind an explicit \texttt{NO-GO} governance gate. Current advisory outputs reflect transparent deterministic rules, active asking-price quartiles, and pre-trained \texttt{BGE} embeddings rather than domain-calibrated supervised models.
   \item \textbf{Open Release-Closeout Checks:} Two non-blocking closeout checks remain explicitly tracked rather than prematurely closed: independent second-machine cold installation (\texttt{T3 Case~C06}) and final non-author narrow-screen visual recheck of \texttt{U1 Observation~A1} and \texttt{Defect~C1} on the frozen demonstration build.
   \item \textbf{Backup Recovery Scope Boundary:} Recorded backup and restore validation covers the authoritative PostgreSQL relational database; synchronized disaster recovery across MinIO object-storage buckets (\texttt{campusloop-public} and \texttt{campusloop-private}) is not yet covered by automated restoration tests.
+  \item \textbf{Meetup History Wording (Recorded Known Issue):} Every saved meetup proposal, including the first one, appends the order-timeline event \texttt{Meeting proposal changed; confirmations reset} (shown as ``Meetup changed; both parties need to confirm again''). An order can therefore display meetup version~1 next to a ``changed'' entry, as Order~\#6022 does in the recorded demonstration. Versioning and confirmation resets behave as designed; the wording is identical in the recorded build (\texttt{main@f5a5e29}) and the release (\texttt{v1.0-poc}) and was deliberately left unchanged so that video, slides, and release stay consistent.
 \end{enumerate}
 
 % -----------------------------------------------------------------------------

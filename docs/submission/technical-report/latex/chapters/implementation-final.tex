@@ -44,7 +44,7 @@ Table~\ref{tab:routes} maps all 11 primary application routes to their role guar
   \small
   \setlength{\tabcolsep}{3.5pt}
   \renewcommand{\arraystretch}{1.06}
-  \caption{Concrete GoF design patterns implemented across CampusLoop \cite{gamma1994,sommerville2015}.}
+  \caption[Concrete GoF design patterns implemented across CampusLoop]{Concrete GoF design patterns implemented across CampusLoop \cite{gamma1994,sommerville2015}.}
   \label{tab:design-patterns}
   \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
     \toprule[1pt]
@@ -109,7 +109,7 @@ Modular FastAPI routers (\texttt{auth.py}, \texttt{market.py}, \texttt{transacti
 Three core backend engineering mechanisms uphold reliability across those chains:
 \begin{enumerate}
   \item \textbf{Deterministic Five-Tier Row-Locking and Idempotency:} Grounded in classical serializable transaction-processing lock hierarchies \cite{gray1992transaction} and modern data-intensive reliability patterns \cite{kleppmann2017ddia}, all multi-row mutations lock strictly in \texttt{auth/user $\to$ product $\to$ offer $\to$ order $\to$ meetup} order \cite{postgresExplicitLocking} (including \texttt{protect\_disabled\_orders} sorted by \texttt{(product\_id, order\_id)}), backed by Migration~\texttt{0003} uniqueness constraints and \texttt{idempotency\_records} SHA-256 payload hashing (\texttt{409 IDEMPOTENCY\_CONFLICT} on mutated key reuse).
-  \item \textbf{Transactional PostgreSQL Outbox Worker:} SQLAlchemy \texttt{before\_flush} and \texttt{after\_flush\_postexec} listeners in \texttt{services/matching\_jobs.py} increment \texttt{matching\_revision} and insert deduplicated \texttt{matching\_jobs} rows atomically with catalog/wanted writes (cleared automatically on rollback). Standalone workers in \texttt{worker/runner.py} claim rows via \texttt{SELECT ... FOR UPDATE SKIP LOCKED}, retry failures with bounded exponential backoff $\Delta t = \min(60, 2^a)$~s up to \texttt{MAX\_ATTEMPTS = 5}, record telemetry in \texttt{ai\_task\_runs}/\texttt{worker\_heartbeats}, and serve \texttt{/healthz}.
+  \item \textbf{Transactional PostgreSQL Outbox Worker:} SQLAlchemy \texttt{before\_\allowbreak flush} and \texttt{after\_\allowbreak flush\_\allowbreak postexec} listeners in \texttt{services/\allowbreak matching\_\allowbreak jobs.py} increment \texttt{matching\_\allowbreak revision} and insert deduplicated \texttt{matching\_\allowbreak jobs} rows atomically with catalog/wanted writes (cleared automatically on rollback). Standalone workers in \texttt{worker/\allowbreak runner.py} claim rows via \texttt{SELECT ... FOR UPDATE SKIP LOCKED}, retry failures with bounded exponential backoff $\Delta t = \min(60, 2^a)$~s up to \texttt{MAX\_ATTEMPTS = 5}, record telemetry in \texttt{ai\_task\_runs}/\texttt{worker\_heartbeats}, and serve \texttt{/healthz}.
   \item \textbf{EXIF-Stripping Dual-Bucket Media Pipeline:} \texttt{services/storage.py} caps uploads at 5~MiB (\texttt{413}) and $25\times 10^6$~px, catches corrupted/polyglot streams via Pillow (\texttt{415}), applies \texttt{exif\_transpose}, re-encodes to clean RGB JPEG (quality~90, $512\times 512$ Lanczos for avatars), routes product images to \texttt{campusloop-public} and chat/report/appeal evidence to \texttt{campusloop-private} (served solely via authenticated streaming endpoints), enforces \texttt{owned\_keys()}, and deletes orphan objects upon SQL rollback.
 \end{enumerate}
 
@@ -248,7 +248,7 @@ explicitly returning \texttt{LOW\_CONFIDENCE / degraded=true / NO\_ELIGIBLE\_L3\
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.88\linewidth]{figures/screenshots/um11a_price_advice_reference.png}
+  \includegraphics[width=0.72\linewidth]{figures/screenshots/um11a_price_advice_reference.png}
   \caption[Live 90-day asking-price reference UI]{\textbf{Live 90-day asking-price reference UI (\texttt{TR-04B}; daily \texttt{:5174}, Buyer Xiao Zhou).} Displays empirical asking-price quartiles (CNY~20--35 across $n=7$ active peer listings) and an explicit notice separating seller asking prices from completed L3 sales.}
   \label{fig:ai-price-ui}
 \end{figure}
